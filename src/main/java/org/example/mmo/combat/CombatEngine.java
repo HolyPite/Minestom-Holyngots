@@ -21,7 +21,15 @@ public final class CombatEngine {
     }
 
     public static double computeDamage(LivingEntity attacker, LivingEntity victim, boolean consumeCharge) {
+        double charge = 1.0;
+        if (consumeCharge) {
+            charge = AttackSpeedManager.getCharge(attacker);
+            AttackSpeedManager.markAttack(attacker);
+        }
+        return computeDamageWithCharge(attacker, victim, charge);
+    }
 
+    public static double computeDamageWithCharge(LivingEntity attacker, LivingEntity victim, double charge) {
         /* ---------- Stats ---------- */
         double atk        = StatUtils.getTotal(attacker, StatType.ATTACK);
         double armor      = StatUtils.getTotal(victim  , StatType.ARMOR);
@@ -33,12 +41,7 @@ public final class CombatEngine {
         double kbRes      = StatUtils.getTotal(victim  , StatType.KNOCKBACK_RES)/ 100.0;
 
         /* ---------- Attack Charge ---------- */
-        double cdFactor = 1.0;
-        if (consumeCharge) {
-            double charge = AttackSpeedManager.getCharge(attacker);
-            cdFactor = computeCDFactor(charge);
-            AttackSpeedManager.markAttack(attacker);
-        }
+        double cdFactor = computeCDFactor(charge);
 
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
 
@@ -53,17 +56,15 @@ public final class CombatEngine {
         double dmg      = Math.max(0, atk - effArmor / 2.0) * cdFactor;
 
         /* ---------- 3. Critical Hit ---------- */
-        double critRollThreshold = critChance * (consumeCharge ? cdFactor : 1.0);
+        double critRollThreshold = critChance * cdFactor;
         if (rnd.nextDouble() < critRollThreshold) {
             dmg *= critValue;
             CombatFeedback.showCrit(attacker, victim);
         }
 
         /* ---------- 4. Knockback ---------- */
-        double kbFactor = (1 + kbBonus) * (1 - kbRes) * (consumeCharge ? cdFactor : 1.0);
+        double kbFactor = (1 + kbBonus) * (1 - kbRes) * cdFactor;
         if (kbFactor > 0) KnockbackUtils.apply(attacker, victim, kbFactor);
-
-        // Lifesteal and Stun are handled in the listener once the final damage is confirmed.
 
         return dmg;
     }

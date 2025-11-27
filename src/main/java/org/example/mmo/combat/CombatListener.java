@@ -1,5 +1,7 @@
 package org.example.mmo.combat;
 
+import net.minestom.server.coordinate.Pos;
+import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.Player;
@@ -7,42 +9,64 @@ import net.minestom.server.entity.damage.Damage;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.EntityAttackEvent;
+import net.minestom.server.event.player.PlayerHandAnimationEvent;
 import net.minestom.server.event.trait.EntityEvent;
 import net.minestom.server.event.entity.EntityDamageEvent;
+import net.minestom.server.instance.Instance;
+import net.minestom.server.network.packet.server.play.ParticlePacket;
+import net.minestom.server.particle.Particle;
+import net.minestom.server.utils.PacketUtils;
 import org.example.mmo.combat.history.DamageTracker;
+import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.ui.FloatingCombatText;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class CombatListener {
+    
+    private static final double ATTACK_RANGE = 3.5;
+    private static final double ATTACK_FOV = 70.0; // degrees
+
     public static void init(EventNode<Event> events) {
 
         EventNode<EntityEvent> entityNode = events.findChildren("entityNode", EntityEvent.class).getFirst();
 
+        // --- 1. Player Cleave Attack (Left Click) ---
+        events.addListener(PlayerHandAnimationEvent.class, event -> {
+            Player player = event.getPlayer();
+            if (event.getHand() != net.minestom.server.entity.PlayerHand.MAIN) return;
+
+            // Cooldown / Charge check
+            double charge = AttackSpeedManager.getCharge(player);
+            if (charge < 0.2) return; // Prevent spamming
+
+            // Execute Attack
+            AttackSpeedManager.markAttack(player);
+            performCleaveAttack(player, charge);
+        });
+
+        // --- 2. Mob vs Player (Classic EntityAttack) ---
         entityNode.addListener(EntityAttackEvent.class, evt -> {
             Entity damager = evt.getEntity();
             Entity target = evt.getTarget();
 
+            // Ignore Player attacks here because they are handled by Cleave
+            if (damager instanceof Player) return;
+
             if (!(damager instanceof LivingEntity attacker) || !(target instanceof LivingEntity victim)) return;
 
-            if (!(attacker instanceof Player) && !(victim instanceof Player)) {
-                return;
-            }
+            if (victim.isInvulnerable()) return;
 
-            // --- 1. Invulnerability Check (Fixes NPC health bar bug) ---
-            if (victim.isInvulnerable()) {
-                return; // Do not process combat logic for invulnerable entities
-            }
-
-            // --- 2. Calculate Damage ---
             Damage damage = CombatEngine.buildDamage(attacker, victim);
-
-            // --- 4. Apply Damage and Visual Feedback ---
             victim.damage(damage);
         });
 
+        // --- 3. Damage Application & Feedback ---
         entityNode.addListener(EntityDamageEvent.class, event -> {
             if (!(event.getEntity() instanceof LivingEntity victim)) {
                 return;
@@ -77,5 +101,54 @@ public class CombatListener {
                 }
             }
         });
+    }
+
+    private static void performCleaveAttack(Player attacker, double charge) {
+        Instance instance = attacker.getInstance();
+        if (instance == null) return;
+
+        Pos eyePos = attacker.getPosition().add(0, attacker.getEyeHeight(), 0);
+        Vec lookDir = attacker.getPosition().direction();
+
+        // Visual Feedback (Swipe particle)
+        spawnSwipeParticle(attacker, eyePos, lookDir);
+
+        // Find targets in cone
+        List<LivingEntity> targets = new ArrayList<>();
+        instance.getNearbyEntities(attacker.getPosition(), ATTACK_RANGE).forEach(entity -> {
+            if (entity == attacker) return;
+            if (!(entity instanceof LivingEntity living)) return;
+            if (living.isDead()) return;
+            
+            // Cone check
+            Vec toTarget = entity.getPosition().add(0, living.getEyeHeight()/2, 0).sub(eyePos).asVec();
+            double angle = Math.toDegrees(Math.acos(toTarget.normalize().dot(lookDir)));
+            
+            if (angle <= ATTACK_FOV / 2.0) {
+                targets.add(living);
+            }
+        });
+
+        // Apply Damage
+        for (LivingEntity victim : targets) {
+            if (victim.isInvulnerable()) continue;
+            
+            // Compute damage with the pre-calculated charge
+            double amount = CombatEngine.computeDamageWithCharge(attacker, victim, charge);
+            Damage damage = Damage.fromEntity(attacker, (float) amount);
+            victim.damage(damage);
+        }
+    }
+
+    private static void spawnSwipeParticle(Player player, Pos origin, Vec direction) {
+        // Simple sweep particle effect
+        Pos particlePos = origin.add(direction.mul(1.5));
+        // Minestom particle packet
+         player.getInstance().sendGroupedPacket(ParticlePacket.create(
+                Particle.SWEEP_ATTACK,
+                particlePos.x(), particlePos.y(), particlePos.z(),
+                (float) direction.x(), (float) direction.y(), (float) direction.z(),
+                0, 1
+        ));
     }
 }

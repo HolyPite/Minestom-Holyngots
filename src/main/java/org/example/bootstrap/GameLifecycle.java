@@ -88,6 +88,10 @@ public final class GameLifecycle {
         CombatListener.init(gameEvents);
         CombatProjectileListener.init(gameEvents);
         CombatBossBarService.init(gameEvents);
+        
+        // Mechanics
+        StaminaManager.init(gameEvents);
+        ActiveDodgeMechanic.init(gameEvents);
         PowerBootstrap.init();
         ItemEventsGlobal.init(gameNode);
         ItemEventsCustom.init(gameNode);

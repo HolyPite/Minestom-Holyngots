@@ -11,6 +11,12 @@ public enum StatType {
     ARMOR("Armure",  FLAT),
     HEALTH("Santé",  FLAT),
     HP_REGEN("Régén. PV", FLAT),
+    STAMINA("Endurance", FLAT),
+    STAMINA_REGEN("Régén. Endu.", FLAT),
+    MANA("Mana", FLAT),
+    MANA_REGEN("Régén. Mana", FLAT),
+    MAGIC_ATTACK("Atk. Magique", FLAT),
+    MAGIC_DEFENSE("Déf. Magique", FLAT),
 
     /* -------- PROBA ------- */
     CRIT_CHANCE("Chance crit.",  PROBA),
