@@ -18,13 +18,15 @@ public final class ProjectileLaunchConfig {
     private final boolean hasGravity;
     private final long lifetimeTicks;
     private final long blockLifetimeTicks;
+    private final double baseDamage;
 
     private ProjectileLaunchConfig(EntityType projectileType,
                                    double speed,
                                    double spread,
                                    boolean hasGravity,
                                    long lifetimeTicks,
-                                   long blockLifetimeTicks) {
+                                   long blockLifetimeTicks,
+                                   double baseDamage) {
         this.projectileType = Objects.requireNonNull(projectileType, "projectileType");
         if (speed <= 0) {
             throw new IllegalArgumentException("speed must be greater than 0");
@@ -39,6 +41,7 @@ public final class ProjectileLaunchConfig {
         this.blockLifetimeTicks = blockLifetimeTicks >= 0
                 ? blockLifetimeTicks
                 : defaultBlockLifetime(projectileType);
+        this.baseDamage = baseDamage;
     }
 
     public EntityType projectileType() {
@@ -65,6 +68,10 @@ public final class ProjectileLaunchConfig {
         return blockLifetimeTicks;
     }
 
+    public double baseDamage() {
+        return baseDamage;
+    }
+
     public static Builder builder(EntityType projectileType) {
         return new Builder(projectileType);
     }
@@ -82,6 +89,7 @@ public final class ProjectileLaunchConfig {
         private boolean hasGravity = true;
         private long lifetimeTicks = DEFAULT_LIFETIME_TICKS;
         private Long blockLifetimeTicks;
+        private double baseDamage = 0.0;
 
         private Builder(EntityType projectileType) {
             this.projectileType = Objects.requireNonNull(projectileType, "projectileType");
@@ -112,6 +120,11 @@ public final class ProjectileLaunchConfig {
             return this;
         }
 
+        public Builder baseDamage(double baseDamage) {
+            this.baseDamage = baseDamage;
+            return this;
+        }
+
         public ProjectileLaunchConfig build() {
             long resolvedBlockLifetime = blockLifetimeTicks != null
                     ? blockLifetimeTicks
@@ -127,7 +140,8 @@ public final class ProjectileLaunchConfig {
                     resolvedSpread,
                     hasGravity,
                     resolvedLifetime,
-                    resolvedBlockLifetime
+                    resolvedBlockLifetime,
+                    baseDamage
             );
         }
     }

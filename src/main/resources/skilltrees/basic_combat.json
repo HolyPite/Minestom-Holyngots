@@ -7,7 +7,7 @@
     "frameType": "TASK",
     "x": 0.0,
     "y": 0.0,
-    "background": "minecraft:textures/gui/advancements/backgrounds/story.png"
+    "background": "minecraft:textures/gui/advancements/backgrounds/end.png"
   },
   "nodes": [
     {

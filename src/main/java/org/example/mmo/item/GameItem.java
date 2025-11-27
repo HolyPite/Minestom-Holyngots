@@ -451,6 +451,7 @@ public final class GameItem {
         private final AmmoType ammoType;
         private final int ammoPerShot;
         private final long chargeTicks;
+        private final double baseDamage;
 
         private ProjectileOptions(Trigger trigger,
                                   EntityType projectileType,
@@ -463,7 +464,8 @@ public final class GameItem {
                                   boolean allowOffHand,
                                   AmmoType ammoType,
                                   int ammoPerShot,
-                                  long chargeTicks) {
+                                  long chargeTicks,
+                                  double baseDamage) {
             this.trigger = trigger;
             this.projectileType = projectileType;
             this.speed = speed;
@@ -476,6 +478,7 @@ public final class GameItem {
             this.ammoType = ammoType;
             this.ammoPerShot = ammoPerShot;
             this.chargeTicks = chargeTicks;
+            this.baseDamage = baseDamage;
         }
 
         public Trigger trigger() {
@@ -526,6 +529,10 @@ public final class GameItem {
             return chargeTicks;
         }
 
+        public double baseDamage() {
+            return baseDamage;
+        }
+
         public boolean consumesAmmo() {
             return ammoType != null && ammoPerShot > 0;
         }
@@ -543,7 +550,8 @@ public final class GameItem {
                     .speed(scaledSpeed)
                     .spread(scaledSpread)
                     .hasGravity(hasGravity)
-                    .lifetimeTicks(lifetimeTicks);
+                    .lifetimeTicks(lifetimeTicks)
+                    .baseDamage(baseDamage);
             if (blockLifetimeTicks != null) {
                 builder.blockLifetimeTicks(blockLifetimeTicks);
             }
@@ -563,6 +571,7 @@ public final class GameItem {
             private AmmoType ammoType;
             private int ammoPerShot = 1;
             private long chargeTicks = 0L;
+            private double baseDamage = 0.0;
 
             public Builder trigger(Trigger trigger) {
                 this.trigger = Objects.requireNonNull(trigger, "trigger");
@@ -620,6 +629,11 @@ public final class GameItem {
                 return this;
             }
 
+            public Builder baseDamage(double baseDamage) {
+                this.baseDamage = baseDamage;
+                return this;
+            }
+
             public ProjectileOptions build() {
                 if (projectileType == null) {
                     throw new IllegalStateException("Projectile type must be specified for launcher items");
@@ -642,7 +656,8 @@ public final class GameItem {
                         allowOffHand,
                         ammoType,
                         resolvedAmmo,
-                        resolvedCharge
+                        resolvedCharge,
+                        baseDamage
                 );
             }
         }

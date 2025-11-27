@@ -38,10 +38,19 @@ public abstract class AbstractMobProjectile extends EntityProjectile implements 
     private long maxAliveTicks = -1;
     private long blockLifetimeTicks = -1;
     private long aliveTicks;
+    private double baseDamage = 0.0;
 
     protected AbstractMobProjectile(Entity shooter, EntityType type) {
         super(shooter, type);
         this.shooter = shooter;
+    }
+
+    public void setBaseDamage(double damage) {
+        this.baseDamage = damage;
+    }
+
+    public double getBaseDamage() {
+        return baseDamage;
     }
 
     public void configureLifetime(long lifetimeTicks, long blockLifetimeTicks) {

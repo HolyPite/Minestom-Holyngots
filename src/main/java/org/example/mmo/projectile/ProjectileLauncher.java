@@ -43,6 +43,7 @@ public final class ProjectileLauncher {
 
         projectile.setNoGravity(!config.hasGravity());
         projectile.configureLifetime(config.lifetimeTicks(), config.blockLifetimeTicks());
+        projectile.setBaseDamage(config.baseDamage());
         projectile.launch(spawnPos, aim, config.speed(), config.spread());
         return projectile;
     }

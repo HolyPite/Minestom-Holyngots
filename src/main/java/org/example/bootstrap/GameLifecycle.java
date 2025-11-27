@@ -85,8 +85,9 @@ public final class GameLifecycle {
         DamageTracker.init();
         MobAiService.init(entityNode);
         mobSpawningZoneService.init(entityNode);
-        CombatBossBarService.init(gameNode, playerNode);
-        CombatListener.init(gameNode);
+        CombatListener.init(gameEvents);
+        CombatProjectileListener.init(gameEvents);
+        CombatBossBarService.init(gameEvents);
         PowerBootstrap.init();
         ItemEventsGlobal.init(gameNode);
         ItemEventsCustom.init(gameNode);
