@@ -7,6 +7,8 @@ import net.minestom.server.entity.metadata.projectile.AbstractArrowMeta;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.projectile.ProjectileCollideWithEntityEvent;
+import org.example.mmo.combat.util.CombatFeedback;
+import org.example.mmo.combat.util.KnockbackUtils;
 import org.example.mmo.mob.projectile.AbstractMobProjectile;
 
 public class CombatProjectileListener {
@@ -39,12 +41,26 @@ public class CombatProjectileListener {
             }
 
             // Compute damage via CombatEngine
-            double finalDamage = CombatEngine.computeProjectileDamage(attacker, victim, baseDamage, isCritical);
+            CombatResult result = CombatEngine.calculateProjectileDamage(attacker, victim, baseDamage, isCritical);
             
+            if (!result.isHit()) {
+                CombatFeedback.showDodge(victim);
+                // Even if dodged, projectile should be removed? 
+                // Usually yes, it hit but did nothing.
+                projectile.remove();
+                return;
+            }
+
+            if (result.isCrit()) {
+                CombatFeedback.showCrit(attacker, victim);
+            }
+
+            if (result.knockbackStrength() > 0) {
+                KnockbackUtils.apply(attacker, victim, result.knockbackStrength());
+            }
+
             // Apply damage
-            // We use a specific damage type to indicate projectile, but Minestom's Damage.fromEntity is generic.
-            // Ideally we'd create a custom DamageType, but for now:
-            Damage damage = Damage.fromEntity(attacker, (float) finalDamage);
+            Damage damage = Damage.fromEntity(attacker, (float) result.damage());
             victim.damage(damage);
             
             // Remove projectile on hit (usually handled by the event, but good to ensure)

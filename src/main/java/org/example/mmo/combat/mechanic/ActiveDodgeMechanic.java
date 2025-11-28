@@ -5,7 +5,7 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.player.PlayerStartSneakingEvent;
-import net.minestom.server.sound.Sound;
+import net.kyori.adventure.sound.Sound;
 import net.minestom.server.timer.TaskSchedule;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;

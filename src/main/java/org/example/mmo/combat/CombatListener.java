@@ -15,13 +15,13 @@ import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
-import net.minestom.server.utils.PacketUtils;
 import org.example.mmo.combat.history.DamageTracker;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.ui.FloatingCombatText;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.combat.util.StatUtils;
+import org.example.mmo.combat.util.KnockbackUtils;
 import org.example.mmo.item.datas.StatType;
 
 import java.util.ArrayList;
@@ -62,7 +62,22 @@ public class CombatListener {
 
             if (victim.isInvulnerable()) return;
 
-            Damage damage = CombatEngine.buildDamage(attacker, victim);
+            CombatResult result = CombatEngine.calculateDamage(attacker, victim);
+
+            if (!result.isHit()) {
+                CombatFeedback.showDodge(victim);
+                return;
+            }
+
+            if (result.isCrit()) {
+                CombatFeedback.showCrit(attacker, victim);
+            }
+
+            if (result.knockbackStrength() > 0) {
+                KnockbackUtils.apply(attacker, victim, result.knockbackStrength());
+            }
+
+            Damage damage = Damage.fromEntity(attacker, (float) result.damage());
             victim.damage(damage);
         });
 
@@ -134,8 +149,22 @@ public class CombatListener {
             if (victim.isInvulnerable()) continue;
             
             // Compute damage with the pre-calculated charge
-            double amount = CombatEngine.computeDamageWithCharge(attacker, victim, charge);
-            Damage damage = Damage.fromEntity(attacker, (float) amount);
+            CombatResult result = CombatEngine.calculateDamageWithCharge(attacker, victim, charge);
+
+            if (!result.isHit()) {
+                CombatFeedback.showDodge(victim);
+                continue;
+            }
+
+            if (result.isCrit()) {
+                CombatFeedback.showCrit(attacker, victim);
+            }
+
+            if (result.knockbackStrength() > 0) {
+                KnockbackUtils.apply(attacker, victim, result.knockbackStrength());
+            }
+
+            Damage damage = Damage.fromEntity(attacker, (float) result.damage());
             victim.damage(damage);
         }
     }
@@ -144,7 +173,7 @@ public class CombatListener {
         // Simple sweep particle effect
         Pos particlePos = origin.add(direction.mul(1.5));
         // Minestom particle packet
-         player.getInstance().sendGroupedPacket(ParticlePacket.create(
+         player.getInstance().sendGroupedPacket(new ParticlePacket(
                 Particle.SWEEP_ATTACK,
                 particlePos.x(), particlePos.y(), particlePos.z(),
                 (float) direction.x(), (float) direction.y(), (float) direction.z(),

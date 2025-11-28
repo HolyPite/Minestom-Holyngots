@@ -37,4 +37,8 @@ public final class MobRegistry {
     public static boolean contains(String id) {
         return ARCHETYPES.containsKey(id);
     }
+
+    public static Map<String, MobArchetype> all() {
+        return ARCHETYPES;
+    }
 }

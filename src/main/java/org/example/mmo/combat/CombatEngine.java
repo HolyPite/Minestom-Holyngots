@@ -1,10 +1,7 @@
 package org.example.mmo.combat;
 
 import net.minestom.server.entity.LivingEntity;
-import net.minestom.server.entity.damage.Damage;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
-import org.example.mmo.combat.util.CombatFeedback;
-import org.example.mmo.combat.util.KnockbackUtils;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 
@@ -16,20 +13,20 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class CombatEngine {
 
-    public static double computeDamage(LivingEntity attacker, LivingEntity victim) {
-        return computeDamage(attacker, victim, true);
+    public static CombatResult calculateDamage(LivingEntity attacker, LivingEntity victim) {
+        return calculateDamage(attacker, victim, true);
     }
 
-    public static double computeDamage(LivingEntity attacker, LivingEntity victim, boolean consumeCharge) {
+    public static CombatResult calculateDamage(LivingEntity attacker, LivingEntity victim, boolean consumeCharge) {
         double charge = 1.0;
         if (consumeCharge) {
             charge = AttackSpeedManager.getCharge(attacker);
             AttackSpeedManager.markAttack(attacker);
         }
-        return computeDamageWithCharge(attacker, victim, charge);
+        return calculateDamageWithCharge(attacker, victim, charge);
     }
 
-    public static double computeDamageWithCharge(LivingEntity attacker, LivingEntity victim, double charge) {
+    public static CombatResult calculateDamageWithCharge(LivingEntity attacker, LivingEntity victim, double charge) {
         /* ---------- Stats ---------- */
         double atk        = StatUtils.getTotal(attacker, StatType.ATTACK);
         double armor      = StatUtils.getTotal(victim  , StatType.ARMOR);
@@ -47,8 +44,7 @@ public final class CombatEngine {
 
         /* ---------- 1. Dodge ---------- */
         if (rnd.nextDouble() < dodge) {
-            CombatFeedback.showDodge(victim);
-            return 0; // No damage if dodged
+            return CombatResult.dodged();
         }
 
         /* ---------- 2. Base Damage ---------- */
@@ -57,19 +53,21 @@ public final class CombatEngine {
 
         /* ---------- 3. Critical Hit ---------- */
         double critRollThreshold = critChance * cdFactor;
-        if (rnd.nextDouble() < critRollThreshold) {
+        boolean isCrit = rnd.nextDouble() < critRollThreshold;
+
+        if (isCrit) {
             dmg *= critValue;
-            CombatFeedback.showCrit(attacker, victim);
         }
 
         /* ---------- 4. Knockback ---------- */
         double kbFactor = (1 + kbBonus) * (1 - kbRes) * cdFactor;
-        if (kbFactor > 0) KnockbackUtils.apply(attacker, victim, kbFactor);
+        // We clamp kbFactor to 0 if negative, though logic implies it shouldn't be
+        kbFactor = Math.max(0, kbFactor);
 
-        return dmg;
+        return new CombatResult(dmg, true, isCrit, kbFactor);
     }
 
-    public static double computeProjectileDamage(LivingEntity attacker, LivingEntity victim, double baseProjectileDamage, boolean isCritical) {
+    public static CombatResult calculateProjectileDamage(LivingEntity attacker, LivingEntity victim, double baseProjectileDamage, boolean isCritical) {
         /* ---------- Stats ---------- */
         // For projectiles, we add the projectile's base damage to the attacker's flat attack stat.
         double atk        = StatUtils.getTotal(attacker, StatType.ATTACK) + baseProjectileDamage;
@@ -85,8 +83,7 @@ public final class CombatEngine {
 
         /* ---------- 1. Dodge ---------- */
         if (rnd.nextDouble() < dodge) {
-            CombatFeedback.showDodge(victim);
-            return 0; // No damage if dodged
+            return CombatResult.dodged();
         }
 
         /* ---------- 2. Base Damage ---------- */
@@ -99,15 +96,14 @@ public final class CombatEngine {
 
         if (isCrit) {
             dmg *= critValue;
-            CombatFeedback.showCrit(attacker, victim);
         }
 
         /* ---------- 4. Knockback ---------- */
         // Projectiles usually have their own knockback, but we can add bonus knockback here.
         double kbFactor = (1 + kbBonus) * (1 - kbRes);
-        if (kbFactor > 0) KnockbackUtils.apply(attacker, victim, kbFactor);
+        kbFactor = Math.max(0, kbFactor);
 
-        return dmg;
+        return new CombatResult(dmg, true, isCrit, kbFactor);
     }
 
     private static double computeCDFactor(double charge) {
@@ -115,14 +111,6 @@ public final class CombatEngine {
         if (charge < 0.99)        return 0.70 * charge * charge;
         if (charge <= 1.01)       return 1.05;
         return 1.0;
-    }
-
-    public static Damage buildDamage(LivingEntity attacker, LivingEntity victim) {
-        return buildDamage(attacker, victim, true);
-    }
-
-    public static Damage buildDamage(LivingEntity attacker, LivingEntity victim, boolean consumeCharge) {
-        return Damage.fromEntity(attacker, (float) computeDamage(attacker, victim, consumeCharge));
     }
 
     private CombatEngine() {}

@@ -37,6 +37,10 @@ import org.example.mmo.player.PlayerQuestListener;
 import org.example.mmo.quest.QuestManager;
 import org.example.mmo.quest.registry.QuestBootstrap;
 import org.example.mmo.player.respawn.RespawnStoneService;
+import org.example.mmo.combat.CombatProjectileListener;
+import org.example.mmo.combat.ui.CombatBossBarService;
+import org.example.mmo.combat.mechanic.StaminaManager;
+import org.example.mmo.combat.mechanic.ActiveDodgeMechanic;
 
 import java.util.Objects;
 
@@ -85,13 +89,13 @@ public final class GameLifecycle {
         DamageTracker.init();
         MobAiService.init(entityNode);
         mobSpawningZoneService.init(entityNode);
-        CombatListener.init(gameEvents);
-        CombatProjectileListener.init(gameEvents);
-        CombatBossBarService.init(gameEvents);
+        CombatListener.init(gameNode);
+        CombatProjectileListener.init(gameNode);
+        CombatBossBarService.init(gameNode, playerNode);
         
         // Mechanics
-        StaminaManager.init(gameEvents);
-        ActiveDodgeMechanic.init(gameEvents);
+        StaminaManager.init(gameNode);
+        ActiveDodgeMechanic.init(gameNode);
         PowerBootstrap.init();
         ItemEventsGlobal.init(gameNode);
         ItemEventsCustom.init(gameNode);

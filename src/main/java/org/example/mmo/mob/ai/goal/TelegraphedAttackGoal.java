@@ -10,6 +10,9 @@ import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
 import net.minestom.server.utils.time.TimeUnit;
 import org.example.mmo.combat.CombatEngine;
+import org.example.mmo.combat.CombatResult;
+import org.example.mmo.combat.util.CombatFeedback;
+import org.example.mmo.combat.util.KnockbackUtils;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -111,7 +114,7 @@ public class TelegraphedAttackGoal extends GoalSelector {
         // 1. Visuals
         Instance instance = creature.getInstance();
         if (instance != null) {
-            instance.sendGroupedPacket(ParticlePacket.create(
+            instance.sendGroupedPacket(new ParticlePacket(
                     Particle.SWEEP_ATTACK,
                     creature.getPosition().add(0, 1, 0).add(creature.getPosition().direction().mul(1.5)).x(),
                     creature.getPosition().add(0, 1, 0).add(creature.getPosition().direction().mul(1.5)).y(),
@@ -144,21 +147,35 @@ public class TelegraphedAttackGoal extends GoalSelector {
             
             // We need to bypass the standard attack because we are not "clicking" them.
             // Use CombatEngine to calculate damage based on mob stats.
-            Damage damage = CombatEngine.buildDamage(creature, victim); 
+            CombatResult result = CombatEngine.calculateDamage(creature, victim);
+
+            if (!result.isHit()) {
+                CombatFeedback.showDodge(victim);
+                continue;
+            }
+
+            if (result.isCrit()) {
+                CombatFeedback.showCrit(creature, victim);
+            }
+
             // Apply multiplier for this heavy attack
-            damage.setAmount(damage.getAmount() * (float)damageMultiplier);
+            float finalDamageAmount = (float) (result.damage() * damageMultiplier);
             
+            Damage damage = Damage.fromEntity(creature, finalDamageAmount);
             victim.damage(damage);
             
-            // Knockback?
-            victim.takeKnockback(0.5f, Math.sin(creature.getPosition().yaw() * 0.017453292), -Math.cos(creature.getPosition().yaw() * 0.017453292));
+            // Knockback
+            if (result.knockbackStrength() > 0) {
+                // Heavy attack might have bonus knockback? Let's stick to stats for now.
+                 KnockbackUtils.apply(creature, victim, result.knockbackStrength());
+            }
         }
     }
 
     private void sendWindupParticle() {
         Instance instance = creature.getInstance();
         if (instance != null) {
-            instance.sendGroupedPacket(ParticlePacket.create(
+            instance.sendGroupedPacket(new ParticlePacket(
                     Particle.ANGRY_VILLAGER,
                     creature.getPosition().x(),
                     creature.getPosition().y() + 2.2,
