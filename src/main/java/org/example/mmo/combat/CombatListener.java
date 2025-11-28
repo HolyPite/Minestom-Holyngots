@@ -258,4 +258,4 @@ public class CombatListener {
         float finalPitch = pitch * (0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f);
         instance.playSound(Sound.sound(Key.key(id), Sound.Source.PLAYER, volume, finalPitch), pos.x(), pos.y(), pos.z());
     }
-}}
+}
