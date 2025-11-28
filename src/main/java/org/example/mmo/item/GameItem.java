@@ -55,6 +55,7 @@ public final class GameItem {
     public final long baseAttackCooldown;
     public final DamageType damageType;
     public final DamageElement damageElement;
+    public final AttackSounds attackSounds;
     private final List<SkillInstance> skills;
 
     private GameItem(Builder builder) {
@@ -75,6 +76,7 @@ public final class GameItem {
         this.baseAttackCooldown = builder.baseAttackCooldown;
         this.damageType = builder.damageType;
         this.damageElement = builder.damageElement;
+        this.attackSounds = builder.attackSounds;
         this.skills = buildSkills(builder.skills);
     }
 
@@ -375,18 +377,26 @@ public final class GameItem {
         private AmmoOptions ammoOptions;
         private AttackShape attackShape = new AttackShape(3.5, 70.0); // Default values
         private long baseAttackCooldown = 1000L; // Default 1 second
-        private DamageType damageType = DamageType.PHYSICAL;
-        private DamageElement damageElement = DamageElement.NEUTRAL;
-        private final List<SkillDefinition> skills = new ArrayList<>();
-
-        public Builder(String id, Component name) {
-            this.id = id;
-            this.displayName = name;
-            this.customModel = id;
-        }
+                private DamageType damageType = DamageType.PHYSICAL;
+                private DamageElement damageElement = DamageElement.NEUTRAL;
+                private AttackSounds attackSounds = new AttackSounds(
+                        "entity.player.attack.sweep", 1.0f,
+                        "entity.player.attack.strong", 1.0f
+                );
+                private final List<SkillDefinition> skills = new ArrayList<>();
         
-        public Builder damageType(DamageType type) {
-            this.damageType = Objects.requireNonNull(type);
+                public Builder(String id, Component name) {
+                    this.id = id;
+                    this.displayName = name;
+                    this.customModel = id;
+                }
+                
+                public Builder attackSounds(String swingId, float swingPitch, String hitId, float hitPitch) {
+                    this.attackSounds = new AttackSounds(swingId, swingPitch, hitId, hitPitch);
+                    return this;
+                }
+        
+                public Builder damageType(DamageType type) {            this.damageType = Objects.requireNonNull(type);
             return this;
         }
         
@@ -775,4 +785,6 @@ public final class GameItem {
             angle = Math.max(0, Math.min(360, angle));
         }
     }
+    
+    public record AttackSounds(String swingId, float swingPitch, String hitId, float hitPitch) {}
 }

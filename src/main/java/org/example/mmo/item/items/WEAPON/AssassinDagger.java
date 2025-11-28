@@ -27,6 +27,7 @@ public final class AssassinDagger {
                 .stat(StatType.STABILITY_BREAK, 5)
                 .attackShape(2.0, 100)
                 .baseAttackSpeed(Duration.ofMillis(500))
+                .attackSounds("entity.player.attack.sweep", 1.5f, "entity.player.attack.weak", 1.2f)
                 .stackSize(1)
                 .story("Rapide et mortelle.")
                 .build();

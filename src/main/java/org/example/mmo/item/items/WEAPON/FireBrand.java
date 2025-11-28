@@ -27,6 +27,7 @@ public final class FireBrand {
                 .damageType(DamageType.PHYSICAL)
                 .element(DamageElement.FIRE)
                 .baseAttackSpeed(Duration.ofMillis(1000))
+                .attackSounds("item.firecharge.use", 1.0f, "block.fire.extinguish", 0.8f)
                 .stackSize(1)
                 .story("Brulez les tous !")
                 .build();

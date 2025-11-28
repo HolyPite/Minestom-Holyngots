@@ -2,6 +2,8 @@ package org.example.mmo.combat;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.key.Key;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
@@ -34,6 +36,7 @@ import org.example.mmo.item.datas.StatType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class CombatListener {
     
@@ -162,8 +165,16 @@ public class CombatListener {
         Pos eyePos = attacker.getPosition().add(0, attacker.getEyeHeight(), 0);
         Vec lookDir = attacker.getPosition().direction();
 
-        // Visual Feedback (Swipe particle based on Element)
+        // Sound & Visual Feedback
         spawnSwipeParticle(attacker, eyePos, lookDir, element.getParticle());
+        
+        String swingSound = "entity.player.attack.sweep";
+        float swingPitch = 1.0f;
+        if (item != null && item.attackSounds != null) {
+            swingSound = item.attackSounds.swingId();
+            swingPitch = item.attackSounds.swingPitch();
+        }
+        playSoundWithVariation(instance, eyePos, swingSound, swingPitch, 1.0f);
 
         // Find targets in cone
         List<LivingEntity> targets = new ArrayList<>();
@@ -208,6 +219,15 @@ public class CombatListener {
                 CombatFeedback.showDodge(victim);
                 continue;
             }
+            
+            // Hit Sound
+            String hitSound = "entity.player.attack.strong";
+            float hitPitch = 1.0f;
+            if (item != null && item.attackSounds != null) {
+                hitSound = item.attackSounds.hitId();
+                hitPitch = item.attackSounds.hitPitch();
+            }
+            playSoundWithVariation(instance, victim.getPosition(), hitSound, hitPitch, 1.0f);
 
             if (result.isCrit()) {
                 CombatFeedback.showCrit(attacker, victim);
@@ -232,4 +252,10 @@ public class CombatListener {
                 (float) direction.x(), (float) direction.y(), (float) direction.z(),
                 0, 1
         ));
-    }}
+    }
+    
+    private static void playSoundWithVariation(Instance instance, Pos pos, String id, float pitch, float volume) {
+        float finalPitch = pitch * (0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+        instance.playSound(Sound.sound(Key.key(id), Sound.Source.PLAYER, volume, finalPitch), pos.x(), pos.y(), pos.z());
+    }
+}}

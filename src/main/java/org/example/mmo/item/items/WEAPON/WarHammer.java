@@ -26,6 +26,7 @@ public final class WarHammer {
                 .stat(StatType.STABILITY_BREAK, 40)
                 .attackShape(3.0, 360) // Spin attack!
                 .baseAttackSpeed(Duration.ofMillis(2500))
+                .attackSounds("entity.iron_golem.attack", 0.8f, "entity.zombie.break_wooden_door", 0.7f)
                 .stackSize(1)
                 .story("Ecrasez vos ennemis.")
                 .build();
