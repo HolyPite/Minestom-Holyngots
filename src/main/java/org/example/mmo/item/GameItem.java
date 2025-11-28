@@ -22,6 +22,8 @@ import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import net.minestom.server.item.component.AttributeList;
 import net.minestom.server.item.component.CustomModelData;
+import org.example.mmo.combat.mechanic.damage.DamageElement;
+import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.item.datas.AmmoType;
 import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
@@ -51,6 +53,8 @@ public final class GameItem {
     public final AmmoOptions ammoOptions;
     public final AttackShape attackShape;
     public final long baseAttackCooldown;
+    public final DamageType damageType;
+    public final DamageElement damageElement;
     private final List<SkillInstance> skills;
 
     private GameItem(Builder builder) {
@@ -69,6 +73,8 @@ public final class GameItem {
         this.ammoOptions = builder.ammoOptions;
         this.attackShape = builder.attackShape;
         this.baseAttackCooldown = builder.baseAttackCooldown;
+        this.damageType = builder.damageType;
+        this.damageElement = builder.damageElement;
         this.skills = buildSkills(builder.skills);
     }
 
@@ -104,6 +110,19 @@ public final class GameItem {
 
         lore.add(Component.text(rarity.name(), rarity.color, TextDecoration.BOLD));
         lore.add(Component.text(category.name(), NamedTextColor.GRAY));
+        
+        // Damage Type & Element Lore
+        if (damageElement != DamageElement.NEUTRAL || damageType != DamageType.PHYSICAL) {
+            lore.add(Component.empty());
+            lore.add(Component.text("Type : ", NamedTextColor.GRAY)
+                    .append(Component.text(damageType.name(), NamedTextColor.WHITE)));
+            if (damageElement != DamageElement.NEUTRAL) {
+                lore.add(Component.text("Element : ", NamedTextColor.GRAY)
+                        .append(Component.text(damageElement.name(), damageElement.getColor())));
+            }
+            lore.add(Component.empty());
+        }
+
         lore.add(Component.empty());
         
         // Attack Stats Lore
@@ -356,12 +375,24 @@ public final class GameItem {
         private AmmoOptions ammoOptions;
         private AttackShape attackShape = new AttackShape(3.5, 70.0); // Default values
         private long baseAttackCooldown = 1000L; // Default 1 second
+        private DamageType damageType = DamageType.PHYSICAL;
+        private DamageElement damageElement = DamageElement.NEUTRAL;
         private final List<SkillDefinition> skills = new ArrayList<>();
 
         public Builder(String id, Component name) {
             this.id = id;
             this.displayName = name;
             this.customModel = id;
+        }
+        
+        public Builder damageType(DamageType type) {
+            this.damageType = Objects.requireNonNull(type);
+            return this;
+        }
+        
+        public Builder element(DamageElement element) {
+            this.damageElement = Objects.requireNonNull(element);
+            return this;
         }
         
         public Builder attackShape(double range, double angle) {
@@ -579,10 +610,14 @@ public final class GameItem {
         }
 
         public ProjectileLaunchConfig toLaunchConfig() {
-            return toLaunchConfig(1.0D);
+            return toLaunchConfig(1.0D, DamageType.PHYSICAL, DamageElement.NEUTRAL);
         }
 
         public ProjectileLaunchConfig toLaunchConfig(double chargeMultiplier) {
+             return toLaunchConfig(chargeMultiplier, DamageType.PHYSICAL, DamageElement.NEUTRAL);
+        }
+
+        public ProjectileLaunchConfig toLaunchConfig(double chargeMultiplier, DamageType type, DamageElement element) {
             double multiplier = Math.max(0.1D, chargeMultiplier);
             double scaledSpeed = speed * multiplier;
             double scaledSpread = Math.max(0.0D, spread / Math.max(1.0D, multiplier));
@@ -592,7 +627,9 @@ public final class GameItem {
                     .spread(scaledSpread)
                     .hasGravity(hasGravity)
                     .lifetimeTicks(lifetimeTicks)
-                    .baseDamage(baseDamage);
+                    .baseDamage(baseDamage)
+                    .damageType(type)
+                    .damageElement(element);
             if (blockLifetimeTicks != null) {
                 builder.blockLifetimeTicks(blockLifetimeTicks);
             }

@@ -2,6 +2,8 @@ package org.example.mmo.projectile;
 
 import java.util.Objects;
 import net.minestom.server.entity.EntityType;
+import org.example.mmo.combat.mechanic.damage.DamageElement;
+import org.example.mmo.combat.mechanic.damage.DamageType;
 
 /**
  * Describes how to launch a projectile (type, physics, lifetime).
@@ -19,6 +21,8 @@ public final class ProjectileLaunchConfig {
     private final long lifetimeTicks;
     private final long blockLifetimeTicks;
     private final double baseDamage;
+    private final DamageType damageType;
+    private final DamageElement damageElement;
 
     private ProjectileLaunchConfig(EntityType projectileType,
                                    double speed,
@@ -26,7 +30,9 @@ public final class ProjectileLaunchConfig {
                                    boolean hasGravity,
                                    long lifetimeTicks,
                                    long blockLifetimeTicks,
-                                   double baseDamage) {
+                                   double baseDamage,
+                                   DamageType damageType,
+                                   DamageElement damageElement) {
         this.projectileType = Objects.requireNonNull(projectileType, "projectileType");
         if (speed <= 0) {
             throw new IllegalArgumentException("speed must be greater than 0");
@@ -42,6 +48,8 @@ public final class ProjectileLaunchConfig {
                 ? blockLifetimeTicks
                 : defaultBlockLifetime(projectileType);
         this.baseDamage = baseDamage;
+        this.damageType = damageType != null ? damageType : DamageType.PHYSICAL;
+        this.damageElement = damageElement != null ? damageElement : DamageElement.NEUTRAL;
     }
 
     public EntityType projectileType() {
@@ -71,6 +79,14 @@ public final class ProjectileLaunchConfig {
     public double baseDamage() {
         return baseDamage;
     }
+    
+    public DamageType damageType() {
+        return damageType;
+    }
+    
+    public DamageElement damageElement() {
+        return damageElement;
+    }
 
     public static Builder builder(EntityType projectileType) {
         return new Builder(projectileType);
@@ -90,6 +106,8 @@ public final class ProjectileLaunchConfig {
         private long lifetimeTicks = DEFAULT_LIFETIME_TICKS;
         private Long blockLifetimeTicks;
         private double baseDamage = 0.0;
+        private DamageType damageType = DamageType.PHYSICAL;
+        private DamageElement damageElement = DamageElement.NEUTRAL;
 
         private Builder(EntityType projectileType) {
             this.projectileType = Objects.requireNonNull(projectileType, "projectileType");
@@ -124,6 +142,16 @@ public final class ProjectileLaunchConfig {
             this.baseDamage = baseDamage;
             return this;
         }
+        
+        public Builder damageType(DamageType type) {
+            this.damageType = Objects.requireNonNull(type);
+            return this;
+        }
+        
+        public Builder damageElement(DamageElement element) {
+            this.damageElement = Objects.requireNonNull(element);
+            return this;
+        }
 
         public ProjectileLaunchConfig build() {
             long resolvedBlockLifetime = blockLifetimeTicks != null
@@ -141,7 +169,9 @@ public final class ProjectileLaunchConfig {
                     hasGravity,
                     resolvedLifetime,
                     resolvedBlockLifetime,
-                    baseDamage
+                    baseDamage,
+                    damageType,
+                    damageElement
             );
         }
     }

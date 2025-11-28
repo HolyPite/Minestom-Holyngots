@@ -7,6 +7,7 @@ import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityProjectile;
 import net.minestom.server.entity.EntityType;
 import net.minestom.server.entity.LivingEntity;
+import net.minestom.server.tag.Tag;
 import org.example.mmo.mob.projectile.AbstractMobProjectile;
 import org.example.mmo.mob.projectile.ArrowMobProjectile;
 import org.example.mmo.mob.projectile.FireballMobProjectile;
@@ -44,6 +45,11 @@ public final class ProjectileLauncher {
         projectile.setNoGravity(!config.hasGravity());
         projectile.configureLifetime(config.lifetimeTicks(), config.blockLifetimeTicks());
         projectile.setBaseDamage(config.baseDamage());
+        
+        // Store damage Type and Element in tags
+        projectile.setTag(Tag.String("damageType"), config.damageType().name());
+        projectile.setTag(Tag.String("damageElement"), config.damageElement().name());
+        
         projectile.launch(spawnPos, aim, config.speed(), config.spread());
         return projectile;
     }

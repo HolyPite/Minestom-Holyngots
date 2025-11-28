@@ -2,9 +2,13 @@ package org.example.mmo.combat;
 
 import net.minestom.server.entity.LivingEntity;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
+import org.example.mmo.combat.mechanic.damage.DamageElement;
+import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -13,23 +17,44 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class CombatEngine {
 
-    public static CombatResult calculateDamage(LivingEntity attacker, LivingEntity victim) {
-        return calculateDamage(attacker, victim, true);
+    public static CombatResult calculateDamage(LivingEntity attacker, LivingEntity victim, DamageType type, DamageElement element) {
+        return calculateDamage(attacker, victim, type, element, true);
     }
 
-    public static CombatResult calculateDamage(LivingEntity attacker, LivingEntity victim, boolean consumeCharge) {
+    public static CombatResult calculateDamage(LivingEntity attacker, LivingEntity victim, DamageType type, DamageElement element, boolean consumeCharge) {
         double charge = 1.0;
         if (consumeCharge) {
             charge = AttackSpeedManager.getCharge(attacker);
             AttackSpeedManager.markAttack(attacker);
         }
-        return calculateDamageWithCharge(attacker, victim, charge);
+        return calculateDamageWithCharge(attacker, victim, type, element, charge);
     }
 
-    public static CombatResult calculateDamageWithCharge(LivingEntity attacker, LivingEntity victim, double charge) {
+    public static CombatResult calculateDamageWithCharge(LivingEntity attacker, LivingEntity victim, DamageType type, DamageElement element, double charge) {
+        List<String> logs = new ArrayList<>();
+        logs.add("--- COMBAT LOG ---");
+        logs.add("Attacker: " + attacker.getUuid().toString().substring(0,8));
+        logs.add("Victim: " + victim.getUuid().toString().substring(0,8));
+        logs.add("Type: " + type + " | Element: " + element);
+        logs.add("Charge: " + String.format("%.2f", charge));
+
         /* ---------- Stats ---------- */
-        double atk        = StatUtils.getTotal(attacker, StatType.ATTACK);
-        double armor      = StatUtils.getTotal(victim  , StatType.ARMOR);
+        double baseAtk = 0;
+        double defense = 0;
+        
+        // 1. Resolve Base Attack & Defense based on Damage Type
+        if (type == DamageType.PHYSICAL) {
+            baseAtk = StatUtils.getTotal(attacker, StatType.ATTACK);
+            defense = StatUtils.getTotal(victim, StatType.ARMOR); // ARMOR is Physical Defense
+        } else if (type == DamageType.MAGICAL) {
+            baseAtk = StatUtils.getTotal(attacker, StatType.MAGIC_ATTACK);
+            defense = StatUtils.getTotal(victim, StatType.DEF_MAGICAL); // Needs to be mapped/added
+        } else if (type == DamageType.TRUE_DAMAGE) {
+            baseAtk = StatUtils.getTotal(attacker, StatType.ATTACK); // True damage scales with Atk usually? Or fixed. Let's say Atk.
+            defense = 0;
+        }
+        logs.add("[STATS] BaseAtk: " + baseAtk + " | Def: " + defense);
+
         double pen        = StatUtils.getTotal(attacker, StatType.ARMOR_PEN)   / 100.0;
         double critChance = StatUtils.getTotal(attacker, StatType.CRIT_CHANCE) / 100.0;
         double critValue  = 1 + StatUtils.getTotal(attacker, StatType.CRIT_VALUE) / 100.0;
@@ -44,12 +69,26 @@ public final class CombatEngine {
 
         /* ---------- 1. Dodge ---------- */
         if (rnd.nextDouble() < dodge) {
-            return CombatResult.dodged();
+            logs.add("[RESULT] DODGED (Chance: " + (dodge*100) + "%)");
+            return new CombatResult(0, false, false, 0, logs);
         }
 
-        /* ---------- 2. Base Damage ---------- */
-        double effArmor = Math.max(0, armor * Math.max(0, 1 - pen));
-        double dmg      = Math.max(0, atk - effArmor / 2.0) * cdFactor;
+        /* ---------- 2. Damage Calculation (Hyperbolic Mitigation) ---------- */
+        // Apply Pen to Defense (Pen reduces defense by %)
+        double effectiveDef = Math.max(0, defense * (1 - pen));
+        
+        // Standard MMO Formula: Dmg = Atk * (100 / (100 + Def))
+        double mitigationMultiplier = 100.0 / (100.0 + effectiveDef);
+        
+        double dmg = baseAtk * mitigationMultiplier * cdFactor;
+        logs.add(String.format("[CALC] Base: %.1f * Mitig: %.2f (Def: %.1f) * Charge: %.2f = %.1f", 
+                baseAtk, mitigationMultiplier, effectiveDef, cdFactor, dmg));
+        
+        // True Damage ignores defense
+        if (type == DamageType.TRUE_DAMAGE) {
+            dmg = baseAtk * cdFactor;
+            logs.add("[TRUE] Defense ignored. Dmg reset to: " + dmg);
+        }
 
         /* ---------- 3. Critical Hit ---------- */
         double critRollThreshold = critChance * cdFactor;
@@ -57,21 +96,69 @@ public final class CombatEngine {
 
         if (isCrit) {
             dmg *= critValue;
+            logs.add(String.format("[CRIT] YES (x%.2f) -> %.1f", critValue, dmg));
+        } else {
+            logs.add("[CRIT] NO");
+        }
+        
+        /* ---------- 4. Elemental Resistance ---------- */
+        if (element != DamageElement.NEUTRAL) {
+            StatType resStat = getResistanceStat(element);
+            if (resStat != null) {
+                double resPercent = StatUtils.getTotal(victim, resStat);
+                // Resistance is percentage reduction (e.g. 20 = 20% less damage)
+                dmg *= (1.0 - (resPercent / 100.0));
+                logs.add(String.format("[ELEM] %s Res: %.0f%% -> %.1f", element.name(), resPercent, dmg));
+            }
         }
 
-        /* ---------- 4. Knockback ---------- */
+        /* ---------- 5. Knockback ---------- */
         double kbFactor = (1 + kbBonus) * (1 - kbRes) * cdFactor;
-        // We clamp kbFactor to 0 if negative, though logic implies it shouldn't be
         kbFactor = Math.max(0, kbFactor);
+        
+        logs.add(String.format("[FINAL] %.1f Dmg | KB: %.2f", dmg, kbFactor));
 
-        return new CombatResult(dmg, true, isCrit, kbFactor);
+        return new CombatResult(dmg, true, isCrit, kbFactor, logs);
+    }
+
+    private static StatType getResistanceStat(DamageElement element) {
+        return switch (element) {
+            case FIRE -> StatType.RES_FIRE;
+            case WATER -> StatType.RES_WATER;
+            case EARTH -> StatType.RES_EARTH;
+            case AIR -> StatType.RES_AIR;
+            case LIGHT -> StatType.RES_LIGHT;
+            case DARKNESS -> StatType.RES_DARKNESS;
+            default -> null;
+        };
     }
 
     public static CombatResult calculateProjectileDamage(LivingEntity attacker, LivingEntity victim, double baseProjectileDamage, boolean isCritical) {
+        // TODO: Update projectile to carry Type/Element info. For now, assume Physical/Neutral or derive from attacker.
+        // Using Physical/Neutral for default projectile logic.
+        return calculateProjectileDamage(attacker, victim, baseProjectileDamage, isCritical, DamageType.PHYSICAL, DamageElement.NEUTRAL);
+    }
+
+    public static CombatResult calculateProjectileDamage(LivingEntity attacker, LivingEntity victim, double baseProjectileDamage, boolean isCritical, DamageType type, DamageElement element) {
+        List<String> logs = new ArrayList<>();
+        logs.add("--- PROJECTILE COMBAT LOG ---");
+        
         /* ---------- Stats ---------- */
-        // For projectiles, we add the projectile's base damage to the attacker's flat attack stat.
-        double atk        = StatUtils.getTotal(attacker, StatType.ATTACK) + baseProjectileDamage;
-        double armor      = StatUtils.getTotal(victim  , StatType.ARMOR);
+        // Same logic but baseAtk includes projectile damage
+        double baseAtk = 0;
+        double defense = 0;
+
+        if (type == DamageType.PHYSICAL) {
+            baseAtk = StatUtils.getTotal(attacker, StatType.ATTACK) + baseProjectileDamage;
+            defense = StatUtils.getTotal(victim, StatType.ARMOR);
+        } else if (type == DamageType.MAGICAL) {
+            baseAtk = StatUtils.getTotal(attacker, StatType.MAGIC_ATTACK) + baseProjectileDamage;
+            defense = StatUtils.getTotal(victim, StatType.DEF_MAGICAL);
+        } else {
+             baseAtk = StatUtils.getTotal(attacker, StatType.ATTACK) + baseProjectileDamage;
+        }
+        logs.add("[STATS] BaseAtk: " + baseAtk + " (incl. Proj: " + baseProjectileDamage + ") | Def: " + defense);
+
         double pen        = StatUtils.getTotal(attacker, StatType.ARMOR_PEN)   / 100.0;
         double critChance = StatUtils.getTotal(attacker, StatType.CRIT_CHANCE) / 100.0;
         double critValue  = 1 + StatUtils.getTotal(attacker, StatType.CRIT_VALUE) / 100.0;
@@ -81,29 +168,44 @@ public final class CombatEngine {
 
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
 
-        /* ---------- 1. Dodge ---------- */
         if (rnd.nextDouble() < dodge) {
-            return CombatResult.dodged();
+            logs.add("[RESULT] DODGED");
+            return new CombatResult(0, false, false, 0, logs);
         }
 
-        /* ---------- 2. Base Damage ---------- */
-        double effArmor = Math.max(0, armor * Math.max(0, 1 - pen));
-        double dmg      = Math.max(0, atk - effArmor / 2.0);
+        double effectiveDef = Math.max(0, defense * (1 - pen));
+        double mitigationMultiplier = 100.0 / (100.0 + effectiveDef);
+        double dmg = baseAtk * mitigationMultiplier;
+        logs.add(String.format("[CALC] Base: %.1f * Mitig: %.2f (Def: %.1f) = %.1f", 
+                baseAtk, mitigationMultiplier, effectiveDef, dmg));
 
-        /* ---------- 3. Critical Hit ---------- */
-        // Projectiles might be guaranteed crits (fully charged bows) OR random crits based on stats.
+         if (type == DamageType.TRUE_DAMAGE) {
+            dmg = baseAtk;
+            logs.add("[TRUE] Defense ignored.");
+        }
+
         boolean isCrit = isCritical || rnd.nextDouble() < critChance;
 
         if (isCrit) {
             dmg *= critValue;
+            logs.add(String.format("[CRIT] YES (x%.2f) -> %.1f", critValue, dmg));
+        }
+        
+        if (element != DamageElement.NEUTRAL) {
+            StatType resStat = getResistanceStat(element);
+            if (resStat != null) {
+                double resPercent = StatUtils.getTotal(victim, resStat);
+                dmg *= (1.0 - (resPercent / 100.0));
+                logs.add(String.format("[ELEM] %s Res: %.0f%% -> %.1f", element.name(), resPercent, dmg));
+            }
         }
 
-        /* ---------- 4. Knockback ---------- */
-        // Projectiles usually have their own knockback, but we can add bonus knockback here.
         double kbFactor = (1 + kbBonus) * (1 - kbRes);
         kbFactor = Math.max(0, kbFactor);
+        
+        logs.add(String.format("[FINAL] %.1f Dmg", dmg));
 
-        return new CombatResult(dmg, true, isCrit, kbFactor);
+        return new CombatResult(dmg, true, isCrit, kbFactor, logs);
     }
 
     private static double computeCDFactor(double charge) {

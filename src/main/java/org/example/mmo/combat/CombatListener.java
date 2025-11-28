@@ -1,5 +1,7 @@
 package org.example.mmo.combat;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
@@ -21,7 +23,10 @@ import org.example.mmo.combat.ui.FloatingCombatText;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.combat.util.StatUtils;
+import org.example.mmo.combat.mechanic.damage.DamageElement;
+import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.KnockbackUtils;
+import org.example.mmo.commands.DebugCombatCommand;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemUtils;
 import org.example.mmo.item.datas.StatType;
@@ -30,6 +35,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CombatListener {
+    
+    private static final double ATTACK_RANGE = 3.5;
+    private static final double ATTACK_FOV = 70.0; // degrees
 
     public static void init(EventNode<Event> events) {
 
@@ -61,8 +69,10 @@ public class CombatListener {
 
             if (victim.isInvulnerable()) return;
 
-            CombatResult result = CombatEngine.calculateDamage(attacker, victim);
-
+            // For mobs, we assume Physical/Neutral for now unless they have a GameItem equipped or custom AI logic
+            // Ideally, MobArchetype should define this. For now: Default.
+            CombatResult result = CombatEngine.calculateDamage(attacker, victim, DamageType.PHYSICAL, DamageElement.NEUTRAL);
+            
             if (!result.isHit()) {
                 CombatFeedback.showDodge(victim);
                 return;
@@ -121,14 +131,18 @@ public class CombatListener {
         Instance instance = attacker.getInstance();
         if (instance == null) return;
 
-        // 1. Determine Attack Shape (Item + Stats)
+        // 1. Determine Attack Shape & Type (Item + Stats)
         double range = 3.5;
         double angle = 70.0;
+        DamageType type = DamageType.PHYSICAL;
+        DamageElement element = DamageElement.NEUTRAL;
 
         GameItem item = ItemUtils.resolve(attacker.getItemInMainHand());
         if (item != null) {
             range = item.attackShape().range();
             angle = item.attackShape().angle();
+            type = item.damageType;
+            element = item.damageElement;
         }
 
         // Apply Stats Bonuses
@@ -141,9 +155,8 @@ public class CombatListener {
         Pos eyePos = attacker.getPosition().add(0, attacker.getEyeHeight(), 0);
         Vec lookDir = attacker.getPosition().direction();
 
-        // Visual Feedback (Swipe particle)
-        // Adjust particle position based on range? Maybe later.
-        spawnSwipeParticle(attacker, eyePos, lookDir);
+        // Visual Feedback (Swipe particle based on Element)
+        spawnSwipeParticle(attacker, eyePos, lookDir, element.getParticle());
 
         // Find targets in cone
         List<LivingEntity> targets = new ArrayList<>();
@@ -159,7 +172,6 @@ public class CombatListener {
             Vec toTarget = entity.getPosition().add(0, living.getEyeHeight()/2, 0).sub(eyePos).asVec();
             
             // Distance check (already done by getNearbyEntities somewhat, but let's be precise)
-            // getNearbyEntities uses a bounding box, so spherical check is good
             if (toTarget.lengthSquared() > finalRange * finalRange) return;
 
             double angleToTarget = Math.toDegrees(Math.acos(toTarget.normalize().dot(lookDir)));
@@ -173,8 +185,17 @@ public class CombatListener {
         for (LivingEntity victim : targets) {
             if (victim.isInvulnerable()) continue;
             
-            // Compute damage with the pre-calculated charge
-            CombatResult result = CombatEngine.calculateDamageWithCharge(attacker, victim, charge);
+            // Compute damage with the pre-calculated charge and item properties
+            CombatResult result = CombatEngine.calculateDamageWithCharge(attacker, victim, type, element, charge);
+
+            // Debug Logs
+            if (result.debugLogs() != null) {
+                if (attacker instanceof Player p && Boolean.TRUE.equals(p.getTag(DebugCombatCommand.DEBUG_COMBAT_TAG))) {
+                    for (String log : result.debugLogs()) {
+                        attacker.sendMessage(Component.text(log, NamedTextColor.DARK_GRAY));
+                    }
+                }
+            }
 
             if (!result.isHit()) {
                 CombatFeedback.showDodge(victim);
@@ -194,15 +215,14 @@ public class CombatListener {
         }
     }
 
-    private static void spawnSwipeParticle(Player player, Pos origin, Vec direction) {
+    private static void spawnSwipeParticle(Player player, Pos origin, Vec direction, Particle particle) {
         // Simple sweep particle effect
         Pos particlePos = origin.add(direction.mul(1.5));
         // Minestom particle packet
          player.getInstance().sendGroupedPacket(new ParticlePacket(
-                Particle.SWEEP_ATTACK,
+                particle,
                 particlePos.x(), particlePos.y(), particlePos.z(),
                 (float) direction.x(), (float) direction.y(), (float) direction.z(),
                 0, 1
         ));
-    }
-}
+    }}

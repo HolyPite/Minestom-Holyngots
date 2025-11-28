@@ -16,9 +16,21 @@ public enum StatType {
     MANA("Mana", FLAT),
     MANA_REGEN("Régén. Mana", FLAT),
     MAGIC_ATTACK("Atk. Magique", FLAT),
-    MAGIC_DEFENSE("Déf. Magique", FLAT),
+    DEF_MAGICAL("Déf. Magique", FLAT),
     ATTACK_RANGE("Portée", FLAT),
     ATTACK_ANGLE("Angle d'attaque", FLAT),
+
+    /* -------- DEFENSE (FLAT) -------- */
+    // ARMOR is Physical Defense
+    // MAGIC_DEFENSE is Magical Defense
+
+    /* -------- RESISTANCES (PERCENT) -------- */
+    RES_FIRE("Res. Feu", PERCENT),
+    RES_WATER("Res. Eau", PERCENT),
+    RES_EARTH("Res. Terre", PERCENT),
+    RES_AIR("Res. Air", PERCENT),
+    RES_LIGHT("Res. Lumière", PERCENT),
+    RES_DARKNESS("Res. Obscurité", PERCENT),
 
     /* -------- PROBA ------- */
     CRIT_CHANCE("Chance crit.",  PROBA),

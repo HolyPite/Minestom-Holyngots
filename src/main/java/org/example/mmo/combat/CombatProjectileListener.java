@@ -1,14 +1,21 @@
 package org.example.mmo.combat;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.LivingEntity;
+import net.minestom.server.entity.Player;
 import net.minestom.server.entity.damage.Damage;
 import net.minestom.server.entity.metadata.projectile.AbstractArrowMeta;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.projectile.ProjectileCollideWithEntityEvent;
+import net.minestom.server.tag.Tag;
+import org.example.mmo.combat.mechanic.damage.DamageElement;
+import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.KnockbackUtils;
+import org.example.mmo.commands.DebugCombatCommand;
 import org.example.mmo.mob.projectile.AbstractMobProjectile;
 
 public class CombatProjectileListener {
@@ -39,9 +46,32 @@ public class CombatProjectileListener {
             if (projectile.getEntityMeta() instanceof AbstractArrowMeta arrowMeta) {
                 isCritical = arrowMeta.isCritical();
             }
+            
+            // Retrieve Type and Element from tags (Default to Physical/Neutral if missing)
+            String typeName = projectile.getTag(Tag.String("damageType"));
+            String elementName = projectile.getTag(Tag.String("damageElement"));
+            
+            DamageType type = DamageType.PHYSICAL;
+            DamageElement element = DamageElement.NEUTRAL;
+            
+            if (typeName != null) {
+                try { type = DamageType.valueOf(typeName); } catch (IllegalArgumentException ignored) {}
+            }
+            if (elementName != null) {
+                try { element = DamageElement.valueOf(elementName); } catch (IllegalArgumentException ignored) {}
+            }
 
             // Compute damage via CombatEngine
-            CombatResult result = CombatEngine.calculateProjectileDamage(attacker, victim, baseDamage, isCritical);
+            CombatResult result = CombatEngine.calculateProjectileDamage(attacker, victim, baseDamage, isCritical, type, element);
+            
+            // Debug Logs
+            if (result.debugLogs() != null && shooter instanceof Player player) {
+                if (Boolean.TRUE.equals(player.getTag(DebugCombatCommand.DEBUG_COMBAT_TAG))) {
+                    for (String log : result.debugLogs()) {
+                        player.sendMessage(Component.text(log, NamedTextColor.DARK_GRAY));
+                    }
+                }
+            }
             
             if (!result.isHit()) {
                 CombatFeedback.showDodge(victim);

@@ -17,5 +17,6 @@ public final class CommandRegister {
         MinecraftServer.getCommandManager().register(new RemoveQuestCommand());
         MinecraftServer.getCommandManager().register(new AdvancementUiCommand());
         MinecraftServer.getCommandManager().register(new SpawnMobCommand());
+        MinecraftServer.getCommandManager().register(new DebugCombatCommand());
     }
 }

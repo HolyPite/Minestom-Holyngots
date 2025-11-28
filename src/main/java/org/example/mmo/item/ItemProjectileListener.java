@@ -179,7 +179,7 @@ final class ItemProjectileListener {
 
         Vec aimDirection = resolveDirection(player);
         double chargeMultiplier = computeChargeMultiplier(options, chargeTicksSpent);
-        ProjectileLaunchConfig config = options.toLaunchConfig(chargeMultiplier);
+        ProjectileLaunchConfig config = options.toLaunchConfig(chargeMultiplier, item.damageType, item.damageElement);
 
         ShotState state = LAST_SHOTS
                 .computeIfAbsent(player.getUuid(), uuid -> new ConcurrentHashMap<>())

@@ -11,6 +11,8 @@ import net.minestom.server.particle.Particle;
 import net.minestom.server.utils.time.TimeUnit;
 import org.example.mmo.combat.CombatEngine;
 import org.example.mmo.combat.CombatResult;
+import org.example.mmo.combat.mechanic.damage.DamageElement;
+import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.KnockbackUtils;
 
@@ -147,7 +149,7 @@ public class TelegraphedAttackGoal extends GoalSelector {
             
             // We need to bypass the standard attack because we are not "clicking" them.
             // Use CombatEngine to calculate damage based on mob stats.
-            CombatResult result = CombatEngine.calculateDamage(creature, victim);
+            CombatResult result = CombatEngine.calculateDamage(creature, victim, DamageType.PHYSICAL, DamageElement.NEUTRAL);
 
             if (!result.isHit()) {
                 CombatFeedback.showDodge(victim);
