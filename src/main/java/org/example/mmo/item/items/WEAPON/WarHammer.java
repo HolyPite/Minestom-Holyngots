@@ -1,0 +1,34 @@
+package org.example.mmo.item.items.WEAPON;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.minestom.server.item.Material;
+import org.example.mmo.item.GameItem;
+import org.example.mmo.item.ItemRegistry;
+import org.example.mmo.item.datas.Category;
+import org.example.mmo.item.datas.Rarity;
+import org.example.mmo.item.datas.StatType;
+
+public final class WarHammer {
+
+    public static final GameItem ITEM;
+
+    static {
+        ITEM = new GameItem.Builder("war_hammer",
+                Component.text("Marteau de Guerre", NamedTextColor.RED))
+                .rarity(Rarity.RARE)
+                .category(Category.WEAPON)
+                .material(Material.IRON_SHOVEL) // Looks blunt
+                .stat(StatType.ATTACK, 50)
+                .stat(StatType.KNOCKBACK, 40) // Huge knockback
+                .stat(StatType.ATTACK_SPEED, -30) // Slow
+                .attackShape(3.0, 360) // Spin attack!
+                .stackSize(1)
+                .story("Ecrasez vos ennemis.")
+                .build();
+        ItemRegistry.register(ITEM);
+    }
+
+    private WarHammer() {
+    }
+}

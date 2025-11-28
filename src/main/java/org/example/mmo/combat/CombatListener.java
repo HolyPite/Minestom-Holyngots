@@ -22,15 +22,14 @@ import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.combat.util.KnockbackUtils;
+import org.example.mmo.item.GameItem;
+import org.example.mmo.item.ItemUtils;
 import org.example.mmo.item.datas.StatType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CombatListener {
-    
-    private static final double ATTACK_RANGE = 3.5;
-    private static final double ATTACK_FOV = 70.0; // degrees
 
     public static void init(EventNode<Event> events) {
 
@@ -122,24 +121,50 @@ public class CombatListener {
         Instance instance = attacker.getInstance();
         if (instance == null) return;
 
+        // 1. Determine Attack Shape (Item + Stats)
+        double range = 3.5;
+        double angle = 70.0;
+
+        GameItem item = ItemUtils.resolve(attacker.getItemInMainHand());
+        if (item != null) {
+            range = item.attackShape().range();
+            angle = item.attackShape().angle();
+        }
+
+        // Apply Stats Bonuses
+        range += StatUtils.getTotal(attacker, StatType.ATTACK_RANGE);
+        angle += StatUtils.getTotal(attacker, StatType.ATTACK_ANGLE);
+        
+        // Clamp angle
+        angle = Math.max(0, Math.min(360, angle));
+
         Pos eyePos = attacker.getPosition().add(0, attacker.getEyeHeight(), 0);
         Vec lookDir = attacker.getPosition().direction();
 
         // Visual Feedback (Swipe particle)
+        // Adjust particle position based on range? Maybe later.
         spawnSwipeParticle(attacker, eyePos, lookDir);
 
         // Find targets in cone
         List<LivingEntity> targets = new ArrayList<>();
-        instance.getNearbyEntities(attacker.getPosition(), ATTACK_RANGE).forEach(entity -> {
+        final double finalRange = range;
+        final double finalAngle = angle;
+
+        instance.getNearbyEntities(attacker.getPosition(), range).forEach(entity -> {
             if (entity == attacker) return;
             if (!(entity instanceof LivingEntity living)) return;
             if (living.isDead()) return;
             
             // Cone check
             Vec toTarget = entity.getPosition().add(0, living.getEyeHeight()/2, 0).sub(eyePos).asVec();
-            double angle = Math.toDegrees(Math.acos(toTarget.normalize().dot(lookDir)));
             
-            if (angle <= ATTACK_FOV / 2.0) {
+            // Distance check (already done by getNearbyEntities somewhat, but let's be precise)
+            // getNearbyEntities uses a bounding box, so spherical check is good
+            if (toTarget.lengthSquared() > finalRange * finalRange) return;
+
+            double angleToTarget = Math.toDegrees(Math.acos(toTarget.normalize().dot(lookDir)));
+            
+            if (angleToTarget <= finalAngle / 2.0) {
                 targets.add(living);
             }
         });

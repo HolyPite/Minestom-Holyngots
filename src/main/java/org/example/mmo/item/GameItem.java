@@ -49,6 +49,7 @@ public final class GameItem {
     public final boolean questItem;
     public final ProjectileOptions projectileOptions;
     public final AmmoOptions ammoOptions;
+    public final AttackShape attackShape;
     private final List<SkillInstance> skills;
 
     private GameItem(Builder builder) {
@@ -65,11 +66,16 @@ public final class GameItem {
         this.questItem = builder.questItem;
         this.projectileOptions = builder.projectileOptions;
         this.ammoOptions = builder.ammoOptions;
+        this.attackShape = builder.attackShape;
         this.skills = buildSkills(builder.skills);
     }
 
     public String getId() {
         return id;
+    }
+    
+    public AttackShape attackShape() {
+        return attackShape;
     }
 
     public ItemStack toItemStack() {
@@ -93,6 +99,14 @@ public final class GameItem {
         lore.add(Component.text(rarity.name(), rarity.color, TextDecoration.BOLD));
         lore.add(Component.text(category.name(), NamedTextColor.GRAY));
         lore.add(Component.empty());
+        
+        // Attack Shape Lore (if distinct from default)
+        if (attackShape.range() != 3.5 || attackShape.angle() != 70) {
+             lore.add(Component.text("Zone de frappe", NamedTextColor.GOLD));
+             lore.add(Component.text(" - Portée : " + formatDecimal(attackShape.range()) + "m", NamedTextColor.GRAY));
+             lore.add(Component.text(" - Angle : " + formatDecimal(attackShape.angle()) + "°", NamedTextColor.GRAY));
+             lore.add(Component.empty());
+        }
 
         stats.forEach((stat, value) -> {
             Component line = Component.text(" - ", NamedTextColor.GRAY);
@@ -325,12 +339,18 @@ public final class GameItem {
         private boolean questItem = false;
         private ProjectileOptions projectileOptions;
         private AmmoOptions ammoOptions;
+        private AttackShape attackShape = new AttackShape(3.5, 70.0); // Default values
         private final List<SkillDefinition> skills = new ArrayList<>();
 
         public Builder(String id, Component name) {
             this.id = id;
             this.displayName = name;
             this.customModel = id;
+        }
+        
+        public Builder attackShape(double range, double angle) {
+            this.attackShape = new AttackShape(range, angle);
+            return this;
         }
 
         public Builder rarity(Rarity rarity) {
@@ -688,6 +708,13 @@ public final class GameItem {
                 }
                 return new AmmoOptions(type);
             }
+        }
+    }
+    
+    public record AttackShape(double range, double angle) {
+        public AttackShape {
+            range = Math.max(0, range);
+            angle = Math.max(0, Math.min(360, angle));
         }
     }
 }

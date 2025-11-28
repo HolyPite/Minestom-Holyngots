@@ -20,6 +20,7 @@ public final class Excalibur {
                 .material(Material.DIAMOND_SWORD)
                 .stat(StatType.ATTACK, 100)
                 .stat(StatType.KNOCKBACK, 10)
+                .attackShape(3.5, 80)
                 .tradable(false)
                 .story("The legendary sword of King Arthur.")
                 .stackSize(1)

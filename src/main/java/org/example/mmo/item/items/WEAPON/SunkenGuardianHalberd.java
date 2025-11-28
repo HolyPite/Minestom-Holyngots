@@ -21,6 +21,7 @@ public final class SunkenGuardianHalberd {
                 .material(Material.TRIDENT)
                 .stat(StatType.ATTACK, 32)
                 .stat(StatType.CRIT_CHANCE, 5)
+                .attackShape(5.0, 40)
                 .stackSize(1)
                 .tradable(false)
                 .build();

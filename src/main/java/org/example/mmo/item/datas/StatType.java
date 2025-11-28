@@ -17,6 +17,8 @@ public enum StatType {
     MANA_REGEN("Régén. Mana", FLAT),
     MAGIC_ATTACK("Atk. Magique", FLAT),
     MAGIC_DEFENSE("Déf. Magique", FLAT),
+    ATTACK_RANGE("Portée", FLAT),
+    ATTACK_ANGLE("Angle d'attaque", FLAT),
 
     /* -------- PROBA ------- */
     CRIT_CHANCE("Chance crit.",  PROBA),
