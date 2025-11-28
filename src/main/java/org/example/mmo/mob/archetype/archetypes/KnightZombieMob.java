@@ -34,6 +34,7 @@ public final class KnightZombieMob {
                 .stat(StatType.HEALTH, 100)
                 .stat(StatType.ATTACK, 15)
                 .stat(StatType.ARMOR, 10)
+                .stat(StatType.MAX_STABILITY, 100)
                 .tag(MobTag.AGGRESSIVE)
                 .behaviourFactory((archetype, entity) -> new AttributeSetterBehaviour(entity, Attribute.MOVEMENT_SPEED, 0.20))
                 .displayName(Component.text(NAME))

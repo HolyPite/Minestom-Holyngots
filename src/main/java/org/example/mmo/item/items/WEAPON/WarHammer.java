@@ -23,6 +23,7 @@ public final class WarHammer {
                 .material(Material.IRON_SHOVEL) // Looks blunt
                 .stat(StatType.ATTACK, 50)
                 .stat(StatType.KNOCKBACK, 40) // Huge knockback
+                .stat(StatType.STABILITY_BREAK, 40)
                 .attackShape(3.0, 360) // Spin attack!
                 .baseAttackSpeed(Duration.ofMillis(2500))
                 .stackSize(1)

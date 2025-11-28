@@ -26,6 +26,7 @@ import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.KnockbackUtils;
+import org.example.mmo.combat.mechanic.StabilityManager;
 import org.example.mmo.commands.DebugCombatCommand;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemUtils;
@@ -114,6 +115,12 @@ public class CombatListener {
             }
 
             if (attackerEntity instanceof LivingEntity attacker) {
+                // Stability Break
+                double stabilityBreak = StatUtils.getTotal(attacker, StatType.STABILITY_BREAK);
+                if (stabilityBreak > 0) {
+                    StabilityManager.applyStabilityDamage(victim, stabilityBreak);
+                }
+
                 double lifesteal = StatUtils.getTotal(attacker, StatType.LIFESTEAL) / 100.0;
                 if (lifesteal > 0) {
                     double heal = damage.getAmount() * lifesteal;

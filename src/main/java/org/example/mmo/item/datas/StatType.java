@@ -19,6 +19,9 @@ public enum StatType {
     DEF_MAGICAL("Déf. Magique", FLAT),
     ATTACK_RANGE("Portée", FLAT),
     ATTACK_ANGLE("Angle d'attaque", FLAT),
+    
+    MAX_STABILITY("Stabilité Max", FLAT),
+    STABILITY_BREAK("Impact", FLAT),
 
     /* -------- DEFENSE (FLAT) -------- */
     // ARMOR is Physical Defense

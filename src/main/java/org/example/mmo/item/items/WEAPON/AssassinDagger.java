@@ -24,6 +24,7 @@ public final class AssassinDagger {
                 .stat(StatType.ATTACK, 15)
                 .stat(StatType.CRIT_CHANCE, 25)
                 .stat(StatType.CRIT_VALUE, 150) // +150% dmg on crit
+                .stat(StatType.STABILITY_BREAK, 5)
                 .attackShape(2.0, 100)
                 .baseAttackSpeed(Duration.ofMillis(500))
                 .stackSize(1)

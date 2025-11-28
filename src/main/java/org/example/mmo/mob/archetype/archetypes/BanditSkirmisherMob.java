@@ -36,6 +36,7 @@ public final class BanditSkirmisherMob {
                 .entityFactory(() -> new EntityCreature(EntityType.ZOMBIE))
                 .aiFactory(new MeleeChargerAiFactory(0.9, 30))
                 .stat(StatType.HEALTH, 32)
+                .stat(StatType.MAX_STABILITY, 60)
                 .tag(MobTag.AGGRESSIVE)
                 .behaviourFactory((archetype, entity) -> new AttributeSetterBehaviour(entity, Attribute.MOVEMENT_SPEED, 0.25))
                 .skillBehaviour(MobSkills.dash(8.5, 0.05, Duration.ofSeconds(5), SkillTrigger.ENTITY_AGGRO, SkillTrigger.ENTITY_DAMAGED))

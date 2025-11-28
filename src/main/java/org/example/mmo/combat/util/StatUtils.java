@@ -42,6 +42,12 @@ public final class StatUtils {
 
         if (type.kind == StatType.ValueKind.PERCENT && sum < -99) sum =-99;
         if (type.kind == StatType.ValueKind.PROBA && sum < 0) sum = 0;
+        
+        // Default Stability Logic
+        if (type == StatType.MAX_STABILITY) {
+            if (sum == 0) return 100; // Default enabled
+            if (sum < 0) return 0;    // Explicitly disabled (e.g. -1)
+        }
 
         return sum;
     }

@@ -44,6 +44,7 @@ public final class SunkenGuardianMob {
                 .stat(StatType.HEALTH, 60)
                 .stat(StatType.ARMOR, 18)
                 .stat(StatType.ATTACK, 18)
+                .stat(StatType.MAX_STABILITY, 200)
                 .lootContributionThreshold(0.12d)
                 .equipment(equipment)
                 .tag(MobTag.AGGRESSIVE)

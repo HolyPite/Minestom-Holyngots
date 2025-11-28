@@ -15,6 +15,7 @@ import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.KnockbackUtils;
+import org.example.mmo.combat.mechanic.StabilityManager;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -69,6 +70,16 @@ public class TelegraphedAttackGoal extends GoalSelector {
 
     @Override
     public void tick(long time) {
+        if (StabilityManager.isStunned(creature)) {
+            // Stunned! Interrupt attack.
+            if (phase == Phase.WINDUP) {
+                // Maybe play interruption sound/particle?
+                phase = Phase.RECOVER; // Force cooldown
+                stateTicks = 0;
+            }
+            return;
+        }
+
         if (phase == Phase.WINDUP) {
             // Rotate towards target
             Entity target = creature.getTarget();

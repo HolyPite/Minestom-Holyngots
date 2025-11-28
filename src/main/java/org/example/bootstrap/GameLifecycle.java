@@ -41,6 +41,7 @@ import org.example.mmo.combat.CombatProjectileListener;
 import org.example.mmo.combat.ui.CombatBossBarService;
 import org.example.mmo.combat.mechanic.StaminaManager;
 import org.example.mmo.combat.mechanic.ActiveDodgeMechanic;
+import org.example.mmo.combat.mechanic.StabilityManager;
 
 import java.util.Objects;
 
@@ -96,6 +97,7 @@ public final class GameLifecycle {
         // Mechanics
         StaminaManager.init(gameNode);
         ActiveDodgeMechanic.init(gameNode);
+        StabilityManager.init(gameNode);
         PowerBootstrap.init();
         ItemEventsGlobal.init(gameNode);
         ItemEventsCustom.init(gameNode);
