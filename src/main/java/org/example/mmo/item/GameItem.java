@@ -50,6 +50,7 @@ public final class GameItem {
     public final ProjectileOptions projectileOptions;
     public final AmmoOptions ammoOptions;
     public final AttackShape attackShape;
+    public final long baseAttackCooldown;
     private final List<SkillInstance> skills;
 
     private GameItem(Builder builder) {
@@ -67,6 +68,7 @@ public final class GameItem {
         this.projectileOptions = builder.projectileOptions;
         this.ammoOptions = builder.ammoOptions;
         this.attackShape = builder.attackShape;
+        this.baseAttackCooldown = builder.baseAttackCooldown;
         this.skills = buildSkills(builder.skills);
     }
 
@@ -76,6 +78,10 @@ public final class GameItem {
     
     public AttackShape attackShape() {
         return attackShape;
+    }
+    
+    public long baseAttackCooldown() {
+        return baseAttackCooldown;
     }
 
     public ItemStack toItemStack() {
@@ -100,11 +106,20 @@ public final class GameItem {
         lore.add(Component.text(category.name(), NamedTextColor.GRAY));
         lore.add(Component.empty());
         
-        // Attack Shape Lore (if distinct from default)
-        if (attackShape.range() != 3.5 || attackShape.angle() != 70) {
-             lore.add(Component.text("Zone de frappe", NamedTextColor.GOLD));
-             lore.add(Component.text(" - Portée : " + formatDecimal(attackShape.range()) + "m", NamedTextColor.GRAY));
-             lore.add(Component.text(" - Angle : " + formatDecimal(attackShape.angle()) + "°", NamedTextColor.GRAY));
+        // Attack Stats Lore
+        boolean hasCustomRange = attackShape.range() != 3.5 || attackShape.angle() != 70;
+        boolean hasCustomSpeed = baseAttackCooldown != 1000;
+        
+        if (hasCustomRange || hasCustomSpeed) {
+             lore.add(Component.text("Propriétés", NamedTextColor.GOLD));
+             if (hasCustomRange) {
+                 lore.add(Component.text(" - Portée : " + formatDecimal(attackShape.range()) + "m", NamedTextColor.GRAY));
+                 lore.add(Component.text(" - Angle : " + formatDecimal(attackShape.angle()) + "°", NamedTextColor.GRAY));
+             }
+             if (hasCustomSpeed) {
+                 double speedSec = baseAttackCooldown / 1000.0;
+                 lore.add(Component.text(" - Vitesse : " + formatDecimal(speedSec) + "s", NamedTextColor.GRAY));
+             }
              lore.add(Component.empty());
         }
 
@@ -340,6 +355,7 @@ public final class GameItem {
         private ProjectileOptions projectileOptions;
         private AmmoOptions ammoOptions;
         private AttackShape attackShape = new AttackShape(3.5, 70.0); // Default values
+        private long baseAttackCooldown = 1000L; // Default 1 second
         private final List<SkillDefinition> skills = new ArrayList<>();
 
         public Builder(String id, Component name) {
@@ -350,6 +366,11 @@ public final class GameItem {
         
         public Builder attackShape(double range, double angle) {
             this.attackShape = new AttackShape(range, angle);
+            return this;
+        }
+        
+        public Builder baseAttackSpeed(Duration duration) {
+            this.baseAttackCooldown = duration.toMillis();
             return this;
         }
 

@@ -9,6 +9,8 @@ import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
 import org.example.mmo.item.datas.StatType;
 
+import java.time.Duration;
+
 public final class SunkenGuardianHalberd {
 
     public static final GameItem ITEM;
@@ -22,6 +24,7 @@ public final class SunkenGuardianHalberd {
                 .stat(StatType.ATTACK, 32)
                 .stat(StatType.CRIT_CHANCE, 5)
                 .attackShape(5.0, 40)
+                .baseAttackSpeed(Duration.ofMillis(1200))
                 .stackSize(1)
                 .tradable(false)
                 .build();

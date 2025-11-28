@@ -9,6 +9,8 @@ import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
 import org.example.mmo.item.datas.StatType;
 
+import java.time.Duration;
+
 public final class WarHammer {
 
     public static final GameItem ITEM;
@@ -21,8 +23,8 @@ public final class WarHammer {
                 .material(Material.IRON_SHOVEL) // Looks blunt
                 .stat(StatType.ATTACK, 50)
                 .stat(StatType.KNOCKBACK, 40) // Huge knockback
-                .stat(StatType.ATTACK_SPEED, -30) // Slow
                 .attackShape(3.0, 360) // Spin attack!
+                .baseAttackSpeed(Duration.ofMillis(2500))
                 .stackSize(1)
                 .story("Ecrasez vos ennemis.")
                 .build();

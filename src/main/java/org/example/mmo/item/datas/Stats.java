@@ -7,6 +7,7 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import org.example.mmo.combat.util.StatUtils;
+import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.item.ItemRegistry;
 
 import java.util.ArrayList;
@@ -15,6 +16,8 @@ import java.util.List;
 public class Stats {
 
     public static void refresh(Player player) {
+        // Sync visual Attack Speed cooldown based on equipped item and stats
+        AttackSpeedManager.syncAttackSpeedAttribute(player);
 
         int slot = 17;
 

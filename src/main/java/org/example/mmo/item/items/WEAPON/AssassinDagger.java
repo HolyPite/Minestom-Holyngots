@@ -9,6 +9,8 @@ import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
 import org.example.mmo.item.datas.StatType;
 
+import java.time.Duration;
+
 public final class AssassinDagger {
 
     public static final GameItem ITEM;
@@ -22,8 +24,8 @@ public final class AssassinDagger {
                 .stat(StatType.ATTACK, 15)
                 .stat(StatType.CRIT_CHANCE, 25)
                 .stat(StatType.CRIT_VALUE, 150) // +150% dmg on crit
-                .stat(StatType.ATTACK_SPEED, 50) // +50% speed
                 .attackShape(2.0, 100)
+                .baseAttackSpeed(Duration.ofMillis(500))
                 .stackSize(1)
                 .story("Rapide et mortelle.")
                 .build();
