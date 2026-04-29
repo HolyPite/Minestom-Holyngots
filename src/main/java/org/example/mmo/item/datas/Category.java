@@ -8,5 +8,6 @@ public enum Category {
     RESOURCE,
     AMMO,
     QUEST,
-    DEV
+    DEV,
+    CURRENCY
 }

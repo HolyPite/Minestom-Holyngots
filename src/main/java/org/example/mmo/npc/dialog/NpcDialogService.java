@@ -17,6 +17,9 @@ import net.minestom.server.dialog.DialogAfterAction;
 import net.minestom.server.dialog.DialogBody;
 import net.minestom.server.dialog.DialogMetadata;
 import org.example.bootstrap.GameContext;
+import org.example.mmo.economy.shop.ShopDefinition;
+import org.example.mmo.economy.shop.ShopRegistry;
+import org.example.mmo.economy.shop.ShopService;
 import org.example.mmo.player.data.PlayerDataService;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.npc.NPC;
@@ -242,6 +245,14 @@ public final class NpcDialogService {
                         showAvailableQuests(ctx, availableQuests);
                     }
                 }));
+
+        for (ShopDefinition shop : ShopRegistry.forNpc(npc.id())) {
+            final String shopId = shop.id();
+            entries.add(createButton(context,
+                    shop.title(),
+                    Component.text("Acheter et vendre des objets", NamedTextColor.GRAY),
+                    ctx -> ShopService.open(ctx.player, ctx.data, shopId)));
+        }
 
         DialogActionButton closeButton = createButton(context,
                 UiText.BUTTON_CLOSE,

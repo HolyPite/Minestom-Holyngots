@@ -29,6 +29,8 @@ public class PlayerData {
     public String respawnInstance;
     public String respawnStoneId;
 
+    public long currency = 0;
+
     public Map<String, Integer> questCounters = new HashMap<>();
     /**
      * Stores the completion timestamp for repeatable quests to manage cooldowns.
