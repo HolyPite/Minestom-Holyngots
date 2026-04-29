@@ -6,6 +6,7 @@ import net.minestom.server.advancements.FrameType;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
+import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.event.player.PlayerMoveEvent;
 import net.minestom.server.item.Material;
 import org.example.bootstrap.GameContext;
@@ -35,6 +36,11 @@ public final class QuestLocationService {
     public static void register(EventNode<Event> eventNode) {
         eventNode.addListener(PlayerMoveEvent.class, QuestLocationService::handlePlayerMove);
         eventNode.addListener(QuestObjectiveCompleteEvent.class, QuestLocationService::handleObjectiveCompletion);
+        eventNode.addListener(PlayerDisconnectEvent.class, event -> {
+            UUID uuid = event.getPlayer().getUuid();
+            TRACKED_PLAYERS.remove(uuid);
+            LocationObjective.cleanupPlayer(uuid);
+        });
     }
 
     public static void track(Player player) {

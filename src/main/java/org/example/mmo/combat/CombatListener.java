@@ -91,6 +91,9 @@ public class CombatListener {
             }
 
             Damage damage = Damage.fromEntity(attacker, (float) result.damage());
+            
+            FloatingCombatText.showDamage(victim, (float) result.damage(), damage.getType(), result.isCrit());
+            
             victim.damage(damage);
         });
 
@@ -111,7 +114,7 @@ public class CombatListener {
                 float currentHealth = Math.max(0f, victim.getHealth());
                 LivingEntity livingAttacker = attackerEntity instanceof LivingEntity living ? living : null;
                 CombatFeedback.showHit(livingAttacker, victim, damage.getAmount(), currentHealth, maxHealth, damage.getType());
-                FloatingCombatText.showDamage(victim, damage.getAmount(), damage.getType());
+                // FloatingCombatText.showDamage(victim, damage.getAmount(), damage.getType()); // Handled in attack logic for better Crit support
                 if (!(victim instanceof Player)) {
                     HealthUtils.updateHealthBar(victim);
                 }
@@ -140,6 +143,16 @@ public class CombatListener {
     private static void performCleaveAttack(Player attacker, double charge) {
         Instance instance = attacker.getInstance();
         if (instance == null) return;
+
+        // 0. Interaction Check (Prevent attacking when looking at NPC)
+        // Raycast to check if we are looking at an interactive entity
+        Entity target = attacker.getLineOfSightEntity(3.5, entity -> entity != attacker);
+        if (target != null) {
+            // Check for NPC tag
+            if (target.hasTag(net.minestom.server.tag.Tag.String("quest_npc_id"))) {
+                return;
+            }
+        }
 
         // 1. Determine Attack Shape & Type (Item + Stats)
         double range = 3.5;
@@ -238,6 +251,10 @@ public class CombatListener {
             }
 
             Damage damage = Damage.fromEntity(attacker, (float) result.damage());
+            
+            // Show Damage Indicator immediately with Crit info
+            FloatingCombatText.showDamage(victim, (float) result.damage(), damage.getType(), result.isCrit());
+            
             victim.damage(damage);
         }
     }

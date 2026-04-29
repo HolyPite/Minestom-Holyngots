@@ -79,4 +79,11 @@ public class LocationObjective implements IQuestObjective {
     public void onReset(Player player, PlayerData data) {
         onComplete(player, data);
     }
+
+    public static void cleanupPlayer(UUID uuid) {
+        Map<String, Task> tasks = PLAYER_PARTICLE_TASKS.remove(uuid);
+        if (tasks != null) {
+            tasks.values().forEach(Task::cancel);
+        }
+    }
 }
