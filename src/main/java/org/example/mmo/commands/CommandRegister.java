@@ -18,5 +18,6 @@ public final class CommandRegister {
         MinecraftServer.getCommandManager().register(new AdvancementUiCommand());
         MinecraftServer.getCommandManager().register(new SpawnMobCommand());
         MinecraftServer.getCommandManager().register(new DebugCombatCommand());
+        MinecraftServer.getCommandManager().register(new CurrencyCommand());
     }
 }
