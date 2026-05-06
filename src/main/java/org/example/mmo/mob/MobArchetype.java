@@ -3,9 +3,10 @@ package org.example.mmo.mob;
 import net.kyori.adventure.text.Component;
 import net.minestom.server.entity.EntityType;
 import org.example.mmo.item.datas.StatType;
+import org.example.mmo.item.skill.Power;
+import org.example.mmo.item.skill.PowerRegistry;
 import org.example.mmo.item.skill.SkillDefinition;
 import org.example.mmo.item.skill.SkillInstance;
-import org.example.mmo.item.skill.SkillLibrary;
 import org.example.mmo.mob.behaviour.MobBehaviourFactory;
 import org.example.mmo.mob.behaviour.MobSkillBehaviour;
 import org.example.mmo.mob.loot.MobLootTable;
@@ -199,11 +200,14 @@ public final class MobArchetype {
         }
 
         public Builder skillBehaviour(@NotNull SkillDefinition definition) {
-            SkillLibrary.resolve(definition).ifPresentOrElse(
-                    skill -> this.behaviourFactories.add((archetype, entity) ->
-                            new MobSkillBehaviour(skill, definition.triggers())),
-                    () -> LOGGER.warn("Failed to resolve power {} for mob {}", definition.powerId(), id)
-            );
+            Power power = PowerRegistry.resolve(definition.powerId());
+            if (power != null) {
+                SkillInstance skill = new SkillInstance(definition, power);
+                this.behaviourFactories.add((archetype, entity) ->
+                        new MobSkillBehaviour(skill, definition.triggers()));
+            } else {
+                LOGGER.warn("Failed to resolve power {} for mob {}", definition.powerId(), id);
+            }
             return this;
         }
 
