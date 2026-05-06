@@ -52,9 +52,20 @@ public class TKit {
     }
 
     public static void drop(Instance instance, ItemStack item, Pos pos) {
+        drop(instance, item, pos, Duration.ofMillis(500), Vec.ZERO);
+    }
+
+    public static void drop(Instance instance, ItemStack item, Pos pos, Duration pickupDelay) {
+        drop(instance, item, pos, pickupDelay, Vec.ZERO);
+    }
+
+    public static void drop(Instance instance, ItemStack item, Pos pos, Duration pickupDelay, Vec velocity) {
         ItemEntity itemEntity = new ItemEntity(item);
-        itemEntity.setPickupDelay(Duration.ofMillis(500));
+        itemEntity.setPickupDelay(pickupDelay);
         itemEntity.setInstance(instance, pos);
+        if (!velocity.isZero()) {
+            itemEntity.setVelocity(velocity);
+        }
     }
 
     // Extrait le texte brut d’un component Adventure (récursif)

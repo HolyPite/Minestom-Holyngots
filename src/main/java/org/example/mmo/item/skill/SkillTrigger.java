@@ -13,5 +13,6 @@ public enum SkillTrigger {
     ENTITY_DAMAGED,
     ENTITY_DEATH,
     ENTITY_SPAWN,
-    PICKUP
+    PICKUP,
+    DROP
 }

@@ -323,6 +323,7 @@ public final class GameItem {
             case ENTITY_DEATH -> "A la mort";
             case ENTITY_SPAWN -> "Apparition";
             case PICKUP -> "Ramassage";
+            case DROP -> "Lâcher";
             default -> trigger.name().toLowerCase(Locale.ROOT).replace('_', ' ');
         };
     }

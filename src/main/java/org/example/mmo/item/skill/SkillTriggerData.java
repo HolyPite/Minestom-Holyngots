@@ -5,6 +5,7 @@ import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.damage.Damage;
 import net.minestom.server.event.inventory.InventoryItemChangeEvent;
 import net.minestom.server.event.inventory.InventoryPreClickEvent;
+import net.minestom.server.event.item.ItemDropEvent;
 import net.minestom.server.event.item.PickupItemEvent;
 import net.minestom.server.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +20,8 @@ public sealed interface SkillTriggerData permits SkillTriggerData.InventoryClick
         SkillTriggerData.TickData,
         SkillTriggerData.SpawnData,
         SkillTriggerData.DeathData,
-        SkillTriggerData.PickupData {
+        SkillTriggerData.PickupData,
+        SkillTriggerData.DropData {
 
     record SimpleData() implements SkillTriggerData {}
 
@@ -43,4 +45,6 @@ public sealed interface SkillTriggerData permits SkillTriggerData.InventoryClick
     record DeathData(@Nullable Entity killer) implements SkillTriggerData {}
 
     record PickupData(PickupItemEvent event) implements SkillTriggerData {}
+
+    record DropData(ItemDropEvent event) implements SkillTriggerData {}
 }

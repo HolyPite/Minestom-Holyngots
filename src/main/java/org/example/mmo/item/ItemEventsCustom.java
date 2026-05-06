@@ -11,6 +11,7 @@ import net.minestom.server.event.entity.EntityAttackEvent;
 import net.minestom.server.event.entity.EntityTickEvent;
 import net.minestom.server.event.inventory.InventoryItemChangeEvent;
 import net.minestom.server.event.inventory.InventoryPreClickEvent;
+import net.minestom.server.event.item.ItemDropEvent;
 import net.minestom.server.event.item.PickupItemEvent;
 import net.minestom.server.event.player.PlayerBlockPlaceEvent;
 import net.minestom.server.event.player.PlayerHandAnimationEvent;
@@ -22,6 +23,7 @@ import net.minestom.server.event.trait.PlayerEvent;
 import net.minestom.server.inventory.AbstractInventory;
 import net.minestom.server.item.ItemStack;
 import org.example.mmo.item.skill.SkillActivationResult;
+import org.example.utils.TKit;
 import org.example.mmo.item.skill.SkillTrigger;
 import org.example.mmo.item.skill.SkillTriggerData;
 
@@ -117,11 +119,32 @@ public final class ItemEventsCustom {
             }
         });
 
+        /* drop item ----------------------------------------------------- */
+        playerNode.addListener(ItemDropEvent.class, e -> {
+            Player player = e.getPlayer();
+            ItemStack stack = e.getItemStack();
+            triggerSkills(player, stack, SkillTrigger.DROP, new SkillTriggerData.DropData(e));
+            if (!e.isCancelled()) {
+                net.minestom.server.coordinate.Pos eyePos =
+                        player.getPosition().add(0, player.getEyeHeight(), 0);
+                net.minestom.server.coordinate.Vec velocity =
+                        player.getPosition().direction().mul(5.0);
+                TKit.drop(player.getInstance(), stack, eyePos,
+                        java.time.Duration.ofSeconds(2), velocity);
+            }
+        });
+
         /* pickup item --------------------------------------------------- */
         entityNode.addListener(PickupItemEvent.class, e -> {
             if (!(e.getLivingEntity() instanceof Player player)) return;
             ItemStack stack = e.getItemEntity().getItemStack();
             triggerSkills(player, stack, SkillTrigger.PICKUP, new SkillTriggerData.PickupData(e));
+            if (!e.isCancelled()) {
+                boolean added = player.getInventory().addItemStack(stack);
+                if (added) {
+                    e.getItemEntity().remove();
+                }
+            }
         });
 
         /* tick while held ----------------------------------------------- */
