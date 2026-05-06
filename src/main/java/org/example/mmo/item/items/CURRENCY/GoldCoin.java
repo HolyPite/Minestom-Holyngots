@@ -7,6 +7,9 @@ import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
+import org.example.mmo.item.power.powers.DepositCurrencyPower;
+import org.example.mmo.item.skill.SkillDefinition;
+import org.example.mmo.item.skill.SkillTrigger;
 
 public final class GoldCoin {
 
@@ -19,8 +22,11 @@ public final class GoldCoin {
                 .rarity(Rarity.RARE)
                 .material(Material.GOLD_INGOT)
                 .stackSize(64)
-                .story("Vaut 100 pièces d'argent (10 000 pc).",
-                       "Clic droit pour déposer dans votre bourse.")
+                .story("Vaut 100 pièces d'argent (10 000 pc).")
+                .skill(SkillDefinition.builder(DepositCurrencyPower.ID)
+                        .addTrigger(SkillTrigger.PICKUP)
+                        .addTrigger(SkillTrigger.RIGHT_CLICK_AIR)
+                        .build())
                 .build();
         ItemRegistry.register(ITEM);
     }

@@ -11,6 +11,7 @@ import net.minestom.server.event.entity.EntityAttackEvent;
 import net.minestom.server.event.entity.EntityTickEvent;
 import net.minestom.server.event.inventory.InventoryItemChangeEvent;
 import net.minestom.server.event.inventory.InventoryPreClickEvent;
+import net.minestom.server.event.item.PickupItemEvent;
 import net.minestom.server.event.player.PlayerBlockPlaceEvent;
 import net.minestom.server.event.player.PlayerHandAnimationEvent;
 import net.minestom.server.event.player.PlayerUseItemEvent;
@@ -114,6 +115,13 @@ public final class ItemEventsCustom {
             if (!outcome.activated() && outcome.onCooldown()) {
                 notifyCooldown(p, outcome);
             }
+        });
+
+        /* pickup item --------------------------------------------------- */
+        entityNode.addListener(PickupItemEvent.class, e -> {
+            if (!(e.getLivingEntity() instanceof Player player)) return;
+            ItemStack stack = e.getItemEntity().getItemStack();
+            triggerSkills(player, stack, SkillTrigger.PICKUP, new SkillTriggerData.PickupData(e));
         });
 
         /* tick while held ----------------------------------------------- */

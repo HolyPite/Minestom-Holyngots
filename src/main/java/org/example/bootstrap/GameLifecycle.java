@@ -42,8 +42,6 @@ import org.example.mmo.combat.ui.CombatBossBarService;
 import org.example.mmo.combat.mechanic.StaminaManager;
 import org.example.mmo.combat.mechanic.ActiveDodgeMechanic;
 import org.example.mmo.combat.mechanic.StabilityManager;
-import org.example.mmo.economy.shop.ShopService;
-
 import java.util.Objects;
 
 /**
@@ -107,7 +105,6 @@ public final class GameLifecycle {
         PlayerQuestListener.init(playerNode);
         RespawnStoneService.init(playerNode, instances, playerDataService);
         InventoryListener.init(inventoryNode);
-        ShopService.init(gameNode);
         AdvancementUiService.init(globalEvents, instances);
 
         CommandRegister.init();

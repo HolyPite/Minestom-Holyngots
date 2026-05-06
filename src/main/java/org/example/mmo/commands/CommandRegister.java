@@ -19,5 +19,6 @@ public final class CommandRegister {
         MinecraftServer.getCommandManager().register(new SpawnMobCommand());
         MinecraftServer.getCommandManager().register(new DebugCombatCommand());
         MinecraftServer.getCommandManager().register(new CurrencyCommand());
+        MinecraftServer.getCommandManager().register(new DropItemCommand());
     }
 }

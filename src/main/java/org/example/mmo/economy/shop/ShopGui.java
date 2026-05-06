@@ -57,14 +57,14 @@ public final class ShopGui {
     }
 
     private List<ShopEntry> currentEntries() {
-        List<ShopEntry> src = sellMode ? shop.sellableEntries() : shop.entries();
+        List<ShopEntry> src = sellMode ? shop.sellableEntries() : shop.buyableEntries();
         int from = page * ITEMS_PER_PAGE;
         if (from >= src.size()) return List.of();
         return src.subList(from, Math.min(from + ITEMS_PER_PAGE, src.size()));
     }
 
     private int pageCount() {
-        List<ShopEntry> src = sellMode ? shop.sellableEntries() : shop.entries();
+        List<ShopEntry> src = sellMode ? shop.sellableEntries() : shop.buyableEntries();
         return Math.max(1, (int) Math.ceil(src.size() / (double) ITEMS_PER_PAGE));
     }
 

@@ -20,6 +20,10 @@ public final class ShopDefinition {
     public Component title() { return title; }
     public List<ShopEntry> entries() { return entries; }
 
+    public List<ShopEntry> buyableEntries() {
+        return entries.stream().filter(ShopEntry::isBuyable).toList();
+    }
+
     public List<ShopEntry> sellableEntries() {
         return entries.stream().filter(ShopEntry::isSellable).toList();
     }

@@ -1,8 +1,6 @@
 package org.example.mmo.npc.dialog;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -60,22 +58,18 @@ public final class NpcDialogService {
     private static final Style SECONDARY_STYLE = Style.style(NamedTextColor.AQUA);
     private static final Style MUTED_STYLE = Style.style(NamedTextColor.WHITE);
 
+    private static final int DIALOGUE_WIDTH = 400;
+
     private static final class UiText {
-        private static final Component MENU_DESCRIPTION =
-                Component.text("Choisissez une interaction.", NamedTextColor.WHITE);
-
-        private static final Component SUMMARY_TITLE =
-                Component.text("Résumé de l'aventurier", PRIMARY_STYLE).decorate(TextDecoration.BOLD, TextDecoration.UNDERLINED);
-
         private static final Component TO_MENU_TOOLTIP =
                 Component.text("Retour au menu principal.", MUTED_STYLE);
         private static final Component CLOSE_DIALOG_TOOLTIP =
                 Component.text("Fermer le dialogue.", MUTED_STYLE);
 
         private static final Component BUTTON_TALK =
-                Component.text("Parler", NamedTextColor.GREEN);
+                Component.text("Parler", NamedTextColor.GREEN).decorate(TextDecoration.BOLD);
         private static final Component BUTTON_TALK_TOOLTIP =
-                Component.text("Discuter avec le PNJ.", MUTED_STYLE);
+                Component.text("Afficher une nouvelle réplique.", MUTED_STYLE);
 
         private static final Component BUTTON_QUEST_DIALOG =
                 Component.text("Dialogues de quête", SECONDARY_STYLE);
@@ -129,8 +123,6 @@ public final class NpcDialogService {
                 Component.text("Interaction", PRIMARY_STYLE);
         private static final Component TITLE_DIALOG =
                 Component.text("Dialogue", PRIMARY_STYLE);
-        private static final Component TITLE_DISCUSSION =
-                Component.text("Discussion", PRIMARY_STYLE);
         private static final Component TITLE_VALIDATION =
                 Component.text("Validation", PRIMARY_STYLE);
         private static final Component TITLE_AVAILABLE =
@@ -148,9 +140,6 @@ public final class NpcDialogService {
                 Component.text("Continuer cette quête.", MUTED_STYLE);
         private static final Component TOOLTIP_SUBMIT_QUEST =
                 Component.text("Rendre cette quête.", MUTED_STYLE);
-
-        private static final Component TALK_UNAVAILABLE =
-                Component.text("Parler (aucune discussion libre).", MUTED_STYLE);
 
         private static final Component CATEGORY_EMPTY_TALKS =
                 Component.text("Aucun dialogue de quête disponible.", MUTED_STYLE);
@@ -181,6 +170,7 @@ public final class NpcDialogService {
 
     /**
      * Opens (or refreshes) the root menu dialog for the provided NPC.
+     * Each call picks a new random dialogue line (excluding the previously shown one).
      */
     public static void openMainDialog(Player player, NPC npc) {
         PlayerData data = dataService().get(player);
@@ -191,67 +181,65 @@ public final class NpcDialogService {
         session.reset();
         SessionContext context = new SessionContext(session, player, npc, data);
 
-        boolean hasRandomDialogues = !npc.randomDialogues().isEmpty();
         List<TalkObjectiveEntry> talks = collectTalkObjectives(data, npc.id());
         List<QuestProgressEntry> toValidate = collectQuestsToAdvance(data, npc.id());
         List<Quest> available = collectAvailableQuests(data, npc.id());
 
+        List<Component> dialogues = npc.randomDialogues();
         List<DialogBody> body = new ArrayList<>();
-        body.add(new DialogBody.PlainMessage(npc.name().decorate(TextDecoration.BOLD), DialogBody.PlainMessage.DEFAULT_WIDTH));
-        body.add(new DialogBody.PlainMessage(UiText.MENU_DESCRIPTION, DialogBody.PlainMessage.DEFAULT_WIDTH));
-        if (hasRandomDialogues) {
-            body.add(new DialogBody.PlainMessage(
-                    inlineAction(context, UiText.BUTTON_TALK, UiText.BUTTON_TALK_TOOLTIP, NpcDialogService::showRandomGreeting),
-                    DialogBody.PlainMessage.DEFAULT_WIDTH));
+        body.add(new DialogBody.PlainMessage(npc.name().decorate(TextDecoration.BOLD), DIALOGUE_WIDTH));
+        if (dialogues.isEmpty()) {
+            body.add(new DialogBody.PlainMessage(Component.text("...", NamedTextColor.GRAY), DIALOGUE_WIDTH));
         } else {
-            body.add(new DialogBody.PlainMessage(UiText.TALK_UNAVAILABLE, DialogBody.PlainMessage.DEFAULT_WIDTH));
+            int idx = pickDialogueIndex(dialogues.size(), session.lastDialogueIndex);
+            session.lastDialogueIndex = idx;
+            body.add(new DialogBody.PlainMessage(dialogues.get(idx), DIALOGUE_WIDTH));
         }
-        appendMainSummary(context, body, hasRandomDialogues, talks.size(), toValidate.size(), available.size());
+        // Fixed padding so button positions stay stable regardless of dialogue length
+        body.add(new DialogBody.PlainMessage(Component.empty(), DIALOGUE_WIDTH));
+        body.add(new DialogBody.PlainMessage(Component.empty(), DIALOGUE_WIDTH));
 
         List<TalkObjectiveEntry> talkEntries = List.copyOf(talks);
         List<QuestProgressEntry> turnInEntries = List.copyOf(toValidate);
         List<Quest> availableQuests = List.copyOf(available);
 
         List<DialogActionButton> entries = new ArrayList<>();
-        entries.add(createButton(context,
-                categoryLabel(UiText.BUTTON_QUEST_DIALOG, talkEntries.size(), !talkEntries.isEmpty()),
-                UiText.BUTTON_QUEST_DIALOG_TOOLTIP,
-                ctx -> {
-                    if (talkEntries.isEmpty()) {
-                        showEmptyCategory(ctx, UiText.TITLE_DIALOG, UiText.CATEGORY_EMPTY_TALKS);
-                    } else {
-                        showTalkObjectives(ctx, talkEntries);
-                    }
-                }));
 
-        entries.add(createButton(context,
-                categoryLabel(UiText.BUTTON_TURN_IN, turnInEntries.size(), !turnInEntries.isEmpty()),
-                UiText.BUTTON_TURN_IN_TOOLTIP,
-                ctx -> {
-                    if (turnInEntries.isEmpty()) {
-                        showEmptyCategory(ctx, UiText.TITLE_VALIDATION, UiText.CATEGORY_EMPTY_TURN_INS);
-                    } else {
-                        showQuestTurnIns(ctx, turnInEntries);
-                    }
-                }));
-
-        entries.add(createButton(context,
-                categoryLabel(UiText.BUTTON_AVAILABLE, availableQuests.size(), !availableQuests.isEmpty()),
-                UiText.BUTTON_AVAILABLE_TOOLTIP,
-                ctx -> {
-                    if (availableQuests.isEmpty()) {
-                        showEmptyCategory(ctx, UiText.TITLE_AVAILABLE, UiText.CATEGORY_EMPTY_AVAILABLE);
-                    } else {
-                        showAvailableQuests(ctx, availableQuests);
-                    }
-                }));
+        // Order: Parler → shops → quêtes
+        if (!dialogues.isEmpty()) {
+            entries.add(createButton(context,
+                    UiText.BUTTON_TALK,
+                    UiText.BUTTON_TALK_TOOLTIP,
+                    ctx -> openMainDialog(ctx.player, ctx.npc)));
+        }
 
         for (ShopDefinition shop : ShopRegistry.forNpc(npc.id())) {
             final String shopId = shop.id();
             entries.add(createButton(context,
-                    shop.title(),
+                    shop.title().color(NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
                     Component.text("Acheter et vendre des objets", NamedTextColor.GRAY),
                     ctx -> ShopService.open(ctx.player, ctx.data, shopId)));
+        }
+
+        if (!talkEntries.isEmpty()) {
+            entries.add(createButton(context,
+                    categoryLabel(UiText.BUTTON_QUEST_DIALOG, talkEntries.size(), true),
+                    UiText.BUTTON_QUEST_DIALOG_TOOLTIP,
+                    ctx -> showTalkObjectives(ctx, talkEntries)));
+        }
+
+        if (!turnInEntries.isEmpty()) {
+            entries.add(createButton(context,
+                    categoryLabel(UiText.BUTTON_TURN_IN, turnInEntries.size(), true),
+                    UiText.BUTTON_TURN_IN_TOOLTIP,
+                    ctx -> showQuestTurnIns(ctx, turnInEntries)));
+        }
+
+        if (!availableQuests.isEmpty()) {
+            entries.add(createButton(context,
+                    categoryLabel(UiText.BUTTON_AVAILABLE, availableQuests.size(), true),
+                    UiText.BUTTON_AVAILABLE_TOOLTIP,
+                    ctx -> showAvailableQuests(ctx, availableQuests)));
         }
 
         DialogActionButton closeButton = createButton(context,
@@ -271,6 +259,15 @@ public final class NpcDialogService {
 
         Dialog dialog = new Dialog.MultiAction(metadata, entries, closeButton, Math.max(1, Math.min(entries.size(), 4)));
         context.player.showDialog(dialog);
+    }
+
+    private static int pickDialogueIndex(int size, int last) {
+        if (size == 1) return 0;
+        int idx;
+        do {
+            idx = ThreadLocalRandom.current().nextInt(size);
+        } while (idx == last);
+        return idx;
     }
 
     /**
@@ -370,21 +367,6 @@ public final class NpcDialogService {
 
     // region View logic
 
-    private static void appendMainSummary(SessionContext context,
-                                          List<DialogBody> body,
-                                          boolean hasRandomDialogues,
-                                          int talkCount,
-                                          int turnInCount,
-                                          int availableCount) {
-        body.add(new DialogBody.PlainMessage(UiText.SUMMARY_TITLE, DialogBody.PlainMessage.DEFAULT_WIDTH));
-        body.add(new DialogBody.PlainMessage(summaryLine("Niveau : ", context.data.level), DialogBody.PlainMessage.DEFAULT_WIDTH));
-        body.add(new DialogBody.PlainMessage(summaryLine("Quêtes suivies : ", context.data.quests.size()), DialogBody.PlainMessage.DEFAULT_WIDTH));
-        body.add(new DialogBody.PlainMessage(summaryLine("Dialogues en cours : ", talkCount), DialogBody.PlainMessage.DEFAULT_WIDTH));
-        body.add(new DialogBody.PlainMessage(summaryLine("Validations disponibles : ", turnInCount), DialogBody.PlainMessage.DEFAULT_WIDTH));
-        body.add(new DialogBody.PlainMessage(summaryLine("Quêtes proposées : ", availableCount), DialogBody.PlainMessage.DEFAULT_WIDTH));
-        body.add(new DialogBody.PlainMessage(summaryStatus("Discussions libres : ", hasRandomDialogues), DialogBody.PlainMessage.DEFAULT_WIDTH));
-    }
-
     private static Component summaryLine(String label, int value) {
         return Component.text(label, MUTED_STYLE)
                 .append(Component.text(Integer.toString(value), SECONDARY_STYLE));
@@ -402,27 +384,14 @@ public final class NpcDialogService {
                 .append(Component.text(valueText, valueStyle));
     }
 
-    private static Component inlineAction(SessionContext context,
-                                          Component label,
-                                          Component tooltip,
-                                          Consumer<SessionContext> action) {
-        String key = context.session.registerAction(action);
-        String command = "/npcdialog " + context.session.id + " " + key;
-        Component clickable = label
-                .decoration(TextDecoration.UNDERLINED, true)
-                .clickEvent(ClickEvent.runCommand(command))
-                .hoverEvent(HoverEvent.showText(tooltip));
-        return Component.text()
-                .append(Component.text("▶ ", PRIMARY_STYLE))
-                .append(clickable)
-                .build();
-    }
-
     private static Component categoryLabel(Component baseLabel, int count, boolean hasContent) {
-        Style labelStyle = hasContent ? SECONDARY_STYLE : MUTED_STYLE;
+        Style labelStyle = hasContent
+                ? Style.style(NamedTextColor.AQUA, TextDecoration.BOLD, TextDecoration.ITALIC)
+                : MUTED_STYLE;
         Component title = baseLabel.style(labelStyle);
         NamedTextColor countColor = hasContent ? NamedTextColor.AQUA : NamedTextColor.GRAY;
-        Component countComponent = Component.text(" (" + count + ")", countColor);
+        Component countComponent = Component.text(" (" + count + ")", countColor)
+                .decorate(TextDecoration.BOLD).decorate(TextDecoration.ITALIC);
         return Component.text()
                 .append(title)
                 .append(countComponent)
@@ -461,12 +430,6 @@ public final class NpcDialogService {
         }
 
         return Component.text(builder.toString(), SECONDARY_STYLE);
-    }
-
-    private static void showRandomGreeting(SessionContext context) {
-        List<Component> dialogues = context.npc.randomDialogues();
-        Component line = dialogues.get(ThreadLocalRandom.current().nextInt(dialogues.size()));
-        showNarration(context, UiText.TITLE_DISCUSSION, List.of(line), ctx -> openMainDialog(ctx.player, ctx.npc));
     }
 
     private static void showTalkObjectives(SessionContext context, List<TalkObjectiveEntry> entries) {
@@ -810,6 +773,7 @@ public final class NpcDialogService {
         final long id;
         final UUID playerId;
         final String npcId;
+        int lastDialogueIndex = -1;
 
         private final AtomicInteger sequence = new AtomicInteger();
         private final Map<String, Consumer<SessionContext>> actions = new ConcurrentHashMap<>();

@@ -4,10 +4,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minestom.server.entity.Player;
-import net.minestom.server.event.Event;
-import net.minestom.server.event.EventNode;
-import net.minestom.server.event.item.PickupItemEvent;
-import net.minestom.server.event.player.PlayerUseItemEvent;
 import net.minestom.server.inventory.PlayerInventory;
 import net.minestom.server.item.ItemStack;
 import org.example.bootstrap.GameContext;
@@ -31,45 +27,6 @@ public final class ShopService {
     private static final Map<UUID, ShopGui> OPEN_SHOPS = new ConcurrentHashMap<>();
 
     private ShopService() {}
-
-    public static void init(EventNode<Event> eventNode) {
-        // Auto-convert currency items on pickup
-        eventNode.addListener(PickupItemEvent.class, event -> {
-            if (!(event.getLivingEntity() instanceof Player player)) return;
-
-            String itemId = ItemUtils.getId(event.getItemEntity().getItemStack());
-            if (itemId == null) return;
-
-            long value = Currency.itemValue(itemId);
-            if (value <= 0) return;
-
-            event.setCancelled(true);
-
-            PlayerData data = GameContext.get().playerDataService().get(player);
-            if (data == null) return;
-
-            int amount = event.getItemEntity().getItemStack().amount();
-            long total = value * amount;
-            data.currency += total;
-            event.getItemEntity().remove();
-
-            player.sendActionBar(Component.text("+" + Currency.format(total), NamedTextColor.GOLD)
-                    .decoration(TextDecoration.ITALIC, false));
-        });
-
-        // Manual deposit: right-click with coin in hand
-        eventNode.addListener(PlayerUseItemEvent.class, event -> {
-            Player player = event.getPlayer();
-            String itemId = ItemUtils.getId(event.getItemStack());
-            if (itemId == null || !Currency.isCurrencyItem(itemId)) return;
-
-            event.setCancelled(true);
-            PlayerData data = GameContext.get().playerDataService().get(player);
-            if (data == null) return;
-
-            depositCurrencyFromInventory(player, data);
-        });
-    }
 
     public static void depositCurrencyFromInventory(Player player, PlayerData data) {
         PlayerInventory inv = player.getInventory();
@@ -103,7 +60,10 @@ public final class ShopService {
     }
 
     public static void buy(Player player, PlayerData data, ShopEntry entry, int requestedQty) {
-        if (!entry.isBuyable()) return;
+        if (!entry.isBuyable()) {
+            player.sendMessage(Component.text("Cet article n'est pas en vente.", NamedTextColor.RED));
+            return;
+        }
         GameItem item = ItemRegistry.byId(entry.itemId());
         if (item == null) {
             LOGGER.warn("Shop buy: unknown item '{}'", entry.itemId());
@@ -114,8 +74,12 @@ public final class ShopService {
         int qty = (int) Math.min(requestedQty, Math.min(maxAffordable, 64L));
 
         if (qty <= 0) {
-            player.sendActionBar(Component.text("Pas assez de monnaie !", NamedTextColor.RED)
-                    .decoration(TextDecoration.ITALIC, false));
+            player.sendMessage(Component.text("Pas assez de monnaie ! Il vous faut ", NamedTextColor.RED)
+                    .decoration(TextDecoration.ITALIC, false)
+                    .append(Component.text(Currency.format(entry.buyPrice()), NamedTextColor.YELLOW)
+                            .decoration(TextDecoration.ITALIC, false))
+                    .append(Component.text(" (vous avez " + Currency.format(data.currency) + ").", NamedTextColor.RED)
+                            .decoration(TextDecoration.ITALIC, false)));
             return;
         }
 
@@ -143,8 +107,7 @@ public final class ShopService {
         int qty = Math.min(requestedQty, inInventory);
 
         if (qty <= 0) {
-            player.sendActionBar(Component.text("Vous n'avez pas cet item.", NamedTextColor.RED)
-                    .decoration(TextDecoration.ITALIC, false));
+            player.sendMessage(Component.text("Vous n'avez pas cet item dans votre inventaire.", NamedTextColor.RED));
             return;
         }
 
