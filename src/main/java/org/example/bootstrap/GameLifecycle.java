@@ -34,6 +34,7 @@ import org.example.mmo.mob.zone.MobSpawningZoneService;
 import org.example.mmo.mob.zone.MobZoneBootstrap;
 import org.example.mmo.npc.dialog.NpcDialogService;
 import org.example.mmo.player.PlayerQuestListener;
+import org.example.mmo.world.BlockInteractionHintService;
 import org.example.mmo.quest.QuestManager;
 import org.example.mmo.quest.registry.QuestBootstrap;
 import org.example.mmo.player.respawn.RespawnStoneService;
@@ -106,6 +107,7 @@ public final class GameLifecycle {
         RespawnStoneService.init(playerNode, instances, playerDataService);
         InventoryListener.init(inventoryNode);
         AdvancementUiService.init(globalEvents, instances);
+        BlockInteractionHintService.init(entityNode);
 
         CommandRegister.init();
         CommandManager commandManager = MinecraftServer.getCommandManager();
