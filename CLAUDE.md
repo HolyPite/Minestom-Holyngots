@@ -181,18 +181,59 @@ NPC dialog is handled by `NpcDialogService`. The main dialog shows:
 
 ### Mobs (`mmo/mob/`)
 
-Define via `MobArchetype.Builder` in `mmo/mob/archetype/archetypes/`. Add behaviors and AI factory:
+Mob definitions are **fully declarative**. One file per mob in `mmo/mob/archetype/archetypes/`, picked up automatically by `MobBootstrap` (ClassGraph).
+
 ```java
-MobArchetype.Builder builder = new MobArchetype.Builder("my_mob")
-        .entityType(EntityType.ZOMBIE)
-        .stat(StatType.MAX_HP, 100)
-        .behaviour(new EquipItemBehaviour(...))
-        .aiBehaviour(MeleeChargerAi.FACTORY)
-        .loot(myLootTable);
-MobRegistry.register(builder.build());
+public final class MyMob {
+    public static final MobArchetype ARCHETYPE = MobArchetype.builder("my_mob", "Mon Mob", EntityType.ZOMBIE)
+            .stat(StatType.HEALTH, 100)
+            .stat(StatType.ATTACK, 15)
+            .stat(StatType.ARMOR, 10)
+            .stat(StatType.MAX_STABILITY, 100)     // tag-stored, not a vanilla attribute
+            .tag(MobTag.AGGRESSIVE)
+            .movementSpeed(0.25)
+            .equip(EquipmentSlot.MAIN_HAND, "my_sword_item_id")
+            .ai(MobAi.telegraphed().range(2.5).windup(30).cooldown(40).damageMultiplier(2.0))
+            .skill(MobSkills.dash(8.5, 0.05, Duration.ofSeconds(5), SkillTrigger.ENTITY_AGGRO))
+            .loot(MyLootTable.TABLE)
+            .register();
+
+    private MyMob() {}
+}
 ```
 
-Spawning: via `MobSpawnService` or zone-based `MobSpawningZoneService` (auto-init'd from `MobZoneBootstrap`).
+**Builder methods**
+
+| Category | Methods |
+|---|---|
+| Stats | `.stat(StatType, value)`, `.stats(Map)` |
+| Tags | `.tag(MobTag)`, `.tags(Set)` |
+| Display | `.displayName(Component)` *(optional, defaults to `Component.text(name)`)* |
+| AI | `.ai(MobAiFactory)` — see below |
+| Attributes | `.movementSpeed(d)`, `.attribute(Attribute, d)` |
+| Equipment | `.equip(slot, itemId)` *(GameItem id)* |
+| Skills (powers) | `.skill(SkillDefinition)` — see `MobSkills` for helpers |
+| Loot | `.loot(MobLootTable)`, `.questLoot(MobQuestLootTable)`, `.lootContributionThreshold(d)` |
+| Lifecycle hooks | `.onSpawn(Consumer<LivingEntity>)`, `.onDamaged(BiConsumer<LivingEntity,Damage>)`, `.onDeath(BiConsumer<LivingEntity,Entity>)` |
+| One-shot reaction | `.onLowHealth(ratio, Consumer<LivingEntity>)` — fires once at HP threshold |
+| Escape hatches | `.behaviour(Function<LivingEntity, MobBehaviour>)`, `.entityFactory(MobEntityFactory)` |
+| Terminal | `.build()` — returns archetype; `.register()` — build + register |
+
+**AI modes (`MobAi`)**
+
+| Mode | Config | Use case |
+|---|---|---|
+| `MobAi.melee()` | `.attackSpeed(d)` `.attackDelay(t)` `.detectionRange(f)` | Zombies, wolves, basic melee |
+| `MobAi.ranged()` | `.projectile(EntityType)` `.attackDelay(t)` `.range(i)` `.desirableRange(i)` `.speed(d)` `.spread(d)` `.gravity(b)` | Archers, casters, anything firing projectiles |
+| `MobAi.telegraphed()` | `.range(d)` `.windup(t)` `.cooldown(t)` `.damageMultiplier(d)` `.detectionRange(f)` | Heavy hit-and-recover boss-style |
+| `MobAi.passive()` | — | Standing sentries, doesn't engage |
+| `MobAi.custom(MobAiFactory)` | — | Build your own `EntityAIGroup` |
+
+**Stat flow into combat**
+
+`MobSpawnService.applyStats()` writes the archetype's stat map to a `Tag.Transient` on the entity (`MobMetadataKeys.MOB_STATS`) **and** maps HEALTH/ATTACK/ARMOR/KNOCKBACK/KNOCKBACK_RES to their Minestom attributes. `StatUtils.getTotal(entity, stat)` reads from attributes first, then from the tag for stats with no vanilla counterpart (MAX_STABILITY, STABILITY_BREAK, resistances). This means all mob stats are honoured by `CombatEngine`.
+
+Spawning: via `MobSpawnService.spawn(archetype, instance, pos)` or zone-based `MobSpawningZoneService` (auto-init'd from `MobZoneBootstrap`).
 
 ### Quests (`mmo/quest/`)
 

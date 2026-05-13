@@ -71,6 +71,9 @@ public class CombatListener {
 
             if (!(damager instanceof LivingEntity attacker) || !(target instanceof LivingEntity victim)) return;
 
+            // Visible swing — Minestom's MeleeAttackGoal doesn't send the animation by default.
+            attacker.swingMainHand();
+
             if (victim.isInvulnerable()) return;
 
             // For mobs, we assume Physical/Neutral for now unless they have a GameItem equipped or custom AI logic

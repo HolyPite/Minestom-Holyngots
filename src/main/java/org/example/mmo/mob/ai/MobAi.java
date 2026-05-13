@@ -28,6 +28,26 @@ public final class MobAi {
 
     private MobAi() {}
 
+    /** Which entities a cone-style attack is allowed to hit. */
+    public enum Targets {
+        /** Only Players. */
+        PLAYERS,
+        /** Any LivingEntity except the attacker itself (full chaos). */
+        ALL,
+        /** Players + LivingEntity not sharing the attacker's archetype (no friendly fire on same-kind). */
+        HOSTILE
+    }
+
+    /** How the attacker's facing direction evolves during the wind-up of a telegraphed attack. */
+    public enum Tracking {
+        /** Direction fixed at wind-up start. Easiest to dodge — sidestep. */
+        LOCKED,
+        /** Tracks the target during the wind-up, frozen at strike. Default. */
+        WINDUP,
+        /** Tracks during wind-up AND snaps to target one last time at strike. Hardest to dodge. */
+        STRIKE
+    }
+
     public static Melee melee() { return new Melee(); }
     public static Ranged ranged() { return new Ranged(); }
     public static Telegraphed telegraphed() { return new Telegraphed(); }
@@ -129,6 +149,8 @@ public final class MobAi {
         private double damageMultiplier = 1.5;
         private float detectionRange = 32f;
         private Duration pathRefresh = Duration.ofMillis(500);
+        private Targets targets = Targets.PLAYERS;
+        private Tracking tracking = Tracking.WINDUP;
 
         public Telegraphed range(double blocks) { this.range = blocks; return this; }
         public Telegraphed windup(int ticks) { this.windup = ticks; return this; }
@@ -136,12 +158,14 @@ public final class MobAi {
         public Telegraphed damageMultiplier(double m) { this.damageMultiplier = m; return this; }
         public Telegraphed detectionRange(float r) { this.detectionRange = r; return this; }
         public Telegraphed pathRefresh(Duration d) { this.pathRefresh = d; return this; }
+        public Telegraphed targets(Targets t) { this.targets = t; return this; }
+        public Telegraphed tracking(Tracking t) { this.tracking = t; return this; }
 
         @Override
         public EntityAIGroup build(LivingEntity entity) {
             if (!(entity instanceof EntityCreature creature)) return null;
             return new EntityAIGroupBuilder()
-                    .addGoalSelector(new TelegraphedAttackGoal(creature, range, windup, cooldown, damageMultiplier))
+                    .addGoalSelector(new TelegraphedAttackGoal(creature, range, windup, cooldown, damageMultiplier, targets, tracking))
                     .addGoalSelector(new FollowTargetGoal(creature, pathRefresh))
                     .addGoalSelector(new RandomStrollGoal(creature, 16))
                     .addGoalSelector(new RandomLookAroundGoal(creature, 20))

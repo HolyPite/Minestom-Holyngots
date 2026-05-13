@@ -3,12 +3,12 @@ package org.example.mmo.mob.ai.goal;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.LivingEntity;
+import net.minestom.server.entity.Player;
 import net.minestom.server.entity.ai.GoalSelector;
 import net.minestom.server.entity.damage.Damage;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
-import net.minestom.server.utils.time.TimeUnit;
 import org.example.mmo.combat.CombatEngine;
 import org.example.mmo.combat.CombatResult;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
@@ -16,10 +16,12 @@ import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.KnockbackUtils;
 import org.example.mmo.combat.mechanic.StabilityManager;
+import org.example.mmo.mob.MobMetadataKeys;
+import org.example.mmo.mob.ai.MobAi;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class TelegraphedAttackGoal extends GoalSelector {
 
@@ -28,6 +30,8 @@ public class TelegraphedAttackGoal extends GoalSelector {
     private final int windupTicks;
     private final int cooldownTicks;
     private final double damageMultiplier;
+    private final MobAi.Targets targets;
+    private final MobAi.Tracking tracking;
 
     private long lastAttackTime;
     private int stateTicks;
@@ -39,13 +43,16 @@ public class TelegraphedAttackGoal extends GoalSelector {
         RECOVER
     }
 
-    public TelegraphedAttackGoal(EntityCreature creature, double range, int windupTicks, int cooldownTicks, double damageMultiplier) {
+    public TelegraphedAttackGoal(EntityCreature creature, double range, int windupTicks, int cooldownTicks,
+                                 double damageMultiplier, MobAi.Targets targets, MobAi.Tracking tracking) {
         super(creature);
         this.creature = creature;
         this.range = range;
         this.windupTicks = windupTicks;
         this.cooldownTicks = cooldownTicks;
         this.damageMultiplier = damageMultiplier;
+        this.targets = targets;
+        this.tracking = tracking;
     }
 
     @Override
@@ -62,52 +69,59 @@ public class TelegraphedAttackGoal extends GoalSelector {
     public void start() {
         phase = Phase.WINDUP;
         stateTicks = 0;
-        creature.getNavigator().setPathTo(null); // Stop moving
-        
-        // Visual cue for windup
+        creature.getNavigator().setPathTo(null);
+
+        // Initial facing: every mode anchors direction once at wind-up start.
+        Entity target = creature.getTarget();
+        if (target != null) {
+            creature.lookAt(target);
+        }
+
         sendWindupParticle();
     }
 
     @Override
     public void tick(long time) {
         if (StabilityManager.isStunned(creature)) {
-            // Stunned! Interrupt attack.
+            // Stun cancels the wind-up — forces recovery so the mob doesn't strike after recovering.
             if (phase == Phase.WINDUP) {
-                // Maybe play interruption sound/particle?
-                phase = Phase.RECOVER; // Force cooldown
+                phase = Phase.RECOVER;
                 stateTicks = 0;
             }
             return;
         }
 
         if (phase == Phase.WINDUP) {
-            // Rotate towards target
-            Entity target = creature.getTarget();
-            if (target != null) {
-                creature.lookAt(target);
+            // Direction update during wind-up depends on tracking mode.
+            if (tracking != MobAi.Tracking.LOCKED) {
+                Entity target = creature.getTarget();
+                if (target != null) {
+                    creature.lookAt(target);
+                }
             }
-            
+
             stateTicks++;
-            
-            // Continue particles?
+
             if (stateTicks % 5 == 0) {
-                 sendWindupParticle();
+                sendWindupParticle();
             }
 
             if (stateTicks >= windupTicks) {
+                // STRIKE mode: one last snap to the target right before the cone is resolved.
+                if (tracking == MobAi.Tracking.STRIKE) {
+                    Entity target = creature.getTarget();
+                    if (target != null) {
+                        creature.lookAt(target);
+                    }
+                }
                 performStrike();
                 phase = Phase.RECOVER;
                 stateTicks = 0;
             }
         } else if (phase == Phase.RECOVER) {
             stateTicks++;
-            // Wait a bit before allowing movement again?
-            // For now, we end the goal immediately after strike to let other goals (like RandomStroll or FollowTarget) take over if needed, 
-            // but 'shouldStart' will prevent re-attack immediately due to cooldown.
-            // Actually, let's end immediately after strike so the mob can move/chase again.
-            // But typically, a heavy attack has a "recovery" period where the mob is stuck.
-            if (stateTicks >= 10) { // 0.5s recovery freeze
-                phase = Phase.READY; // Goal will end naturally next tick or via shouldEnd
+            if (stateTicks >= 10) { // 0.5s recovery freeze before another goal can take over
+                phase = Phase.READY;
             }
         }
     }
@@ -124,42 +138,38 @@ public class TelegraphedAttackGoal extends GoalSelector {
     }
 
     private void performStrike() {
-        // 1. Visuals
+        creature.swingMainHand();
+
         Instance instance = creature.getInstance();
         if (instance != null) {
+            var conePoint = creature.getPosition().add(0, 1, 0).add(creature.getPosition().direction().mul(1.5));
             instance.sendGroupedPacket(new ParticlePacket(
                     Particle.SWEEP_ATTACK,
-                    creature.getPosition().add(0, 1, 0).add(creature.getPosition().direction().mul(1.5)).x(),
-                    creature.getPosition().add(0, 1, 0).add(creature.getPosition().direction().mul(1.5)).y(),
-                    creature.getPosition().add(0, 1, 0).add(creature.getPosition().direction().mul(1.5)).z(),
+                    conePoint.x(), conePoint.y(), conePoint.z(),
                     0, 0, 0,
                     0, 1
             ));
         }
 
-        // 2. Hitbox Check (Cone)
-        List<LivingEntity> targets = new ArrayList<>();
-        creature.getInstance().getNearbyEntities(creature.getPosition(), range).forEach(entity -> {
-            if (entity == creature) return;
-            if (!(entity instanceof LivingEntity living)) return;
-            
-            // Simple Cone
-            double angle = Math.toDegrees(Math.acos(
-                    entity.getPosition().sub(creature.getPosition()).asVec().normalize()
-                            .dot(creature.getPosition().direction())));
-            
-            if (angle < 60) { // 120 degree cone
-                targets.add(living);
-            }
-        });
+        List<LivingEntity> victims = new ArrayList<>();
+        if (instance != null) {
+            instance.getNearbyEntities(creature.getPosition(), range).forEach(entity -> {
+                if (entity == creature) return;
+                if (!(entity instanceof LivingEntity living)) return;
+                if (!matchesTargetFilter(living)) return;
 
-        // 3. Damage
-        for (LivingEntity victim : targets) {
-            // Skip other mobs? Maybe not, let's have friendly fire for now or filter by faction later.
-            // For now, just hit players or anything not the creature.
-            
-            // We need to bypass the standard attack because we are not "clicking" them.
-            // Use CombatEngine to calculate damage based on mob stats.
+                // 120° cone in front of the mob
+                double angle = Math.toDegrees(Math.acos(
+                        entity.getPosition().sub(creature.getPosition()).asVec().normalize()
+                                .dot(creature.getPosition().direction())));
+
+                if (angle < 60) {
+                    victims.add(living);
+                }
+            });
+        }
+
+        for (LivingEntity victim : victims) {
             CombatResult result = CombatEngine.calculateDamage(creature, victim, DamageType.PHYSICAL, DamageElement.NEUTRAL);
 
             if (!result.isHit()) {
@@ -171,18 +181,29 @@ public class TelegraphedAttackGoal extends GoalSelector {
                 CombatFeedback.showCrit(creature, victim);
             }
 
-            // Apply multiplier for this heavy attack
             float finalDamageAmount = (float) (result.damage() * damageMultiplier);
-            
             Damage damage = Damage.fromEntity(creature, finalDamageAmount);
             victim.damage(damage);
-            
-            // Knockback
+
             if (result.knockbackStrength() > 0) {
-                // Heavy attack might have bonus knockback? Let's stick to stats for now.
-                 KnockbackUtils.apply(creature, victim, result.knockbackStrength());
+                KnockbackUtils.apply(creature, victim, result.knockbackStrength());
             }
         }
+    }
+
+    private boolean matchesTargetFilter(LivingEntity victim) {
+        return switch (targets) {
+            case PLAYERS -> victim instanceof Player;
+            case ALL -> true;
+            case HOSTILE -> victim instanceof Player || !sameArchetype(creature, victim);
+        };
+    }
+
+    private static boolean sameArchetype(LivingEntity a, LivingEntity b) {
+        String aId = a.getTag(MobMetadataKeys.ARCHETYPE_ID);
+        if (aId == null) return false;
+        String bId = b.getTag(MobMetadataKeys.ARCHETYPE_ID);
+        return Objects.equals(aId, bId);
     }
 
     private void sendWindupParticle() {
