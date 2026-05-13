@@ -15,8 +15,6 @@ public final class MobBootstrap {
     private static final Logger LOGGER = LoggerFactory.getLogger(MobBootstrap.class);
     private static final List<String> PACKAGE_WHITELIST = List.of(
             "org.example.mmo.mob.archetype.archetypes",
-            "org.example.mmo.mob.ai.ais",
-            "org.example.mmo.mob.behaviour.behaviours",
             "org.example.mmo.mob.loot.loots"
     );
 

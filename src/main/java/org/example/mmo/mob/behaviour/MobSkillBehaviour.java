@@ -1,20 +1,17 @@
 package org.example.mmo.mob.behaviour;
 
 import net.minestom.server.entity.Entity;
-import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.damage.Damage;
 import net.minestom.server.item.ItemStack;
 import org.example.mmo.item.skill.SkillInstance;
 import org.example.mmo.item.skill.SkillTrigger;
 import org.example.mmo.item.skill.SkillTriggerData;
-import org.example.mmo.mob.MobBehaviourAdapter;
 import org.example.mmo.mob.MobInstance;
 
 import java.util.EnumSet;
-import java.util.EnumSet;
 import java.util.Set;
 
-public final class MobSkillBehaviour extends MobBehaviourAdapter {
+public final class MobSkillBehaviour implements MobBehaviour {
 
     private static final ItemStack EMPTY_STACK = ItemStack.AIR;
 

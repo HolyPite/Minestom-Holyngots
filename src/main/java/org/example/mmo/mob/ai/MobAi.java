@@ -1,0 +1,152 @@
+package org.example.mmo.mob.ai;
+
+import net.minestom.server.entity.EntityCreature;
+import net.minestom.server.entity.EntityType;
+import net.minestom.server.entity.LivingEntity;
+import net.minestom.server.entity.Player;
+import net.minestom.server.entity.ai.EntityAIGroup;
+import net.minestom.server.entity.ai.EntityAIGroupBuilder;
+import net.minestom.server.entity.ai.goal.FollowTargetGoal;
+import net.minestom.server.entity.ai.goal.MeleeAttackGoal;
+import net.minestom.server.entity.ai.goal.RandomLookAroundGoal;
+import net.minestom.server.entity.ai.goal.RandomStrollGoal;
+import net.minestom.server.entity.ai.goal.RangedAttackGoal;
+import net.minestom.server.entity.ai.target.ClosestEntityTarget;
+import net.minestom.server.utils.time.TimeUnit;
+import org.example.mmo.mob.MobAiFactory;
+import org.example.mmo.mob.ai.goal.TelegraphedAttackGoal;
+import org.example.mmo.projectile.ProjectileLaunchConfig;
+import org.example.mmo.projectile.ProjectileLauncher;
+
+import java.time.Duration;
+
+/**
+ * Unified AI factory entry point. Each mode returns a builder that is itself
+ * a {@link MobAiFactory}, so it can be passed directly to {@code MobArchetype.Builder.ai(...)}.
+ */
+public final class MobAi {
+
+    private MobAi() {}
+
+    public static Melee melee() { return new Melee(); }
+    public static Ranged ranged() { return new Ranged(); }
+    public static Telegraphed telegraphed() { return new Telegraphed(); }
+
+    /** Stands still and looks around. No combat goals. */
+    public static MobAiFactory passive() {
+        return entity -> {
+            if (!(entity instanceof EntityCreature creature)) return null;
+            return new EntityAIGroupBuilder()
+                    .addGoalSelector(new RandomLookAroundGoal(creature, 2))
+                    .build();
+        };
+    }
+
+    /** Escape hatch: provide a custom factory directly. */
+    public static MobAiFactory custom(MobAiFactory factory) {
+        return factory;
+    }
+
+    // ── Melee ─────────────────────────────────────────────────────────────────
+
+    public static final class Melee implements MobAiFactory {
+        private double attackSpeed = 1.0;
+        private int attackDelay = 30;
+        private float detectionRange = 32f;
+
+        public Melee attackSpeed(double s) { this.attackSpeed = s; return this; }
+        public Melee attackDelay(int ticks) { this.attackDelay = ticks; return this; }
+        public Melee detectionRange(float r) { this.detectionRange = r; return this; }
+
+        @Override
+        public EntityAIGroup build(LivingEntity entity) {
+            if (!(entity instanceof EntityCreature creature)) return null;
+            return new EntityAIGroupBuilder()
+                    .addGoalSelector(new RandomLookAroundGoal(creature, 2))
+                    .addGoalSelector(new MeleeAttackGoal(creature, attackSpeed, attackDelay, TimeUnit.SERVER_TICK))
+                    .addTargetSelector(new ClosestEntityTarget(creature, detectionRange, target -> target instanceof Player))
+                    .build();
+        }
+    }
+
+    // ── Ranged ────────────────────────────────────────────────────────────────
+
+    public static final class Ranged implements MobAiFactory {
+        private EntityType projectile = EntityType.ARROW;
+        private int attackDelay = 50;
+        private int attackRange = 28;
+        private int desirableRange = 14;
+        private double projectileSpeed = 1.0;
+        private double projectileSpread = 0.05;
+        private boolean gravity = true;
+
+        public Ranged projectile(EntityType type) { this.projectile = type; return this; }
+        public Ranged attackDelay(int ticks) { this.attackDelay = ticks; return this; }
+        public Ranged range(int blocks) { this.attackRange = blocks; return this; }
+        public Ranged desirableRange(int blocks) { this.desirableRange = blocks; return this; }
+        public Ranged speed(double s) { this.projectileSpeed = s; return this; }
+        public Ranged spread(double s) { this.projectileSpread = s; return this; }
+        public Ranged gravity(boolean g) { this.gravity = g; return this; }
+
+        @Override
+        public EntityAIGroup build(LivingEntity entity) {
+            if (!(entity instanceof EntityCreature creature)) return null;
+            int resolvedAttack = Math.max(attackRange, desirableRange);
+            int resolvedDesirable = Math.min(desirableRange, resolvedAttack);
+
+            RangedAttackGoal goal = new RangedAttackGoal(
+                    creature,
+                    attackDelay,
+                    resolvedAttack,
+                    resolvedDesirable,
+                    true,
+                    projectileSpeed,
+                    projectileSpread,
+                    TimeUnit.SERVER_TICK
+            );
+            goal.setProjectileGenerator((shooter, targetPos, power, spread) -> {
+                ProjectileLaunchConfig config = ProjectileLaunchConfig.builder(projectile)
+                        .speed(power)
+                        .spread(spread)
+                        .hasGravity(gravity)
+                        .build();
+                ProjectileLauncher.launchTowards(shooter, targetPos, config);
+            });
+            return new EntityAIGroupBuilder()
+                    .addGoalSelector(new RandomLookAroundGoal(creature, 2))
+                    .addGoalSelector(goal)
+                    .addTargetSelector(new ClosestEntityTarget(creature, resolvedAttack, target -> target instanceof Player))
+                    .build();
+        }
+    }
+
+    // ── Telegraphed (heavy melee with wind-up) ────────────────────────────────
+
+    public static final class Telegraphed implements MobAiFactory {
+        private double range = 2.5;
+        private int windup = 30;
+        private int cooldown = 40;
+        private double damageMultiplier = 1.5;
+        private float detectionRange = 32f;
+        private Duration pathRefresh = Duration.ofMillis(500);
+
+        public Telegraphed range(double blocks) { this.range = blocks; return this; }
+        public Telegraphed windup(int ticks) { this.windup = ticks; return this; }
+        public Telegraphed cooldown(int ticks) { this.cooldown = ticks; return this; }
+        public Telegraphed damageMultiplier(double m) { this.damageMultiplier = m; return this; }
+        public Telegraphed detectionRange(float r) { this.detectionRange = r; return this; }
+        public Telegraphed pathRefresh(Duration d) { this.pathRefresh = d; return this; }
+
+        @Override
+        public EntityAIGroup build(LivingEntity entity) {
+            if (!(entity instanceof EntityCreature creature)) return null;
+            return new EntityAIGroupBuilder()
+                    .addGoalSelector(new TelegraphedAttackGoal(creature, range, windup, cooldown, damageMultiplier))
+                    .addGoalSelector(new FollowTargetGoal(creature, pathRefresh))
+                    .addGoalSelector(new RandomStrollGoal(creature, 16))
+                    .addGoalSelector(new RandomLookAroundGoal(creature, 20))
+                    .addTargetSelector(new ClosestEntityTarget(creature, detectionRange, target -> target instanceof Player))
+                    .build();
+        }
+    }
+}

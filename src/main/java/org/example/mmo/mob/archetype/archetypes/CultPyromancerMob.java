@@ -1,51 +1,33 @@
 package org.example.mmo.mob.archetype.archetypes;
 
-import net.kyori.adventure.text.Component;
-import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.EntityType;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.item.skill.SkillTrigger;
-import org.example.mmo.mob.skill.MobSkills;
 import org.example.mmo.mob.MobArchetype;
-import org.example.mmo.mob.MobRegistry;
 import org.example.mmo.mob.MobTag;
-import org.example.mmo.mob.ai.ais.ProjectileShooterAiFactory;
+import org.example.mmo.mob.ai.MobAi;
 import org.example.mmo.mob.loot.loots.BanditArcherLoot;
+import org.example.mmo.mob.skill.MobSkills;
 
 import java.time.Duration;
+
 public final class CultPyromancerMob {
 
-    public static final String ID = "cult_pyromancer";
-    public static final String NAME = "Pyromancien du culte";
-    public static final MobArchetype ARCHETYPE = create();
+    public static final MobArchetype ARCHETYPE = MobArchetype.builder("cult_pyromancer", "Pyromancien du culte", EntityType.EVOKER)
+            .stat(StatType.HEALTH, 32)
+            .stat(StatType.ATTACK, 24)
+            .tag(MobTag.RANGED)
+            .ai(MobAi.ranged()
+                    .projectile(EntityType.SMALL_FIREBALL)
+                    .attackDelay(50)
+                    .range(28)
+                    .desirableRange(16)
+                    .speed(0.8)
+                    .spread(0.02)
+                    .gravity(false))
+            .skill(MobSkills.ignite(3.1, -1.0, Duration.ofSeconds(8), SkillTrigger.ENTITY_TICK))
+            .loot(BanditArcherLoot.TABLE)
+            .register();
 
-    static {
-        if (!MobRegistry.contains(ID)) {
-            MobRegistry.register(ARCHETYPE);
-        }
-    }
-
-    private CultPyromancerMob() {
-    }
-
-    private static MobArchetype create() {
-        return MobArchetype.builder(ID, NAME, EntityType.EVOKER)
-                .entityFactory(() -> new EntityCreature(EntityType.EVOKER))
-                .displayName(Component.text(NAME))
-                .stat(StatType.HEALTH, 32)
-                .stat(StatType.ATTACK, 24)
-                .tag(MobTag.RANGED)
-                .aiFactory(new ProjectileShooterAiFactory(
-                        50,
-                        28,
-                        16,
-                        0.8,
-                        0.02,
-                        false,
-                        EntityType.SMALL_FIREBALL
-                ))
-                .skillBehaviour(MobSkills.ignite(3.1, -1.0, Duration.ofSeconds(8), SkillTrigger.ENTITY_TICK))
-                .lootTable(BanditArcherLoot.TABLE)
-                .build();
-    }
+    private CultPyromancerMob() {}
 }

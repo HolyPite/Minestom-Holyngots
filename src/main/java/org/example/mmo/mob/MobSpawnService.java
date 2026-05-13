@@ -12,12 +12,14 @@ import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.combat.util.HealthUtils;
+import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.mob.behaviour.MobBehaviour;
 import org.example.mmo.mob.behaviour.MobBehaviourFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -61,15 +63,24 @@ public final class MobSpawnService {
     }
 
     private void applyStats(MobArchetype archetype, LivingEntity entity) {
-        Double health = archetype.stats().get(StatType.HEALTH);
-        if (health != null && health > 0) {
-            var attribute = entity.getAttribute(Attribute.MAX_HEALTH);
-            if (attribute != null) {
-                attribute.setBaseValue(health);
+        Map<StatType, Double> stats = archetype.stats();
+        if (stats.isEmpty()) return;
+
+        entity.setTag(MobMetadataKeys.MOB_STATS, new EnumMap<>(stats));
+
+        for (Map.Entry<StatType, Double> entry : stats.entrySet()) {
+            Attribute attribute = StatUtils.attributeFor(entry.getKey());
+            if (attribute == null) continue;
+            var instance = entity.getAttribute(attribute);
+            if (instance != null) {
+                instance.setBaseValue(entry.getValue());
             }
+        }
+
+        Double health = stats.get(StatType.HEALTH);
+        if (health != null && health > 0) {
             entity.setHealth(health.floatValue());
         }
-        // TODO: map other stats to attributes when the attribute model is finalised
     }
 
     private void applyEquipment(MobArchetype archetype, LivingEntity entity) {

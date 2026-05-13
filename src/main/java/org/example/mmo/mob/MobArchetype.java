@@ -1,12 +1,20 @@
 package org.example.mmo.mob;
 
 import net.kyori.adventure.text.Component;
+import net.minestom.server.entity.Entity;
+import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.EntityType;
+import net.minestom.server.entity.EquipmentSlot;
+import net.minestom.server.entity.LivingEntity;
+import net.minestom.server.entity.attribute.Attribute;
+import net.minestom.server.entity.damage.Damage;
+import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.item.skill.Power;
 import org.example.mmo.item.skill.PowerRegistry;
 import org.example.mmo.item.skill.SkillDefinition;
 import org.example.mmo.item.skill.SkillInstance;
+import org.example.mmo.mob.behaviour.MobBehaviour;
 import org.example.mmo.mob.behaviour.MobBehaviourFactory;
 import org.example.mmo.mob.behaviour.MobSkillBehaviour;
 import org.example.mmo.mob.loot.MobLootTable;
@@ -24,6 +32,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Immutable definition of a mob archetype (stats, equipment, behaviours, loot).
@@ -137,6 +148,7 @@ public final class MobArchetype {
         private final String name;
         private final EntityType entityType;
         private final EnumMap<StatType, Double> stats = new EnumMap<>(StatType.class);
+        private final EnumMap<EquipmentSlot, String> equipmentMap = new EnumMap<>(EquipmentSlot.class);
         private MobEquipment equipment;
         private MobLootTable lootTable;
         private MobQuestLootTable questLootTable;
@@ -154,6 +166,8 @@ public final class MobArchetype {
             this.entityType = entityType;
         }
 
+        // ── Core ──────────────────────────────────────────────────────────────
+
         public Builder stat(StatType statType, double value) {
             stats.put(statType, value);
             return this;
@@ -161,26 +175,6 @@ public final class MobArchetype {
 
         public Builder stats(Map<StatType, Double> values) {
             stats.putAll(values);
-            return this;
-        }
-
-        public Builder equipment(MobEquipment equipment) {
-            this.equipment = equipment;
-            return this;
-        }
-
-        public Builder lootTable(MobLootTable lootTable) {
-            this.lootTable = lootTable;
-            return this;
-        }
-
-        public Builder questLootTable(MobQuestLootTable questLootTable) {
-            this.questLootTable = questLootTable;
-            return this;
-        }
-
-        public Builder rider(MobRiderConfig riderConfig) {
-            this.riderConfig = riderConfig;
             return this;
         }
 
@@ -194,29 +188,24 @@ public final class MobArchetype {
             return this;
         }
 
-        public Builder behaviourFactory(@NotNull MobBehaviourFactory factory) {
-            this.behaviourFactories.add(factory);
-            return this;
-        }
-
-        public Builder skillBehaviour(@NotNull SkillDefinition definition) {
-            Power power = PowerRegistry.resolve(definition.powerId());
-            if (power != null) {
-                SkillInstance skill = new SkillInstance(definition, power);
-                this.behaviourFactories.add((archetype, entity) ->
-                        new MobSkillBehaviour(skill, definition.triggers()));
-            } else {
-                LOGGER.warn("Failed to resolve power {} for mob {}", definition.powerId(), id);
-            }
-            return this;
-        }
-
         public Builder displayName(Component displayName) {
             this.displayName = displayName;
             return this;
         }
 
-        public Builder aiFactory(MobAiFactory aiFactory) {
+        public Builder rider(MobRiderConfig riderConfig) {
+            this.riderConfig = riderConfig;
+            return this;
+        }
+
+        public Builder lootContributionThreshold(double threshold) {
+            this.lootContributionThreshold = threshold;
+            return this;
+        }
+
+        // ── AI ────────────────────────────────────────────────────────────────
+
+        public Builder ai(MobAiFactory aiFactory) {
             this.aiFactory = aiFactory;
             return this;
         }
@@ -226,16 +215,149 @@ public final class MobArchetype {
             return this;
         }
 
-        public Builder lootContributionThreshold(double threshold) {
-            this.lootContributionThreshold = threshold;
+        // ── Equipment ─────────────────────────────────────────────────────────
+
+        public Builder equip(EquipmentSlot slot, String itemId) {
+            equipmentMap.put(slot, itemId);
             return this;
         }
 
+        public Builder equipment(MobEquipment equipment) {
+            this.equipment = equipment;
+            equipmentMap.putAll(equipment.equipment());
+            return this;
+        }
+
+        // ── Convenience attribute setters ─────────────────────────────────────
+
+        public Builder movementSpeed(double value) {
+            return attribute(Attribute.MOVEMENT_SPEED, value);
+        }
+
+        public Builder attribute(Attribute attribute, double value) {
+            return onSpawn(entity -> {
+                var inst = entity.getAttribute(attribute);
+                if (inst != null) inst.setBaseValue(value);
+            });
+        }
+
+        // ── Skills (powers) ───────────────────────────────────────────────────
+
+        public Builder skill(@NotNull SkillDefinition definition) {
+            Power power = PowerRegistry.resolve(definition.powerId());
+            if (power == null) {
+                LOGGER.warn("Failed to resolve power {} for mob {}", definition.powerId(), id);
+                return this;
+            }
+            SkillInstance instance = new SkillInstance(definition, power);
+            this.behaviourFactories.add((archetype, entity) ->
+                    new MobSkillBehaviour(instance, definition.triggers()));
+            return this;
+        }
+
+        // ── Loot ──────────────────────────────────────────────────────────────
+
+        public Builder loot(MobLootTable table) {
+            this.lootTable = table;
+            return this;
+        }
+
+        public Builder questLoot(MobQuestLootTable table) {
+            this.questLootTable = table;
+            return this;
+        }
+
+        // ── Lifecycle hooks ───────────────────────────────────────────────────
+
+        public Builder onSpawn(Consumer<LivingEntity> action) {
+            this.behaviourFactories.add((archetype, entity) -> new MobBehaviour() {
+                @Override public void onSpawn(MobInstance instance) { action.accept(entity); }
+            });
+            return this;
+        }
+
+        public Builder onDamaged(BiConsumer<LivingEntity, Damage> action) {
+            this.behaviourFactories.add((archetype, entity) -> new MobBehaviour() {
+                @Override public void onDamaged(MobInstance instance, Damage damage) {
+                    action.accept(entity, damage);
+                }
+            });
+            return this;
+        }
+
+        public Builder onDeath(BiConsumer<LivingEntity, Entity> action) {
+            this.behaviourFactories.add((archetype, entity) -> new MobBehaviour() {
+                @Override public void onDeath(MobInstance instance, Entity killer) {
+                    action.accept(entity, killer);
+                }
+            });
+            return this;
+        }
+
+        /**
+         * Fires {@code action} exactly once when the mob's health ratio drops at or below {@code thresholdRatio}.
+         */
+        public Builder onLowHealth(float thresholdRatio, Consumer<LivingEntity> action) {
+            this.behaviourFactories.add((archetype, entity) -> new LowHealthHook(entity, thresholdRatio, action));
+            return this;
+        }
+
+        // ── Escape hatches ────────────────────────────────────────────────────
+
+        public Builder behaviour(Function<LivingEntity, MobBehaviour> factory) {
+            this.behaviourFactories.add((archetype, entity) -> factory.apply(entity));
+            return this;
+        }
+
+        public Builder behaviourFactory(@NotNull MobBehaviourFactory factory) {
+            this.behaviourFactories.add(factory);
+            return this;
+        }
+
+        // ── Build / register ──────────────────────────────────────────────────
+
         public MobArchetype build() {
             if (entityFactory == null) {
-                throw new IllegalStateException("entityFactory is required");
+                EntityType type = this.entityType;
+                this.entityFactory = () -> new EntityCreature(type);
+            }
+            if (!equipmentMap.isEmpty()) {
+                this.equipment = new MobEquipment(equipmentMap);
             }
             return new MobArchetype(this);
+        }
+
+        /** Builds the archetype and registers it in one shot. */
+        public MobArchetype register() {
+            MobArchetype archetype = build();
+            MobRegistry.register(archetype);
+            return archetype;
+        }
+    }
+
+    // ── Internal hook helpers ─────────────────────────────────────────────────
+
+    private static final class LowHealthHook implements MobBehaviour {
+        private final LivingEntity entity;
+        private final float thresholdRatio;
+        private final Consumer<LivingEntity> action;
+        private boolean fired;
+
+        LowHealthHook(LivingEntity entity, float thresholdRatio, Consumer<LivingEntity> action) {
+            this.entity = entity;
+            this.thresholdRatio = thresholdRatio;
+            this.action = action;
+        }
+
+        @Override
+        public void onDamaged(MobInstance instance, Damage damage) {
+            if (fired) return;
+            float max = HealthUtils.resolveMaxHealth(entity);
+            if (max <= 0f) return;
+            if (entity.getHealth() / max <= thresholdRatio) {
+                fired = true;
+                action.accept(entity);
+            }
         }
     }
 }
