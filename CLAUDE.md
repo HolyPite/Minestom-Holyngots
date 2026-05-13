@@ -26,6 +26,8 @@ Server listens on `0.0.0.0:25565`. Player data saved to `playerdata/`, worlds in
 | `bootstrap/GameLifecycle.java` | Registers ALL gameplay systems, builds event node hierarchy |
 | `bootstrap/GameContext.java` | Global singleton — access via `GameContext.get()` |
 | `bootstrap/InstanceRegistry.java` | World instance registry |
+| `bootstrap/InstanceBootstrap.java` | Anvil world loading |
+| `bootstrap/InstancesSaving.java` | Periodic chunk save |
 
 Event node hierarchy (created in `GameLifecycle`):
 ```
@@ -44,6 +46,7 @@ Several systems use ClassGraph to discover content without manual registration:
 - **Mobs** — `MobBootstrap` scans mob archetype/AI/loot packages
 - **Powers** — `PowerBootstrap` scans `org.example.mmo.item.power.powers` (looks for `@PowerId`)
 - **Quests** — `QuestBootstrap` registers quest classes
+- **NPCs** — `NpcBootstrap` scans `org.example.mmo.npc.npcs`
 
 Static blocks run automatically when the class is touched by ClassGraph.
 
@@ -64,6 +67,28 @@ This pattern is mandatory for all shop files and any registry-registering class 
 ---
 
 ## Key systems
+
+### Combat (`mmo/combat/`)
+
+The central gameplay system. **The `Combat-engine-modif` branch is the active work area.**
+
+| File / package | Role |
+|---|---|
+| `CombatEngine` | Pure damage calculation — `calculateDamage(attacker, victim, type, element)` returns a `CombatResult`. Resolves attack/defense from `StatType`, applies penetration, crit, charge multiplier from `AttackSpeedManager`. |
+| `CombatListener` | Wires melee attacks (`EntityAttackEvent`) into `CombatEngine`. |
+| `CombatProjectileListener` | Projectile hits → `CombatEngine`. |
+| `CombatResult` | DTO: final damage, crit flag, mitigated amount, log lines. |
+| `mechanic/AttackSpeedManager` | Per-entity charge value (0..1) that scales damage; rebuilds via attack-speed stat. |
+| `mechanic/StaminaManager` | Per-player stamina pool (default 100, regen 5/s + `STAMINA_REGEN` stat). Action-bar display, consumed by dodge / heavy actions. |
+| `mechanic/ActiveDodgeMechanic` | Sneak-key (shift) → directional dash if stamina ≥ 25 and off cooldown (800ms). |
+| `mechanic/StabilityManager` | Poise system: stability damage accumulates per `LivingEntity`; overflow → 2s stun (movement-speed modifier). Regen after 3s without hits. |
+| `mechanic/damage/` | `DamageType` (PHYSICAL/MAGICAL/TRUE_DAMAGE), `DamageElement`. |
+| `history/DamageTracker` | Records recent damage sources per victim (for kill attribution, loot). |
+| `ui/CombatBossBarService` | Target-of-attention boss bar showing victim HP. |
+| `ui/FloatingCombatText` | Damage numbers floating above hit entities. |
+| `util/` | `StatUtils` (resolve `StatType` totals from entity + equipment), `HealthUtils`, `KnockbackUtils`, `CombatFeedback`, `CombatTags`. |
+
+When adding combat behaviour, prefer extending the engine or adding a `mechanic/` rather than handling damage events directly.
 
 ### Items (`mmo/item/`)
 
@@ -167,15 +192,15 @@ MobArchetype.Builder builder = new MobArchetype.Builder("my_mob")
 MobRegistry.register(builder.build());
 ```
 
-Spawning: via `MobSpawnService` or zone-based `MobSpawningZoneService`.
+Spawning: via `MobSpawnService` or zone-based `MobSpawningZoneService` (auto-init'd from `MobZoneBootstrap`).
 
 ### Quests (`mmo/quest/`)
 
-Quests are auto-registered by `QuestBootstrap`. Each quest is a `Quest` with `QuestStep`s, each step having `IQuestObjective`s and `IQuestReward`s.
+Quests are auto-registered by `QuestBootstrap`. Each quest is a `Quest` with `QuestStep`s, each step having `IQuestObjective`s and `IQuestReward`s. Player progress lives in `PlayerData.quests` (active) and `PlayerData.completedQuests` / `failedQuests`. Counters and repeatable-quest cooldowns are persisted in `PlayerData.questCounters` and `PlayerData.questCooldowns`.
 
 ### World interaction hints (`mmo/world/`)
 
-`BlockInteractionHintService` shows an action bar hint when the player looks at a registered block within 4 blocks:
+`BlockInteractionHintService` shows an action bar hint when the player looks at a registered block within 4 blocks. Default vanilla blocks (doors, trapdoors, fence gates, containers, workstations, mechanisms — ~80 blocks) are pre-registered by `WorldInteractionBootstrap.init()`.
 
 ```java
 // By block type (all states of that block)
@@ -194,6 +219,15 @@ BlockInteractionHintService.unregisterAt(pos);
 
 Checks every 4 ticks (~200ms) per player. Position hints take priority over type hints.
 
+### Projectiles (`mmo/projectile/`)
+
+`ProjectileLauncher` + `ProjectileLaunchConfig` provide a unified API to spawn projectiles with custom physics/damage. Used by ranged weapons and powers.
+
+### Dev / debug UIs (`mmo/dev/`)
+
+- `AdvancementUiService` — full-screen advancement-tree UI (driven by `/advancementui`).
+- `QuestEntitySpawner.spawnPersistentEntities(instances)` — places quest-marker entities at world load.
+
 ---
 
 ## Conventions
@@ -201,6 +235,7 @@ Checks every 4 ticks (~200ms) per player. Position hints take priority over type
 - **Logging**: SLF4J only — `LoggerFactory.getLogger(MyClass.class)`. Never `System.out`.
 - **Text**: Adventure `Component` everywhere. Always `.decoration(TextDecoration.ITALIC, false)` on custom item lore lines (Minecraft italicises item text by default).
 - **Player data**: access via `GameContext.get().playerDataService().get(player)`. Never store `PlayerData` statically.
+- **Stats**: never read a raw `Attribute`; always go through `StatUtils.getTotal(entity, StatType)` so item/buff modifiers stack correctly.
 - **Events**: register on the most specific node available (`playerNode` > `gameNode`).
 - **Packages**: one concern per package. New content goes in the appropriate subpackage; ClassGraph will find it.
 - **No comments on obvious code.** Add a comment only when the *why* is non-obvious.
@@ -209,36 +244,55 @@ Checks every 4 ticks (~200ms) per player. Position hints take priority over type
 
 ## Current content
 
-### Items (auto-scanned)
-`WEAPON`: Excalibur, FireBrand, IceWand, WarHammer, + others  
-`ARMOR`: Polstron, SunkenGuardianPlate  
-`CURRENCY`: CopperCoin, SilverCoin, GoldCoin, VermeilCoin  
-`AMMO`: MysticEssence, SteelArrowBundle  
-`MATERIALS`: BanditCoin, WolfFang, Bone, + others  
-`DEV`: BlinkRune, EmberTotem, StatsGrimoire  
+### Items (auto-scanned, `mmo/item/items/`)
+`WEAPON` (11): AdminSlayer, ArcaneWand, AssassinDagger, Excalibur, FireBrand, FrostcasterStaff, HunterShortbow, IceWand, SunkenGuardianHalberd, VoidBlade, WarHammer
+`ARMOR` (2): Polstron, SunkenGuardianPlate
+`CURRENCY` (4): CopperCoin, SilverCoin, GoldCoin, VermeilCoin
+`AMMO` (2): MysticEssence, SteelArrowBundle
+`MATERIALS` (6): BanditCoin, BanditOrders, Bone, SunkenGuardianEmber, WolfFang, WolfPelt
+`DEV` (5): BlinkRune, EmberTotem, StatsGrimoire, StormrunnerSigil, WindstepCharm
 
-### Mobs
-Bandit (variants), ForestWolf, KnightZombie, SunkenGuardian, TidalTrident, CultPyromancer
+### Mobs (`mmo/mob/archetype/archetypes/`)
+BanditArcher, BanditSkirmisher, BanditSlinger, CultPyromancer, ForestWolf, KnightZombie, SunkenGuardian, TidalTrident
 
-### NPCs
-Guide, Hunter, Priest, Wizard, Blacksmith (has shop)
+### NPCs (`mmo/npc/npcs/`)
+Blacksmith (has shop), Guide, Hunter, Priest, Wizard
 
-### Powers
+### Shops (`mmo/economy/shop/shops/`)
+BlacksmithShop
+
+### Powers (`mmo/item/power/powers/`)
 `core:dash`, `core:teleport`, `core:ignite_burst`, `core:frenzy_buff`, `core:bulwark_shield`, `core:stats_display`, `currency:deposit`
 
-### Commands
+### Commands (`mmo/commands/`)
 `/giveitem`, `/gamemode`, `/stop`, `/teleport`, `/quests`, `/setquest`, `/removequest`, `/advancementui`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`
 
 ---
 
-## Player data (`PlayerData.java`)
+## Player data (`org.example.data.data_class.PlayerData`)
 
-Key fields stored as JSON in `playerdata/games/<uuid>.json`:
-- `long currency` — wallet in copper units
-- `Map<String, QuestProgress> activeQuests`
-- `Set<String> completedQuests`
-- `long[] inventory` — item IDs
-- `double x, y, z, yaw, pitch` — last position
-- `String respawnInstance`
+> ⚠️ `PlayerData` lives in `org.example.data.data_class`, **not** in `mmo/player/data/` (that subpackage only holds the service/repository). All access goes through `GameContext.get().playerDataService().get(player)`.
 
-GSON serialises all public fields automatically. Adding a field with a default value is safe — existing saves just won't have it and the default applies.
+JSON-persisted at `playerdata/games/<uuid>.json` via GSON. Public fields:
+
+| Field | Type | Notes |
+|---|---|---|
+| `uuid` | `UUID` | |
+| `level` | `int` | |
+| `experience` | `int` | Toward next level |
+| `inventory` | `List<ItemData>` | Serialized item snapshots |
+| `quests` | `List<QuestProgress>` | Active quests |
+| `completedQuests` | `List<String>` | Quest IDs |
+| `failedQuests` | `List<String>` | Quest IDs |
+| `position` | `Pos` | Last logout position |
+| `lastInstance` | `String` | Instance ID for the last position |
+| `respawnPosition` | `Pos` | Respawn-stone position |
+| `respawnInstance` | `String` | |
+| `respawnStoneId` | `String` | |
+| `currency` | `long` | Wallet in copper units |
+| `questCounters` | `Map<String, Integer>` | Generic counters keyed by quest |
+| `questCooldowns` | `Map<String, Long>` | Repeatable-quest completion timestamps |
+
+Helpers: `getQuestCounter`, `setQuestCounter`, `incrementQuestCounter`, `hasCompletedQuest`, `hasFailedQuest`, `hasReachedQuestStep`.
+
+GSON serialises all public fields automatically. Adding a new public field with a default value is safe — existing saves just won't have it and the default applies.
