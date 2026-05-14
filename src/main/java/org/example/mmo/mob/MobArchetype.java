@@ -144,6 +144,14 @@ public final class MobArchetype {
 
     public static final class Builder {
 
+        /**
+         * Default mob movement speed (attribute units, ≈ blocks per tick).
+         * <p>Minestom's global default is 0.7 (= 14 blocks/sec) which is far faster than a sprinting player.
+         * 0.20 = 4 blocks/sec — slower than vanilla player sprint (~5.6 b/s) so the player can outrun
+         * a casual mob.</p>
+         */
+        private static final double DEFAULT_MOVEMENT_SPEED = 0.20d;
+
         private final String id;
         private final String name;
         private final EntityType entityType;
@@ -159,6 +167,7 @@ public final class MobArchetype {
         private MobAiFactory aiFactory;
         private MobEntityFactory entityFactory;
         private double lootContributionThreshold = 0.1d;
+        private boolean movementSpeedSet;
 
         private Builder(String id, String name, EntityType entityType) {
             this.name = Objects.requireNonNull(name, "name");
@@ -231,6 +240,7 @@ public final class MobArchetype {
         // ── Convenience attribute setters ─────────────────────────────────────
 
         public Builder movementSpeed(double value) {
+            this.movementSpeedSet = true;
             return attribute(Attribute.MOVEMENT_SPEED, value);
         }
 
@@ -323,6 +333,10 @@ public final class MobArchetype {
             }
             if (!equipmentMap.isEmpty()) {
                 this.equipment = new MobEquipment(equipmentMap);
+            }
+            if (!movementSpeedSet) {
+                // Minestom defaults MOVEMENT_SPEED to 0.7 (14 b/s) — apply a sane fallback.
+                attribute(Attribute.MOVEMENT_SPEED, DEFAULT_MOVEMENT_SPEED);
             }
             return new MobArchetype(this);
         }

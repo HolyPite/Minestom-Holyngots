@@ -125,6 +125,8 @@ public final class MobAi {
                     TimeUnit.SERVER_TICK
             );
             goal.setProjectileGenerator((shooter, targetPos, power, spread) -> {
+                // RangedAttackGoal doesn't guard against a dead shooter — we do it here.
+                if (shooter.isDead() || shooter.isRemoved()) return;
                 ProjectileLaunchConfig config = ProjectileLaunchConfig.builder(projectile)
                         .speed(power)
                         .spread(spread)

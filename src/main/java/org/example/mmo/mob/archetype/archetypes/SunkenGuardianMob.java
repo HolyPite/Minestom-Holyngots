@@ -21,6 +21,7 @@ public final class SunkenGuardianMob {
             .stat(StatType.ATTACK, 18)
             .stat(StatType.MAX_STABILITY, 200)
             .tag(MobTag.AGGRESSIVE)
+            .movementSpeed(0.15)
             .equip(EquipmentSlot.MAIN_HAND, "sunken_guardian_halberd")
             .equip(EquipmentSlot.CHESTPLATE, "sunken_guardian_plate")
             .ai(MobAi.melee().range(3.0).attackDelay(30).detectionRange(20f))

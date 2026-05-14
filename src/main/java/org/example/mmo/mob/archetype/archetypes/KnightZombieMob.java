@@ -14,7 +14,7 @@ public final class KnightZombieMob {
             .stat(StatType.ARMOR, 10)
             .stat(StatType.MAX_STABILITY, 100)
             .tag(MobTag.AGGRESSIVE)
-            .movementSpeed(0.20)
+            .movementSpeed(0.15)
             .ai(MobAi.telegraphed().range(2.5).windup(30).cooldown(40).damageMultiplier(2.0))
             .register();
 

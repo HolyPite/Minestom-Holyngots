@@ -15,6 +15,7 @@ public final class BanditArcherMob {
     public static final MobArchetype ARCHETYPE = MobArchetype.builder("bandit_archer", "Bandit archer", EntityType.SKELETON)
             .stat(StatType.HEALTH, 26)
             .tag(MobTag.RANGED)
+            .movementSpeed(0.18)
             .ai(MobAi.ranged()
                     .projectile(EntityType.ARROW)
                     .attackDelay(55)

@@ -16,7 +16,7 @@ public final class ForestWolfMob {
     public static final MobArchetype ARCHETYPE = MobArchetype.builder("forest_wolf", "Loup des bois", EntityType.WOLF)
             .stat(StatType.HEALTH, 24)
             .tag(MobTag.AGGRESSIVE)
-            .movementSpeed(0.30)
+            .movementSpeed(0.24)
             .ai(MobAi.melee().range(2.0).attackDelay(25))
             .skill(MobSkills.frenzy(0.4, 100, 1, 1, Duration.ofSeconds(6), SkillTrigger.ENTITY_DAMAGED))
             .loot(ForestWolfLoot.TABLE)

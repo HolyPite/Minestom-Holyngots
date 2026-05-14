@@ -17,6 +17,7 @@ public final class CultPyromancerMob {
             .stat(StatType.HEALTH, 32)
             .stat(StatType.ATTACK, 24)
             .tag(MobTag.RANGED)
+            .movementSpeed(0.16)
             .ai(MobAi.ranged()
                     .projectile(EntityType.SMALL_FIREBALL)
                     .attackDelay(50)
