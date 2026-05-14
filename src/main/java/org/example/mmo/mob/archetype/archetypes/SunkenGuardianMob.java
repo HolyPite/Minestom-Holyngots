@@ -23,7 +23,7 @@ public final class SunkenGuardianMob {
             .tag(MobTag.AGGRESSIVE)
             .equip(EquipmentSlot.MAIN_HAND, "sunken_guardian_halberd")
             .equip(EquipmentSlot.CHESTPLATE, "sunken_guardian_plate")
-            .ai(MobAi.melee().attackSpeed(1.0).attackDelay(30).detectionRange(28f))
+            .ai(MobAi.melee().range(3.0).attackDelay(30).detectionRange(20f))
             .skill(MobSkills.bulwark(1, 100, Duration.ofSeconds(8), SkillTrigger.ENTITY_TICK))
             .skill(MobSkills.frenzy(0.5, 80, 1, 1, Duration.ofSeconds(10), SkillTrigger.ENTITY_DAMAGED))
             .loot(SunkenGuardianLoot.TABLE)

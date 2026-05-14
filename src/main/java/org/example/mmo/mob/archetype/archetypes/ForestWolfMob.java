@@ -17,7 +17,7 @@ public final class ForestWolfMob {
             .stat(StatType.HEALTH, 24)
             .tag(MobTag.AGGRESSIVE)
             .movementSpeed(0.30)
-            .ai(MobAi.melee().attackSpeed(1.0).attackDelay(25))
+            .ai(MobAi.melee().range(2.0).attackDelay(25))
             .skill(MobSkills.frenzy(0.4, 100, 1, 1, Duration.ofSeconds(6), SkillTrigger.ENTITY_DAMAGED))
             .loot(ForestWolfLoot.TABLE)
             .register();

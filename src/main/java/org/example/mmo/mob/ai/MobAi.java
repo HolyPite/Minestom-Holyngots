@@ -3,7 +3,6 @@ package org.example.mmo.mob.ai;
 import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.EntityType;
 import net.minestom.server.entity.LivingEntity;
-import net.minestom.server.entity.Player;
 import net.minestom.server.entity.ai.EntityAIGroup;
 import net.minestom.server.entity.ai.EntityAIGroupBuilder;
 import net.minestom.server.entity.ai.goal.FollowTargetGoal;
@@ -11,10 +10,10 @@ import net.minestom.server.entity.ai.goal.MeleeAttackGoal;
 import net.minestom.server.entity.ai.goal.RandomLookAroundGoal;
 import net.minestom.server.entity.ai.goal.RandomStrollGoal;
 import net.minestom.server.entity.ai.goal.RangedAttackGoal;
-import net.minestom.server.entity.ai.target.ClosestEntityTarget;
 import net.minestom.server.utils.time.TimeUnit;
 import org.example.mmo.mob.MobAiFactory;
 import org.example.mmo.mob.ai.goal.TelegraphedAttackGoal;
+import org.example.mmo.mob.ai.target.AggroTargetSelector;
 import org.example.mmo.projectile.ProjectileLaunchConfig;
 import org.example.mmo.projectile.ProjectileLauncher;
 
@@ -70,11 +69,12 @@ public final class MobAi {
     // ── Melee ─────────────────────────────────────────────────────────────────
 
     public static final class Melee implements MobAiFactory {
-        private double attackSpeed = 1.0;
+        private double range = 2.5;
         private int attackDelay = 30;
-        private float detectionRange = 32f;
+        private float detectionRange = 16f;
 
-        public Melee attackSpeed(double s) { this.attackSpeed = s; return this; }
+        /** Maximum reach (blocks) to land a melee hit. Default 2.5 — slightly above vanilla zombie reach. */
+        public Melee range(double blocks) { this.range = blocks; return this; }
         public Melee attackDelay(int ticks) { this.attackDelay = ticks; return this; }
         public Melee detectionRange(float r) { this.detectionRange = r; return this; }
 
@@ -83,8 +83,8 @@ public final class MobAi {
             if (!(entity instanceof EntityCreature creature)) return null;
             return new EntityAIGroupBuilder()
                     .addGoalSelector(new RandomLookAroundGoal(creature, 2))
-                    .addGoalSelector(new MeleeAttackGoal(creature, attackSpeed, attackDelay, TimeUnit.SERVER_TICK))
-                    .addTargetSelector(new ClosestEntityTarget(creature, detectionRange, target -> target instanceof Player))
+                    .addGoalSelector(new MeleeAttackGoal(creature, range, attackDelay, TimeUnit.SERVER_TICK))
+                    .addTargetSelector(new AggroTargetSelector(creature, detectionRange))
                     .build();
         }
     }
@@ -135,7 +135,7 @@ public final class MobAi {
             return new EntityAIGroupBuilder()
                     .addGoalSelector(new RandomLookAroundGoal(creature, 2))
                     .addGoalSelector(goal)
-                    .addTargetSelector(new ClosestEntityTarget(creature, resolvedAttack, target -> target instanceof Player))
+                    .addTargetSelector(new AggroTargetSelector(creature, resolvedAttack))
                     .build();
         }
     }
@@ -147,7 +147,7 @@ public final class MobAi {
         private int windup = 30;
         private int cooldown = 40;
         private double damageMultiplier = 1.5;
-        private float detectionRange = 32f;
+        private float detectionRange = 16f;
         private Duration pathRefresh = Duration.ofMillis(500);
         private Targets targets = Targets.PLAYERS;
         private Tracking tracking = Tracking.WINDUP;
@@ -169,7 +169,7 @@ public final class MobAi {
                     .addGoalSelector(new FollowTargetGoal(creature, pathRefresh))
                     .addGoalSelector(new RandomStrollGoal(creature, 16))
                     .addGoalSelector(new RandomLookAroundGoal(creature, 20))
-                    .addTargetSelector(new ClosestEntityTarget(creature, detectionRange, target -> target instanceof Player))
+                    .addTargetSelector(new AggroTargetSelector(creature, detectionRange))
                     .build();
         }
     }

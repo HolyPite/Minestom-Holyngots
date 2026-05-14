@@ -82,6 +82,12 @@ public class TelegraphedAttackGoal extends GoalSelector {
 
     @Override
     public void tick(long time) {
+        // Dead mid-windup: abort so a killed mob doesn't land its committed strike.
+        if (creature.isDead() || creature.isRemoved()) {
+            phase = Phase.READY;
+            return;
+        }
+
         if (StabilityManager.isStunned(creature)) {
             // Stun cancels the wind-up — forces recovery so the mob doesn't strike after recovering.
             if (phase == Phase.WINDUP) {
@@ -138,6 +144,8 @@ public class TelegraphedAttackGoal extends GoalSelector {
     }
 
     private void performStrike() {
+        if (creature.isDead() || creature.isRemoved()) return;
+
         creature.swingMainHand();
 
         Instance instance = creature.getInstance();
@@ -156,6 +164,7 @@ public class TelegraphedAttackGoal extends GoalSelector {
             instance.getNearbyEntities(creature.getPosition(), range).forEach(entity -> {
                 if (entity == creature) return;
                 if (!(entity instanceof LivingEntity living)) return;
+                if (living.isDead() || living.isRemoved()) return;
                 if (!matchesTargetFilter(living)) return;
 
                 // 120° cone in front of the mob

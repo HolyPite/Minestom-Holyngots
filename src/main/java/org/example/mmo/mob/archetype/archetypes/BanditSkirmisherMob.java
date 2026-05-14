@@ -18,7 +18,7 @@ public final class BanditSkirmisherMob {
             .stat(StatType.MAX_STABILITY, 60)
             .tag(MobTag.AGGRESSIVE)
             .movementSpeed(0.25)
-            .ai(MobAi.melee().attackSpeed(0.9).attackDelay(30))
+            .ai(MobAi.melee().range(2.5).attackDelay(30))
             .skill(MobSkills.dash(8.5, 0.05, Duration.ofSeconds(5),
                     SkillTrigger.ENTITY_AGGRO, SkillTrigger.ENTITY_DAMAGED))
             .loot(BanditSkirmisherLoot.TABLE)

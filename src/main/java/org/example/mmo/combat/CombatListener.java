@@ -71,6 +71,10 @@ public class CombatListener {
 
             if (!(damager instanceof LivingEntity attacker) || !(target instanceof LivingEntity victim)) return;
 
+            // Skip attacks fired in the same tick the attacker died — prevents post-mortem hits.
+            if (attacker.isDead() || attacker.isRemoved()) return;
+            if (victim.isDead() || victim.isRemoved()) return;
+
             // Visible swing — Minestom's MeleeAttackGoal doesn't send the animation by default.
             attacker.swingMainHand();
 
