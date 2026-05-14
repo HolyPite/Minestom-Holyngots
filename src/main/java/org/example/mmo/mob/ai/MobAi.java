@@ -111,7 +111,8 @@ public final class MobAi {
         @Override
         public EntityAIGroup build(LivingEntity entity) {
             if (!(entity instanceof EntityCreature creature)) return null;
-            int resolvedAttack = Math.max(attackRange, desirableRange);
+            int ballisticReach = computeBallisticReach();
+            int resolvedAttack = Math.min(Math.max(attackRange, desirableRange), ballisticReach);
             int resolvedDesirable = Math.min(desirableRange, resolvedAttack);
 
             RangedAttackGoal goal = new RangedAttackGoal(
@@ -139,6 +140,21 @@ public final class MobAi {
                     .addGoalSelector(goal)
                     .addTargetSelector(new AggroTargetSelector(creature, resolvedAttack))
                     .build();
+        }
+
+        /**
+         * Approximate horizontal distance a projectile actually carries before falling
+         * below ~1 block under target eye height. Without gravity the configured range
+         * applies as-is. Derivation: arrow horizontal velocity = {@code projectileSpeed}
+         * blocks/tick, vertical drop after {@code t} ticks ≈ ½·g·t² with g ≈ 0.05.
+         * Solving for drop = 1 block gives t ≈ 6.3 ticks.
+         */
+        private int computeBallisticReach() {
+            if (!gravity) return Math.max(attackRange, desirableRange);
+            double ticksBeforeOneBlockDrop = Math.sqrt(2.0 / 0.05);
+            double reach = projectileSpeed * ticksBeforeOneBlockDrop;
+            int rounded = Math.max(2, (int) Math.floor(reach));
+            return Math.min(Math.max(attackRange, desirableRange), rounded);
         }
     }
 
