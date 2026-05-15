@@ -26,7 +26,7 @@ public final class TidalTridentMob {
                     .range(18)
                     .desirableRange(11)
                     .speed(1.6)
-                    .spread(0.04)
+                    .precision(0.87)
                     .gravity(true))
             .skill(MobSkills.dash(10.0, 0.15, Duration.ofSeconds(6), SkillTrigger.ENTITY_AGGRO))
             .skill(MobSkills.teleport(6.0, 0.2, Duration.ofSeconds(12), SkillTrigger.ENTITY_DAMAGED))

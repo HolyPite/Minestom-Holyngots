@@ -22,7 +22,7 @@ public final class BanditArcherMob {
                     .range(20)
                     .desirableRange(12)
                     .speed(1.5)
-                    .spread(0.025))
+                    .precision(0.92))
             .onSpawn(entity -> entity.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.of(Material.BOW)))
             .loot(BanditArcherLoot.TABLE)
             .register();

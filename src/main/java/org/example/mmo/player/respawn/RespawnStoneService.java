@@ -169,7 +169,8 @@ public final class RespawnStoneService {
                                                   PlayerDataService playerDataService) {
         PlayerData data = playerDataService.get(player);
         if (data != null && Objects.equals(data.respawnStoneId, stone.id())) {
-            player.sendMessage(Component.text("Vous utilisez déjà cette pierre de respawn.", NamedTextColor.GRAY));
+            player.sendActionBar(Component.text("Vous utilisez déjà cette pierre de respawn.", NamedTextColor.GRAY)
+                    .decoration(TextDecoration.BOLD, true));
             return;
         }
 
@@ -228,7 +229,8 @@ public final class RespawnStoneService {
                                    PlayerDataService playerDataService) {
         boolean updated = playerDataService.updateRespawnPoint(player, container, stone.respawnPosition(), stone.id());
         if (!updated) {
-            player.sendMessage(Component.text("Impossible d'enregistrer ce point de respawn.", NamedTextColor.RED));
+            player.sendActionBar(Component.text("Impossible d'enregistrer ce point de respawn.", NamedTextColor.RED)
+                    .decoration(TextDecoration.BOLD, true));
             return;
         }
 

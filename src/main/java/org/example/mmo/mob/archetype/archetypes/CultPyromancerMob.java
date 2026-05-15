@@ -24,7 +24,7 @@ public final class CultPyromancerMob {
                     .range(28)
                     .desirableRange(16)
                     .speed(0.8)
-                    .spread(0.02)
+                    .precision(0.93)
                     .gravity(false))
             .skill(MobSkills.ignite(3.1, -1.0, Duration.ofSeconds(8), SkillTrigger.ENTITY_TICK))
             .loot(BanditArcherLoot.TABLE)

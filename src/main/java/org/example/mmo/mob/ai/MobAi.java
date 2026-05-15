@@ -93,6 +93,12 @@ public final class MobAi {
     // ── Ranged ────────────────────────────────────────────────────────────────
 
     public static final class Ranged implements MobAiFactory {
+        /**
+         * Maximum spread value (in Minestom's RangedAttackGoal scale) when precision = 0.
+         * Tuned so 0.5 precision already feels visibly inaccurate while 1.0 lands every shot.
+         */
+        private static final double MAX_SPREAD = 0.30;
+
         private EntityType projectile = EntityType.ARROW;
         private int attackDelay = 50;
         private int attackRange = 28;
@@ -106,7 +112,17 @@ public final class MobAi {
         public Ranged range(int blocks) { this.attackRange = blocks; return this; }
         public Ranged desirableRange(int blocks) { this.desirableRange = blocks; return this; }
         public Ranged speed(double s) { this.projectileSpeed = s; return this; }
+        /** Raw spread (Minestom scale). Prefer {@link #precision(double)} for an intuitive 0–1 knob. */
         public Ranged spread(double s) { this.projectileSpread = s; return this; }
+        /**
+         * Accuracy knob in {@code [0, 1]}: {@code 1.0} = pinpoint, {@code 0.0} = wild scatter.
+         * Internally maps to {@code spread = (1 - p) × MAX_SPREAD}.
+         */
+        public Ranged precision(double p) {
+            double clamped = Math.max(0.0, Math.min(1.0, p));
+            this.projectileSpread = (1.0 - clamped) * MAX_SPREAD;
+            return this;
+        }
         public Ranged gravity(boolean g) { this.gravity = g; return this; }
 
         @Override
