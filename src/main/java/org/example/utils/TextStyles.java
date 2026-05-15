@@ -16,11 +16,15 @@ import net.kyori.adventure.util.RGBLike;
  */
 public final class TextStyles {
 
-    // ── Shared palette ────────────────────────────────────────────────────────────
+    // ── Dark-overlay palette (NPC dialogs, world labels) ──────────────────────────
     public static final NamedTextColor TITLE_START   = NamedTextColor.GOLD;
     public static final NamedTextColor TITLE_END     = NamedTextColor.AQUA;
-    public static final NamedTextColor ACTION_START  = NamedTextColor.GREEN;
-    public static final NamedTextColor ACTION_END    = NamedTextColor.AQUA;
+    public static final NamedTextColor TALK_START    = NamedTextColor.GREEN;
+    public static final NamedTextColor TALK_END      = NamedTextColor.AQUA;
+    public static final NamedTextColor SHOP_START    = NamedTextColor.GOLD;
+    public static final NamedTextColor SHOP_END      = NamedTextColor.LIGHT_PURPLE;
+    public static final NamedTextColor QUEST_START   = NamedTextColor.LIGHT_PURPLE;
+    public static final NamedTextColor QUEST_END     = NamedTextColor.AQUA;
     public static final NamedTextColor PRIMARY_START = NamedTextColor.GOLD;
     public static final NamedTextColor PRIMARY_END   = NamedTextColor.YELLOW;
     public static final NamedTextColor DANGER_START  = NamedTextColor.RED;
@@ -30,22 +34,66 @@ public final class TextStyles {
     public static final NamedTextColor MOB_START     = NamedTextColor.RED;
     public static final NamedTextColor MOB_END       = NamedTextColor.GOLD;
 
+    // ── Light-background palette (inventory titles, custom-name labels on light slots) ──
+    public static final NamedTextColor INV_TITLE_START   = NamedTextColor.DARK_PURPLE;
+    public static final NamedTextColor INV_TITLE_END     = NamedTextColor.DARK_AQUA;
+    public static final NamedTextColor INV_PRIMARY_START = NamedTextColor.DARK_RED;
+    public static final NamedTextColor INV_PRIMARY_END   = NamedTextColor.DARK_PURPLE;
+    public static final NamedTextColor INV_ACTION_START  = NamedTextColor.DARK_GREEN;
+    public static final NamedTextColor INV_ACTION_END    = NamedTextColor.DARK_BLUE;
+    public static final NamedTextColor INV_DANGER_START  = NamedTextColor.DARK_RED;
+    public static final NamedTextColor INV_DANGER_END    = NamedTextColor.RED;
+
     private TextStyles() {
     }
 
-    /** Bold GOLD→AQUA gradient — used for page/section titles. */
+    // ── Dark-overlay helpers ─────────────────────────────────────────────────────
+
+    /** Bold GOLD→AQUA gradient — page/section titles in dark dialogs. */
     public static Component title(String text) {
         return gradientBold(text, TITLE_START, TITLE_END);
     }
 
-    /** Bold GREEN→AQUA gradient — primary action buttons (talk, accept…). */
-    public static Component action(String text) {
-        return gradientBold(text, ACTION_START, ACTION_END);
+    /** Bold GREEN→AQUA — "Parler" / talk-objective buttons. */
+    public static Component talk(String text) {
+        return gradientBold(text, TALK_START, TALK_END);
     }
 
-    /** Bold GOLD→YELLOW gradient — neutral primary buttons (next, finish, buy mode…). */
+    /** Bold GOLD→LIGHT_PURPLE — shop entry buttons inside NPC dialogs. */
+    public static Component shop(String text) {
+        return gradientBold(text, SHOP_START, SHOP_END);
+    }
+
+    /** Bold LIGHT_PURPLE→AQUA — quest-related buttons (dialogs, turn-in, available, list rows). */
+    public static Component quest(String text) {
+        return gradientBold(text, QUEST_START, QUEST_END);
+    }
+
+    /** Bold GOLD→YELLOW — neutral primary buttons (Accepter, Suivant, Terminer). */
     public static Component primary(String text) {
         return gradientBold(text, PRIMARY_START, PRIMARY_END);
+    }
+
+    // ── Inventory (light bg) helpers ─────────────────────────────────────────────
+
+    /** Bold DARK_PURPLE→DARK_AQUA — inventory title strips (chest/hopper). */
+    public static Component titleInv(String text) {
+        return gradientBold(text, INV_TITLE_START, INV_TITLE_END);
+    }
+
+    /** Bold DARK_RED→DARK_PURPLE — neutral buttons inside light-bg inventories. */
+    public static Component primaryInv(String text) {
+        return gradientBold(text, INV_PRIMARY_START, INV_PRIMARY_END);
+    }
+
+    /** Bold DARK_GREEN→DARK_BLUE — positive action inside light-bg inventories. */
+    public static Component actionInv(String text) {
+        return gradientBold(text, INV_ACTION_START, INV_ACTION_END);
+    }
+
+    /** Bold DARK_RED→RED — alerts/cancel inside light-bg inventories. */
+    public static Component dangerInv(String text) {
+        return gradientBold(text, INV_DANGER_START, INV_DANGER_END);
     }
 
     /** Bold gradient component built from plain text. */

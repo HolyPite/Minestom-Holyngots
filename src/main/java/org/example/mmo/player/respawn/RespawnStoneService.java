@@ -40,7 +40,7 @@ import java.util.UUID;
 
 public final class RespawnStoneService {
 
-    private static final Component UI_TITLE = TextStyles.title("Pierre de respawn");
+    private static final Component UI_TITLE = TextStyles.titleInv("Pierre de respawn");
 
     private static RespawnStoneRegistry registry;
     private static final List<Entity> stoneDisplays = new ArrayList<>();
@@ -205,11 +205,12 @@ public final class RespawnStoneService {
     }
 
     private static ItemStack confirmButton(RespawnStoneDefinition stone) {
-        Component name = TextStyles.action("Définir ce respawn")
+        Component name = TextStyles.actionInv("Définir ce respawn")
                 .decoration(TextDecoration.ITALIC, false);
-        Component loreLine = Component.text("-> ", NamedTextColor.GRAY)
+        Component loreLine = Component.text("-> ", NamedTextColor.DARK_GRAY)
                 .decoration(TextDecoration.ITALIC, false)
-                .append(TextStyles.gradientBold(stone.displayName(), TextStyles.PRIMARY_START, TextStyles.PRIMARY_END));
+                .append(TextStyles.gradientBold(stone.displayName(),
+                        TextStyles.INV_TITLE_START, TextStyles.INV_TITLE_END));
         return ItemStack.of(Material.EMERALD_BLOCK)
                 .withCustomName(name)
                 .withLore(List.of(loreLine));
@@ -217,7 +218,7 @@ public final class RespawnStoneService {
 
     private static ItemStack cancelButton() {
         return ItemStack.of(Material.BARRIER)
-                .withCustomName(TextStyles.gradientBold("Annuler", TextStyles.DANGER_START, TextStyles.DANGER_END)
+                .withCustomName(TextStyles.dangerInv("Annuler")
                         .decoration(TextDecoration.ITALIC, false));
     }
 

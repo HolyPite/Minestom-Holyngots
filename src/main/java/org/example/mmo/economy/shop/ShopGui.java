@@ -51,7 +51,7 @@ public final class ShopGui {
         this.data      = data;
         this.shop      = shop;
         this.inventory = new Inventory(InventoryType.CHEST_6_ROW,
-                TextStyles.gradientBold(shop.title(), TextStyles.TITLE_START, TextStyles.TITLE_END));
+                TextStyles.gradientBold(shop.title(), TextStyles.INV_TITLE_START, TextStyles.INV_TITLE_END));
 
         inventory.eventNode().addListener(InventoryPreClickEvent.class, this::handleClick);
         refresh();
@@ -80,8 +80,7 @@ public final class ShopGui {
 
         if (entries.isEmpty() && sellMode) {
             ItemStack msg = ItemStack.of(Material.BARRIER)
-                    .withCustomName(TextStyles.gradientBold("Rien à vendre ici",
-                            TextStyles.DANGER_START, TextStyles.DANGER_END)
+                    .withCustomName(TextStyles.dangerInv("Rien à vendre ici")
                             .decoration(TextDecoration.ITALIC, false));
             inventory.setItemStack(22, msg);
         }
@@ -140,41 +139,41 @@ public final class ShopGui {
         inventory.setItemStack(SLOT_SEP_MID2,  SEPARATOR);
         inventory.setItemStack(SLOT_SEP_RIGHT, SEPARATOR);
 
-        // Mode button — gradient name uses the action palette for buy (green→aqua) and primary for sell (gold→yellow)
+        // Mode button — dark palette to stay readable on the light stained-glass slot.
         ItemStack modeBtn = sellMode
                 ? ItemStack.of(Material.ORANGE_STAINED_GLASS_PANE)
-                        .withCustomName(TextStyles.primary("✦ Mode : Vente")
+                        .withCustomName(TextStyles.primaryInv("✦ Mode : Vente")
                                 .decoration(TextDecoration.ITALIC, false))
                 : ItemStack.of(Material.LIME_STAINED_GLASS_PANE)
-                        .withCustomName(TextStyles.action("✦ Mode : Achat")
+                        .withCustomName(TextStyles.actionInv("✦ Mode : Achat")
                                 .decoration(TextDecoration.ITALIC, false));
         inventory.setItemStack(SLOT_MODE, modeBtn);
 
         if (page > 0) {
             inventory.setItemStack(SLOT_PREV, ItemStack.of(Material.ARROW)
-                    .withCustomName(TextStyles.primary("◄ Page précédente")
+                    .withCustomName(TextStyles.primaryInv("◄ Page précédente")
                             .decoration(TextDecoration.ITALIC, false)));
         } else {
             inventory.setItemStack(SLOT_PREV, SEPARATOR);
         }
 
         inventory.setItemStack(SLOT_PAGE, ItemStack.of(Material.PAPER)
-                .withCustomName(TextStyles.title("Page " + (page + 1) + " / " + pageCount())
+                .withCustomName(TextStyles.titleInv("Page " + (page + 1) + " / " + pageCount())
                         .decoration(TextDecoration.ITALIC, false)));
 
         if (page < pageCount() - 1) {
             inventory.setItemStack(SLOT_NEXT, ItemStack.of(Material.ARROW)
-                    .withCustomName(TextStyles.primary("Page suivante ►")
+                    .withCustomName(TextStyles.primaryInv("Page suivante ►")
                             .decoration(TextDecoration.ITALIC, false)));
         } else {
             inventory.setItemStack(SLOT_NEXT, SEPARATOR);
         }
 
         inventory.setItemStack(SLOT_WALLET, ItemStack.of(Material.GOLD_NUGGET)
-                .withCustomName(TextStyles.primary("Bourse")
+                .withCustomName(TextStyles.primaryInv("Bourse")
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
-                        Component.text(Currency.format(data.currency), NamedTextColor.YELLOW)
+                        Component.text(Currency.format(data.currency), NamedTextColor.DARK_AQUA)
                                 .decoration(TextDecoration.ITALIC, false)
                 )));
     }
