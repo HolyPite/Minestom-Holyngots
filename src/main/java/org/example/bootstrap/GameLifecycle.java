@@ -43,7 +43,6 @@ import org.example.mmo.player.respawn.RespawnStoneService;
 import org.example.mmo.combat.CombatProjectileListener;
 import org.example.mmo.combat.ui.CombatBossBarService;
 import org.example.mmo.combat.mechanic.StaminaManager;
-import org.example.mmo.combat.mechanic.ActiveDodgeMechanic;
 import org.example.mmo.combat.mechanic.StabilityManager;
 import java.util.Objects;
 
@@ -98,7 +97,6 @@ public final class GameLifecycle {
         
         // Mechanics
         StaminaManager.init(gameNode);
-        ActiveDodgeMechanic.init(gameNode);
         StabilityManager.init(gameNode);
         PowerBootstrap.init();
         ItemEventsGlobal.init(gameNode);
@@ -107,7 +105,7 @@ public final class GameLifecycle {
         NpcDialogService.init(playerNode);
         PlayerQuestListener.init(playerNode);
         RespawnStoneService.init(playerNode, instances, playerDataService);
-        PlayerDeathService.init(playerNode);
+        PlayerDeathService.init(gameNode, instances, playerDataService);
         InventoryListener.init(inventoryNode);
         AdvancementUiService.init(globalEvents, instances);
         BlockInteractionHintService.init(entityNode);
