@@ -45,11 +45,17 @@ public final class PlayerDeathService {
     private static final Component DEATH_TITLE =
             TextStyles.gradientBold("Vous êtes mort", NamedTextColor.RED, NamedTextColor.DARK_RED);
 
-    /** Long stay time so a missed update doesn't leave the player with no title. */
+    /**
+     * Refresh interval for the countdown title. We re-send the same title every {@value} ticks
+     * so a position-correction packet (from the move-freeze) can't visually wipe it for long.
+     * Fade-in is kept near-zero so consecutive refreshes don't strobe.
+     */
+    private static final int TITLE_REFRESH_TICKS = 5;
     private static final Title.Times COUNTDOWN_TIMES = Title.Times.times(
-            Duration.ofMillis(150), Duration.ofMillis(1200), Duration.ofMillis(200));
+            Duration.ZERO, Duration.ofMillis(400), Duration.ZERO);
 
     private static final int RESPAWN_DELAY_SECONDS = 5;
+    private static final long DEATH_DURATION_MS = RESPAWN_DELAY_SECONDS * 1000L;
     private static final float RESPAWN_HEALTH_RESET = 20f; // 10 hearts
     private static final float DYING_HEALTH = 1.0f;        // half a heart, ≥ 1 to avoid death animations
 
@@ -111,36 +117,74 @@ public final class PlayerDeathService {
     private static void onMove(PlayerMoveEvent event) {
         Pos locked = deathLocks.get(event.getPlayer().getUuid());
         if (locked == null) return;
-        Pos current = event.getNewPosition();
-        if (current.x() != locked.x() || current.y() != locked.y() || current.z() != locked.z()) {
-            event.setNewPosition(new Pos(locked.x(), locked.y(), locked.z(), current.yaw(), current.pitch()));
+
+        Pos newPos = event.getNewPosition();
+        if (newPos.samePoint(locked)) {
+            // Rotation-only update — let it pass so the player can look around.
+            return;
         }
+        // Position changed: pin x/y/z to the lock but accept the new view direction.
+        // Preserving yaw/pitch is what avoids the visual fight that pure cancellation
+        // caused with rotation events.
+        event.setNewPosition(locked.withView(newPos.yaw(), newPos.pitch()));
+    }
+
+    /**
+     * Picks a lock position 2–3 blocks above the death point when the air column allows it,
+     * so the player gets a better view of the scene during the countdown. Falls back to the
+     * exact death position if neither elevation has enough clearance.
+     */
+    private static Pos computeLockPosition(Player player) {
+        Pos base = player.getPosition();
+        Instance instance = player.getInstance();
+        if (instance == null) return base;
+        for (int dy = 3; dy >= 2; dy--) {
+            if (isAir(instance, base, dy) && isAir(instance, base, dy + 1)) {
+                return base.add(0, dy, 0);
+            }
+        }
+        return base;
+    }
+
+    private static boolean isAir(Instance instance, Pos base, int dy) {
+        return instance.getBlock(base.blockX(), base.blockY() + dy, base.blockZ()).isAir();
     }
 
     private static void startDeathSequence(Player player, Damage cause) {
         UUID uuid = player.getUuid();
-        deathLocks.put(uuid, player.getPosition());
+        Pos lockPos = computeLockPosition(player);
+        deathLocks.put(uuid, lockPos);
 
         player.setInvulnerable(true);
         player.setInvisible(true);
+        player.setNoGravity(true);     // freeze Y so the body doesn't bob/tremble while locked
         player.setHealth(DYING_HEALTH);
-
-        Component killerName = resolveKillerName(cause);
-
-        // Show the first frame immediately, then update each second.
-        // Send via both title + action bar so even if one channel hiccups the player sees the countdown.
-        showCountdownFrame(player, killerName, RESPAWN_DELAY_SECONDS);
-        for (int second = 1; second < RESPAWN_DELAY_SECONDS; second++) {
-            int remaining = RESPAWN_DELAY_SECONDS - second;
-            player.scheduler().buildTask(() -> {
-                if (!deathLocks.containsKey(uuid)) return;
-                showCountdownFrame(player, killerName, remaining);
-            }).delay(TaskSchedule.tick(second * 20)).schedule();
+        player.setVelocity(net.minestom.server.coordinate.Vec.ZERO);
+        if (!lockPos.samePoint(player.getPosition())) {
+            player.teleport(lockPos);
         }
 
-        player.scheduler().buildTask(() -> finishDeath(player))
-                .delay(TaskSchedule.tick(RESPAWN_DELAY_SECONDS * 20))
-                .schedule();
+        Component killerName = resolveKillerName(cause);
+        long deadlineMs = System.currentTimeMillis() + DEATH_DURATION_MS;
+
+        // First frame inline; the recurring task takes over from there.
+        showCountdownFrame(player, killerName, RESPAWN_DELAY_SECONDS);
+
+        // One self-rescheduling task that refreshes the title 4×/second so movement
+        // attempts (which trigger position corrections) can't wipe it for long. The
+        // remaining seconds are derived from a real-time deadline — moving cannot
+        // reset it because we never read mutable state from inside the task.
+        player.scheduler().submitTask(() -> {
+            if (!deathLocks.containsKey(uuid)) return TaskSchedule.stop();
+            long remainingMs = deadlineMs - System.currentTimeMillis();
+            if (remainingMs <= 0) {
+                finishDeath(player);
+                return TaskSchedule.stop();
+            }
+            int remainingSeconds = (int) Math.ceil(remainingMs / 1000.0);
+            showCountdownFrame(player, killerName, remainingSeconds);
+            return TaskSchedule.tick(TITLE_REFRESH_TICKS);
+        });
     }
 
     private static void showCountdownFrame(Player player, Component killerName, int remainingSeconds) {
@@ -171,6 +215,7 @@ public final class PlayerDeathService {
 
         player.setInvulnerable(false);
         player.setInvisible(false);
+        player.setNoGravity(false);
         player.setHealth(RESPAWN_HEALTH_RESET);
         player.setFood(20);
         player.clearTitle();
