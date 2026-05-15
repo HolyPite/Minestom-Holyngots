@@ -79,8 +79,7 @@ The central gameplay system. **The `Combat-engine-modif` branch is the active wo
 | `CombatProjectileListener` | Projectile hits → `CombatEngine`. |
 | `CombatResult` | DTO: final damage, crit flag, mitigated amount, log lines. |
 | `mechanic/AttackSpeedManager` | Per-entity charge value (0..1) that scales damage; rebuilds via attack-speed stat. |
-| `mechanic/StaminaManager` | Per-player stamina pool (default 100, regen 5/s + `STAMINA_REGEN` stat). Action-bar display, consumed by dodge / heavy actions. |
-| `mechanic/ActiveDodgeMechanic` | Sneak-key (shift) → directional dash if stamina ≥ 25 and off cooldown (800ms). |
+| `mechanic/StaminaManager` | Per-player stamina pool (default 100, regen 5/s + `STAMINA_REGEN` stat). Wired and displayed, but no consumer right now — the sneak-dodge that drained it was removed. |
 | `mechanic/StabilityManager` | Poise system: stability damage accumulates per `LivingEntity`; overflow → 2s stun (movement-speed modifier). Regen after 3s without hits. |
 | `mechanic/damage/` | `DamageType` (PHYSICAL/MAGICAL/TRUE_DAMAGE), `DamageElement`. |
 | `history/DamageTracker` | Records recent damage sources per victim (for kill attribution, loot). |
@@ -224,8 +223,8 @@ public final class MyMob {
 | Mode | Config | Use case |
 |---|---|---|
 | `MobAi.melee()` | `.attackSpeed(d)` `.attackDelay(t)` `.detectionRange(f)` | Zombies, wolves, basic melee |
-| `MobAi.ranged()` | `.projectile(EntityType)` `.attackDelay(t)` `.range(i)` `.desirableRange(i)` `.speed(d)` `.spread(d)` `.gravity(b)` | Archers, casters, anything firing projectiles |
-| `MobAi.telegraphed()` | `.range(d)` `.windup(t)` `.cooldown(t)` `.damageMultiplier(d)` `.detectionRange(f)` | Heavy hit-and-recover boss-style |
+| `MobAi.ranged()` | `.projectile(EntityType)` `.attackDelay(t)` `.range(i)` `.desirableRange(i)` `.speed(d)` `.spread(d)` `.precision(0..1)` `.gravity(b)` | Archers, casters, anything firing projectiles. `precision(1)` = pinpoint, `precision(0)` = max scatter. Engagement range is auto-capped to the projectile's ballistic reach when `gravity` is on. |
+| `MobAi.telegraphed()` | `.range(d)` `.windup(t)` `.cooldown(t)` `.damageMultiplier(d)` `.detectionRange(f)` `.pathRefresh(d)` `.targets(Targets)` `.tracking(Tracking)` | Heavy hit-and-recover boss-style. `Targets`: `PLAYERS` / `ALL` / `HOSTILE` (no friendly fire on same archetype). `Tracking`: `LOCKED` / `WINDUP` (default) / `STRIKE` — controls how the strike direction follows the target during wind-up. |
 | `MobAi.passive()` | — | Standing sentries, doesn't engage |
 | `MobAi.custom(MobAiFactory)` | — | Build your own `EntityAIGroup` |
 
@@ -238,6 +237,22 @@ Spawning: via `MobSpawnService.spawn(archetype, instance, pos)` or zone-based `M
 ### Quests (`mmo/quest/`)
 
 Quests are auto-registered by `QuestBootstrap`. Each quest is a `Quest` with `QuestStep`s, each step having `IQuestObjective`s and `IQuestReward`s. Player progress lives in `PlayerData.quests` (active) and `PlayerData.completedQuests` / `failedQuests`. Counters and repeatable-quest cooldowns are persisted in `PlayerData.questCounters` and `PlayerData.questCooldowns`.
+
+### Death & respawn (`mmo/player/death/`, `mmo/player/respawn/`)
+
+`PlayerDeathService` replaces the vanilla death screen with a 5-second custom flow. Fatal damage is intercepted in `EntityDamageEvent` *before* HP hits zero, then:
+
+1. The player is set invulnerable + invisible + no-gravity, velocity is zeroed.
+2. Lock position is picked 2–3 blocks above the death spot when the air column allows it (better view), falling back to the exact spot.
+3. `PlayerMoveEvent` is intercepted: rotation packets pass through (so the player can look around), but x/y/z is pinned to the lock — yaw/pitch is preserved when rewriting `newPosition` to avoid the rubber-band fight that pure cancellation produced.
+4. A bold red→dark-red title with a `Tué par <killer> — Respawn dans Ns` subtitle is refreshed 4×/s from a real-time deadline.
+5. After 5 s the player is healed, no-gravity is cleared, and they're teleported via `RespawnStoneService`'s respawn point.
+
+Other systems must consult `PlayerDeathService.isDying(player)` before targeting / damaging / handing items to a player — the aggro selector, combat listeners, and pickup events already do so.
+
+**Creative invincibility**: `EntityDamageEvent` is cancelled outright for `GameMode.CREATIVE` and `GameMode.SPECTATOR` players, so `/gamemode creative` is a real escape hatch.
+
+`RespawnStoneService` handles respawn-stone registration and the per-player respawn point persisted on `PlayerData.respawnPosition/Instance/StoneId`. Status notices ("déjà utilisée", "impossible d'enregistrer") go through the action bar, not chat.
 
 ### World interaction hints (`mmo/world/`)
 
@@ -275,8 +290,11 @@ Checks every 4 ticks (~200ms) per player. Position hints take priority over type
 
 - **Logging**: SLF4J only — `LoggerFactory.getLogger(MyClass.class)`. Never `System.out`.
 - **Text**: Adventure `Component` everywhere. Always `.decoration(TextDecoration.ITALIC, false)` on custom item lore lines (Minecraft italicises item text by default).
+- **Styled text** (`utils/TextStyles.java`): per-character gradient + bold helpers. Use the named entry points so the palette stays consistent — `title()` (gold→aqua) for page headers, `talk()` (green→aqua) for talk buttons, `shop()` (gold→light-purple), `quest()` (light-purple→aqua), `primary()` (gold→yellow) for neutral actions. Light-bg inventories have a separate palette: `titleInv()`, `primaryInv()`, `actionInv()`, `dangerInv()`. Mob name banners and NPC labels are rendered through `gradientBold(...)` too — don't hardcode raw colours when one of the named gradients fits.
 - **Player data**: access via `GameContext.get().playerDataService().get(player)`. Never store `PlayerData` statically.
 - **Stats**: never read a raw `Attribute`; always go through `StatUtils.getTotal(entity, StatType)` so item/buff modifiers stack correctly.
+- **Dying players** are off-limits: gate aggro / damage / pickup / interaction code on `!PlayerDeathService.isDying(player)`.
+- **Status notices** go to the action bar, not chat (out-of-ammo, cooldown, loot-bundle contents, respawn-stone messages, etc.). Chat is reserved for player-visible game events.
 - **Events**: register on the most specific node available (`playerNode` > `gameNode`).
 - **Packages**: one concern per package. New content goes in the appropriate subpackage; ClassGraph will find it.
 - **No comments on obvious code.** Add a comment only when the *why* is non-obvious.
