@@ -2,10 +2,12 @@ package org.example.mmo.item;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.example.mmo.item.datas.StatType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.coordinate.Vec;
@@ -179,7 +181,6 @@ final class ItemProjectileListener {
 
         Vec aimDirection = resolveDirection(player);
         double chargeMultiplier = computeChargeMultiplier(options, chargeTicksSpent);
-        ProjectileLaunchConfig config = options.toLaunchConfig(chargeMultiplier, item.damageType, item.damageElement);
 
         ShotState state = LAST_SHOTS
                 .computeIfAbsent(player.getUuid(), uuid -> new ConcurrentHashMap<>())
@@ -190,10 +191,14 @@ final class ItemProjectileListener {
             return false;
         }
 
-        if (!consumeAmmo(player, options)) {
+        // Resolve ammo BEFORE building the config so its stats can be carried by the projectile.
+        AmmoConsumption consumption = consumeAmmo(player, options);
+        if (!consumption.success()) {
             sendMissingAmmoMessage(player, options);
             return false;
         }
+
+        ProjectileLaunchConfig config = options.toLaunchConfig(chargeMultiplier, item.damageType, item.damageElement, consumption.bonusStats());
 
         EntityProjectile projectile = ProjectileLauncher.launchWithDirection(player, aimDirection, config);
         if (projectile == null) {
@@ -237,29 +242,38 @@ final class ItemProjectileListener {
         return locateAmmoSlots(player, options) != null;
     }
 
-    private static boolean consumeAmmo(Player player, ProjectileOptions options) {
+    private static AmmoConsumption consumeAmmo(Player player, ProjectileOptions options) {
         if (!options.consumesAmmo()) {
-            return true;
+            return AmmoConsumption.SUCCESS_NO_STATS;
         }
 
         List<SlotUse> slots = locateAmmoSlots(player, options);
         if (slots == null) {
-            return false;
+            return AmmoConsumption.FAILURE;
         }
         if (slots.isEmpty()) {
-            return true;
+            return AmmoConsumption.SUCCESS_NO_STATS;
         }
 
+        EnumMap<StatType, Integer> aggregated = new EnumMap<>(StatType.class);
         PlayerInventory inventory = player.getInventory();
         for (SlotUse use : slots) {
             ItemStack stack = inventory.getItemStack(use.slot());
             if (stack == null || stack.isAir()) {
                 continue;
             }
+            GameItem ammoItem = ItemUtils.resolve(stack);
+            if (ammoItem != null) {
+                // Each consumed unit contributes its stats — N arrows = N× the ammo's stat values.
+                for (Map.Entry<StatType, Integer> entry : ammoItem.stats.entrySet()) {
+                    int contribution = entry.getValue() * use.amount();
+                    aggregated.merge(entry.getKey(), contribution, Integer::sum);
+                }
+            }
             int updated = stack.amount() - use.amount();
             inventory.setItemStack(use.slot(), updated <= 0 ? ItemStack.AIR : stack.withAmount(updated));
         }
-        return true;
+        return new AmmoConsumption(true, aggregated.isEmpty() ? Map.of() : aggregated);
     }
 
     private static List<SlotUse> locateAmmoSlots(Player player, ProjectileOptions options) {
@@ -338,5 +352,10 @@ final class ItemProjectileListener {
     }
 
     private record ChargeState(String itemId, PlayerHand hand, ProjectileOptions options, long startTick) {
+    }
+
+    private record AmmoConsumption(boolean success, Map<StatType, Integer> bonusStats) {
+        static final AmmoConsumption FAILURE = new AmmoConsumption(false, Map.of());
+        static final AmmoConsumption SUCCESS_NO_STATS = new AmmoConsumption(true, Map.of());
     }
 }

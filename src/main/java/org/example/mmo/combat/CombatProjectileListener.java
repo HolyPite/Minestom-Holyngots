@@ -61,8 +61,8 @@ public class CombatProjectileListener {
                 try { element = DamageElement.valueOf(elementName); } catch (IllegalArgumentException ignored) {}
             }
 
-            // Compute damage via CombatEngine
-            CombatResult result = CombatEngine.calculateProjectileDamage(attacker, victim, baseDamage, isCritical, type, element);
+            // Compute damage via CombatEngine — bonusStats are typically the consumed ammo's stats.
+            CombatResult result = CombatEngine.calculateProjectileDamage(attacker, victim, baseDamage, isCritical, type, element, projectile.getBonusStats());
             
             // Debug Logs
             if (result.debugLogs() != null && shooter instanceof Player player) {

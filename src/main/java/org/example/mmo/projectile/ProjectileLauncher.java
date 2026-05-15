@@ -45,6 +45,7 @@ public final class ProjectileLauncher {
         projectile.setNoGravity(!config.hasGravity());
         projectile.configureLifetime(config.lifetimeTicks(), config.blockLifetimeTicks());
         projectile.setBaseDamage(config.baseDamage());
+        projectile.setBonusStats(config.bonusStats());
         
         // Store damage Type and Element in tags
         projectile.setTag(Tag.String("damageType"), config.damageType().name());

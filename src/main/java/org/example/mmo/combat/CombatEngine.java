@@ -9,6 +9,7 @@ import org.example.mmo.item.datas.StatType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -134,36 +135,46 @@ public final class CombatEngine {
     }
 
     public static CombatResult calculateProjectileDamage(LivingEntity attacker, LivingEntity victim, double baseProjectileDamage, boolean isCritical) {
-        // TODO: Update projectile to carry Type/Element info. For now, assume Physical/Neutral or derive from attacker.
-        // Using Physical/Neutral for default projectile logic.
-        return calculateProjectileDamage(attacker, victim, baseProjectileDamage, isCritical, DamageType.PHYSICAL, DamageElement.NEUTRAL);
+        return calculateProjectileDamage(attacker, victim, baseProjectileDamage, isCritical, DamageType.PHYSICAL, DamageElement.NEUTRAL, Map.of());
     }
 
     public static CombatResult calculateProjectileDamage(LivingEntity attacker, LivingEntity victim, double baseProjectileDamage, boolean isCritical, DamageType type, DamageElement element) {
+        return calculateProjectileDamage(attacker, victim, baseProjectileDamage, isCritical, type, element, Map.of());
+    }
+
+    /**
+     * Overload accepting {@code bonusStats} — typically aggregated from the consumed ammunition.
+     * Each entry is added to the corresponding stat resolved from the attacker (item slots, attributes, mob tags).
+     */
+    public static CombatResult calculateProjectileDamage(LivingEntity attacker, LivingEntity victim, double baseProjectileDamage, boolean isCritical, DamageType type, DamageElement element, Map<StatType, Integer> bonusStats) {
         List<String> logs = new ArrayList<>();
         logs.add("--- PROJECTILE COMBAT LOG ---");
-        
+        Map<StatType, Integer> bonus = bonusStats == null ? Map.of() : bonusStats;
+        if (!bonus.isEmpty()) {
+            logs.add("[AMMO] " + bonus);
+        }
+
         /* ---------- Stats ---------- */
-        // Same logic but baseAtk includes projectile damage
+        // Same logic but baseAtk includes projectile damage AND ammo bonus on that stat.
         double baseAtk = 0;
         double defense = 0;
 
         if (type == DamageType.PHYSICAL) {
-            baseAtk = StatUtils.getTotal(attacker, StatType.ATTACK) + baseProjectileDamage;
+            baseAtk = resolveAttacker(attacker, StatType.ATTACK, bonus) + baseProjectileDamage;
             defense = StatUtils.getTotal(victim, StatType.ARMOR);
         } else if (type == DamageType.MAGICAL) {
-            baseAtk = StatUtils.getTotal(attacker, StatType.MAGIC_ATTACK) + baseProjectileDamage;
+            baseAtk = resolveAttacker(attacker, StatType.MAGIC_ATTACK, bonus) + baseProjectileDamage;
             defense = StatUtils.getTotal(victim, StatType.DEF_MAGICAL);
         } else {
-             baseAtk = StatUtils.getTotal(attacker, StatType.ATTACK) + baseProjectileDamage;
+             baseAtk = resolveAttacker(attacker, StatType.ATTACK, bonus) + baseProjectileDamage;
         }
         logs.add("[STATS] BaseAtk: " + baseAtk + " (incl. Proj: " + baseProjectileDamage + ") | Def: " + defense);
 
-        double pen        = StatUtils.getTotal(attacker, StatType.ARMOR_PEN)   / 100.0;
-        double critChance = StatUtils.getTotal(attacker, StatType.CRIT_CHANCE) / 100.0;
-        double critValue  = 1 + StatUtils.getTotal(attacker, StatType.CRIT_VALUE) / 100.0;
+        double pen        = resolveAttacker(attacker, StatType.ARMOR_PEN,   bonus) / 100.0;
+        double critChance = resolveAttacker(attacker, StatType.CRIT_CHANCE, bonus) / 100.0;
+        double critValue  = 1 + resolveAttacker(attacker, StatType.CRIT_VALUE, bonus) / 100.0;
         double dodge      = StatUtils.getTotal(victim  , StatType.DODGE)       / 100.0;
-        double kbBonus    = StatUtils.getTotal(attacker, StatType.KNOCKBACK)   / 100.0;
+        double kbBonus    = resolveAttacker(attacker, StatType.KNOCKBACK,   bonus) / 100.0;
         double kbRes      = StatUtils.getTotal(victim  , StatType.KNOCKBACK_RES)/ 100.0;
 
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
@@ -206,6 +217,10 @@ public final class CombatEngine {
         logs.add(String.format("[FINAL] %.1f Dmg", dmg));
 
         return new CombatResult(dmg, true, isCrit, kbFactor, logs);
+    }
+
+    private static int resolveAttacker(LivingEntity attacker, StatType stat, Map<StatType, Integer> bonus) {
+        return StatUtils.getTotal(attacker, stat) + bonus.getOrDefault(stat, 0);
     }
 
     private static double computeCDFactor(double charge) {

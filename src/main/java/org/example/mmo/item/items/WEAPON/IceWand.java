@@ -8,6 +8,7 @@ import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
+import org.example.mmo.item.datas.AmmoType;
 import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
 import org.example.mmo.item.datas.StatType;
@@ -28,8 +29,9 @@ public final class IceWand {
                 .projectile(opt -> opt
                         .projectileType(EntityType.SNOWBALL)
                         .speed(1.5)
-                        .baseDamage(10) // Dégâts ajoutés à la stat magique
+                        .baseDamage(10)
                         .cooldownTicks(10)
+                        .ammoRequirement(AmmoType.MAGIC, 1)
                 )
                 .stackSize(1)
                 .story("Glacez le sang de vos ennemis.")

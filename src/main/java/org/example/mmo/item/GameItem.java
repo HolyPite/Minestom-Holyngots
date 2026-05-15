@@ -632,6 +632,10 @@ public final class GameItem {
         }
 
         public ProjectileLaunchConfig toLaunchConfig(double chargeMultiplier, DamageType type, DamageElement element) {
+            return toLaunchConfig(chargeMultiplier, type, element, Map.of());
+        }
+
+        public ProjectileLaunchConfig toLaunchConfig(double chargeMultiplier, DamageType type, DamageElement element, Map<StatType, Integer> bonusStats) {
             double multiplier = Math.max(0.1D, chargeMultiplier);
             double scaledSpeed = speed * multiplier;
             double scaledSpread = Math.max(0.0D, spread / Math.max(1.0D, multiplier));
@@ -643,7 +647,8 @@ public final class GameItem {
                     .lifetimeTicks(lifetimeTicks)
                     .baseDamage(baseDamage)
                     .damageType(type)
-                    .damageElement(element);
+                    .damageElement(element)
+                    .bonusStats(bonusStats);
             if (blockLifetimeTicks != null) {
                 builder.blockLifetimeTicks(blockLifetimeTicks);
             }

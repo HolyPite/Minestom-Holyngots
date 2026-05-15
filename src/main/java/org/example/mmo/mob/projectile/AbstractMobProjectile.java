@@ -24,7 +24,10 @@ import net.minestom.server.instance.block.BlockHandler;
 import net.minestom.server.utils.chunk.ChunkCache;
 import net.minestom.server.utils.chunk.ChunkUtils;
 import net.minestom.server.timer.TaskSchedule;
+import org.example.mmo.item.datas.StatType;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
 
 /**
  * Lightweight adaptation of AtlasProjectiles' AbstractProjectile for mob usage.
@@ -39,6 +42,7 @@ public abstract class AbstractMobProjectile extends EntityProjectile implements 
     private long blockLifetimeTicks = -1;
     private long aliveTicks;
     private double baseDamage = 0.0;
+    private Map<StatType, Integer> bonusStats = Map.of();
 
     protected AbstractMobProjectile(Entity shooter, EntityType type) {
         super(shooter, type);
@@ -51,6 +55,18 @@ public abstract class AbstractMobProjectile extends EntityProjectile implements 
 
     public double getBaseDamage() {
         return baseDamage;
+    }
+
+    /**
+     * Attacker stat bonuses carried by the projectile — typically aggregated from the
+     * consumed ammunition. Empty by default.
+     */
+    public void setBonusStats(Map<StatType, Integer> stats) {
+        this.bonusStats = stats == null || stats.isEmpty() ? Map.of() : Map.copyOf(stats);
+    }
+
+    public Map<StatType, Integer> getBonusStats() {
+        return bonusStats;
     }
 
     public void configureLifetime(long lifetimeTicks, long blockLifetimeTicks) {
