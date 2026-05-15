@@ -21,7 +21,7 @@ public final class BanditArcherMob {
                     .attackDelay(55)
                     .range(20)
                     .desirableRange(12)
-                    .speed(3.0)
+                    .speed(1.5)
                     .spread(0.025))
             .onSpawn(entity -> entity.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.of(Material.BOW)))
             .loot(BanditArcherLoot.TABLE)

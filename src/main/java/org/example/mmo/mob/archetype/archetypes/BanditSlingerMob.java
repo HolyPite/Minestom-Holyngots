@@ -23,7 +23,7 @@ public final class BanditSlingerMob {
                     .attackDelay(25)
                     .range(14)
                     .desirableRange(8)
-                    .speed(2.2)
+                    .speed(1.2)
                     .spread(0.12)
                     .gravity(true))
             .skill(MobSkills.teleport(4.5, 0.1, Duration.ofSeconds(10), SkillTrigger.ENTITY_DAMAGED))

@@ -1,5 +1,6 @@
 package org.example.mmo.mob.ai;
 
+import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.EntityType;
 import net.minestom.server.entity.LivingEntity;
@@ -128,12 +129,13 @@ public final class MobAi {
             goal.setProjectileGenerator((shooter, targetPos, power, spread) -> {
                 // RangedAttackGoal doesn't guard against a dead shooter — we do it here.
                 if (shooter.isDead() || shooter.isRemoved()) return;
+                Pos aim = gravity ? compensateForGravity(shooter.getPosition(), targetPos, power) : targetPos;
                 ProjectileLaunchConfig config = ProjectileLaunchConfig.builder(projectile)
                         .speed(power)
                         .spread(spread)
                         .hasGravity(gravity)
                         .build();
-                ProjectileLauncher.launchTowards(shooter, targetPos, config);
+                ProjectileLauncher.launchTowards(shooter, aim, config);
             });
             return new EntityAIGroupBuilder()
                     .addGoalSelector(new RandomLookAroundGoal(creature, 2))
@@ -143,19 +145,40 @@ public final class MobAi {
         }
 
         /**
-         * Approximate horizontal distance a projectile actually carries before falling
-         * below ~1 block under target eye height. Without gravity the configured range
-         * applies as-is. Derivation: arrow horizontal velocity = {@code projectileSpeed}
-         * blocks/tick, vertical drop after {@code t} ticks ≈ ½·g·t² with g ≈ 0.05.
-         * Solving for drop = 1 block gives t ≈ 6.3 ticks.
+         * Maximum range the AI engages from. With arc compensation enabled, the projectile
+         * is lobbed upward to reach the target; the practical limit comes from the
+         * vertical aim offset growing as {@code 0.025·d²/v²}. We cap that offset at ~6
+         * blocks (above the target) to keep arcs sane, which yields {@code d ≤ √240·v ≈ 15.5·v}.
          */
         private int computeBallisticReach() {
             if (!gravity) return Math.max(attackRange, desirableRange);
-            double ticksBeforeOneBlockDrop = Math.sqrt(2.0 / 0.05);
-            double reach = projectileSpeed * ticksBeforeOneBlockDrop;
+            double maxArcOffset = 6.0;
+            double reach = Math.sqrt(maxArcOffset / 0.025) * projectileSpeed;
             int rounded = Math.max(2, (int) Math.floor(reach));
             return Math.min(Math.max(attackRange, desirableRange), rounded);
         }
+    }
+
+    /**
+     * Returns an aim position with the Y axis offset so a projectile fired at
+     * {@code projectileSpeed} blocks/tick (with gravity ≈ 0.05 blocks/tick²) arcs back
+     * down onto {@code targetPos}. No offset is added when the shooter has gravity
+     * disabled on the projectile — that's handled by passing through the original aim.
+     *
+     * <p>Derivation: horizontal flight time t ≈ hd/speed. Drop during flight = ½·g·t².
+     * To compensate, the launch direction must include an upward Y component such that
+     * the trajectory crosses {@code targetPos.y()} at t. Mapping that back to a Pos
+     * offset gives Δy = 0.025·hd²/speed². The arrow lift factor ({@code dy·mul·0.9} in
+     * {@code ArrowMobProjectile}) is compensated by a 10% over-aim.</p>
+     */
+    private static Pos compensateForGravity(Pos shooterPos, Pos targetPos, double projectileSpeed) {
+        if (projectileSpeed <= 0.01) return targetPos;
+        double dx = targetPos.x() - shooterPos.x();
+        double dz = targetPos.z() - shooterPos.z();
+        double hd = Math.sqrt(dx * dx + dz * dz);
+        if (hd < 1.0) return targetPos;
+        double yOffset = 0.025 * hd * hd / (projectileSpeed * projectileSpeed) * 1.10;
+        return targetPos.add(0, yOffset, 0);
     }
 
     // ── Telegraphed (heavy melee with wind-up) ────────────────────────────────
