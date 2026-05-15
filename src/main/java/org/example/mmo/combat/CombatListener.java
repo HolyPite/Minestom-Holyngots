@@ -33,6 +33,7 @@ import org.example.mmo.commands.DebugCombatCommand;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemUtils;
 import org.example.mmo.item.datas.StatType;
+import org.example.mmo.player.death.PlayerDeathService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,7 @@ public class CombatListener {
         events.addListener(PlayerHandAnimationEvent.class, event -> {
             Player player = event.getPlayer();
             if (event.getHand() != net.minestom.server.entity.PlayerHand.MAIN) return;
+            if (PlayerDeathService.isDying(player)) return;
 
             // Cooldown / Charge check
             double charge = AttackSpeedManager.getCharge(player);
@@ -74,6 +76,8 @@ public class CombatListener {
             // Skip attacks fired in the same tick the attacker died — prevents post-mortem hits.
             if (attacker.isDead() || attacker.isRemoved()) return;
             if (victim.isDead() || victim.isRemoved()) return;
+            // Dying player (death-countdown state) is untouchable.
+            if (victim instanceof Player p && PlayerDeathService.isDying(p)) return;
 
             // Visible swing — Minestom's MeleeAttackGoal doesn't send the animation by default.
             attacker.swingMainHand();

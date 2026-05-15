@@ -37,19 +37,21 @@ import java.util.concurrent.ConcurrentHashMap;
  * is locked (invulnerable, invisible, movement frozen), and a {@code 5..1} countdown title is
  * displayed. After 5 s the player is healed and teleported to their respawn point.
  * <p>
- * Creative players never take damage from this listener — vanilla creative behaviour, but
- * enforced server-side too so admin commands behave as expected.
+ * Other systems (mob aggro, combat, pickup) can call {@link #isDying(Player)} to skip a
+ * dying player.
  */
 public final class PlayerDeathService {
 
     private static final Component DEATH_TITLE =
             TextStyles.gradientBold("Vous êtes mort", NamedTextColor.RED, NamedTextColor.DARK_RED);
 
+    /** Long stay time so a missed update doesn't leave the player with no title. */
     private static final Title.Times COUNTDOWN_TIMES = Title.Times.times(
-            Duration.ZERO, Duration.ofMillis(1100), Duration.ofMillis(200));
+            Duration.ofMillis(150), Duration.ofMillis(1200), Duration.ofMillis(200));
 
     private static final int RESPAWN_DELAY_SECONDS = 5;
     private static final float RESPAWN_HEALTH_RESET = 20f; // 10 hearts
+    private static final float DYING_HEALTH = 1.0f;        // half a heart, ≥ 1 to avoid death animations
 
     /** Per-player snapshot of the locked position during the death sequence. */
     private static final Map<UUID, Pos> deathLocks = new ConcurrentHashMap<>();
@@ -58,6 +60,11 @@ public final class PlayerDeathService {
     private static PlayerDataService playerDataService;
 
     private PlayerDeathService() {
+    }
+
+    /** True while the player is in the death-countdown sequence (locked + invisible). */
+    public static boolean isDying(Player player) {
+        return player != null && deathLocks.containsKey(player.getUuid());
     }
 
     public static void init(EventNode<Event> gameNode,
@@ -82,13 +89,11 @@ public final class PlayerDeathService {
     private static void onDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
 
-        // Creative = invulnerable.
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) {
             event.setCancelled(true);
             return;
         }
 
-        // Already in the death sequence — no further damage events allowed.
         if (deathLocks.containsKey(player.getUuid())) {
             event.setCancelled(true);
             return;
@@ -99,7 +104,6 @@ public final class PlayerDeathService {
             return;
         }
 
-        // Lethal — take over the death flow.
         event.setCancelled(true);
         startDeathSequence(player, event.getDamage());
     }
@@ -107,7 +111,6 @@ public final class PlayerDeathService {
     private static void onMove(PlayerMoveEvent event) {
         Pos locked = deathLocks.get(event.getPlayer().getUuid());
         if (locked == null) return;
-        // Allow head rotation (yaw/pitch) but lock x/y/z.
         Pos current = event.getNewPosition();
         if (current.x() != locked.x() || current.y() != locked.y() || current.z() != locked.z()) {
             event.setNewPosition(new Pos(locked.x(), locked.y(), locked.z(), current.yaw(), current.pitch()));
@@ -120,21 +123,31 @@ public final class PlayerDeathService {
 
         player.setInvulnerable(true);
         player.setInvisible(true);
-        player.setHealth(0.5f); // visually "almost dead" but never triggers the death screen
+        player.setHealth(DYING_HEALTH);
 
         Component killerName = resolveKillerName(cause);
 
-        for (int i = 0; i < RESPAWN_DELAY_SECONDS; i++) {
-            int remaining = RESPAWN_DELAY_SECONDS - i;
+        // Show the first frame immediately, then update each second.
+        // Send via both title + action bar so even if one channel hiccups the player sees the countdown.
+        showCountdownFrame(player, killerName, RESPAWN_DELAY_SECONDS);
+        for (int second = 1; second < RESPAWN_DELAY_SECONDS; second++) {
+            int remaining = RESPAWN_DELAY_SECONDS - second;
             player.scheduler().buildTask(() -> {
                 if (!deathLocks.containsKey(uuid)) return;
-                player.showTitle(Title.title(DEATH_TITLE, buildSubtitle(killerName, remaining), COUNTDOWN_TIMES));
-            }).delay(TaskSchedule.tick(i * 20)).schedule();
+                showCountdownFrame(player, killerName, remaining);
+            }).delay(TaskSchedule.tick(second * 20)).schedule();
         }
 
         player.scheduler().buildTask(() -> finishDeath(player))
                 .delay(TaskSchedule.tick(RESPAWN_DELAY_SECONDS * 20))
                 .schedule();
+    }
+
+    private static void showCountdownFrame(Player player, Component killerName, int remainingSeconds) {
+        Component subtitle = buildSubtitle(killerName, remainingSeconds);
+        player.showTitle(Title.title(DEATH_TITLE, subtitle, COUNTDOWN_TIMES));
+        player.sendActionBar(Component.text("Respawn dans " + remainingSeconds + "s", NamedTextColor.GRAY)
+                .decoration(TextDecoration.BOLD, true));
     }
 
     private static Component buildSubtitle(Component killerName, int remainingSeconds) {

@@ -5,6 +5,7 @@ import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.ai.TargetSelector;
 import net.minestom.server.instance.Instance;
+import org.example.mmo.player.death.PlayerDeathService;
 
 import java.util.Comparator;
 
@@ -54,7 +55,8 @@ public final class AggroTargetSelector extends TargetSelector {
 
         if (lockedTarget == null) {
             Entity candidate = instance.getNearbyEntities(entityCreature.getPosition(), detectionRange).stream()
-                    .filter(e -> e instanceof Player && !e.isRemoved() && !e.equals(entityCreature))
+                    .filter(e -> e instanceof Player p && !e.isRemoved() && !e.equals(entityCreature)
+                            && !PlayerDeathService.isDying(p))
                     .filter(entityCreature::hasLineOfSight)
                     .min(Comparator.comparingDouble(e -> e.getDistanceSquared(entityCreature)))
                     .orElse(null);
@@ -69,6 +71,7 @@ public final class AggroTargetSelector extends TargetSelector {
 
     private boolean isStillValid(Entity target, Instance instance, long now) {
         if (target.isRemoved() || target.getInstance() != instance) return false;
+        if (target instanceof Player p && PlayerDeathService.isDying(p)) return false;
         if (target.getDistanceSquared(entityCreature) > leashRangeSquared) return false;
         if (entityCreature.hasLineOfSight(target)) {
             lastLosMs = now;

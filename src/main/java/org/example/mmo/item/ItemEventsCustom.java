@@ -137,6 +137,10 @@ public final class ItemEventsCustom {
         /* pickup item --------------------------------------------------- */
         entityNode.addListener(PickupItemEvent.class, e -> {
             if (!(e.getLivingEntity() instanceof Player player)) return;
+            if (org.example.mmo.player.death.PlayerDeathService.isDying(player)) {
+                e.setCancelled(true);
+                return;
+            }
             ItemStack stack = e.getItemEntity().getItemStack();
             triggerSkills(player, stack, SkillTrigger.PICKUP, new SkillTriggerData.PickupData(e));
             if (!e.isCancelled()) {
