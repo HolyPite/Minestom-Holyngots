@@ -185,18 +185,8 @@ public class CombatListener {
         Pos eyePos = attacker.getPosition().add(0, attacker.getEyeHeight(), 0);
         Vec lookDir = attacker.getPosition().direction();
 
-        // Sound & Visual Feedback
-        spawnSwipeParticle(attacker, eyePos, lookDir, element.getParticle());
-        
-        String swingSound = "entity.player.attack.sweep";
-        float swingPitch = 1.0f;
-        if (item != null && item.attackSounds != null) {
-            swingSound = item.attackSounds.swingId();
-            swingPitch = item.attackSounds.swingPitch();
-        }
-        playSoundWithVariation(instance, eyePos, swingSound, swingPitch, 1.0f);
-
-        // Find targets in cone
+        // Find targets in cone — done BEFORE feedback so empty swings (void / block break / block place)
+        // don't trigger the sweep particle + sound.
         List<LivingEntity> targets = new ArrayList<>();
         final double finalRange = range;
         final double finalAngle = angle;
@@ -205,19 +195,30 @@ public class CombatListener {
             if (entity == attacker) return;
             if (!(entity instanceof LivingEntity living)) return;
             if (living.isDead()) return;
-            
-            // Cone check
+
             Vec toTarget = entity.getPosition().add(0, living.getEyeHeight()/2, 0).sub(eyePos).asVec();
-            
-            // Distance check (already done by getNearbyEntities somewhat, but let's be precise)
             if (toTarget.lengthSquared() > finalRange * finalRange) return;
 
             double angleToTarget = Math.toDegrees(Math.acos(toTarget.normalize().dot(lookDir)));
-            
             if (angleToTarget <= finalAngle / 2.0) {
                 targets.add(living);
             }
         });
+
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        // Sweep feedback — only when the swing actually has someone to hit.
+        spawnSwipeParticle(attacker, eyePos, lookDir, element.getParticle());
+
+        String swingSound = "entity.player.attack.sweep";
+        float swingPitch = 1.0f;
+        if (item != null && item.attackSounds != null) {
+            swingSound = item.attackSounds.swingId();
+            swingPitch = item.attackSounds.swingPitch();
+        }
+        playSoundWithVariation(instance, eyePos, swingSound, swingPitch, 1.0f);
 
         // Apply Damage
         for (LivingEntity victim : targets) {
