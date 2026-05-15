@@ -2,12 +2,14 @@ package org.example.mmo.combat.util;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.attribute.Attribute;
 import net.minestom.server.entity.damage.Damage;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.mob.MobMetadataKeys;
+import org.example.utils.TextStyles;
 
 public final class HealthUtils {
 
@@ -47,13 +49,15 @@ public final class HealthUtils {
     }
 
     public static Component buildHealthComponent(LivingEntity entity, float health, float maxHealth) {
-        Component base = baseDisplayName(entity);
+        Component styledName = TextStyles.gradientBold(baseDisplayName(entity), NamedTextColor.RED, NamedTextColor.GOLD);
         int roundedHealth = Math.round(health);
         int roundedMax = Math.round(maxHealth);
+        Component hp = Component.text(roundedHealth + "/" + roundedMax + " PV", NamedTextColor.GRAY)
+                .decoration(TextDecoration.BOLD, false);
         return Component.text()
-                .append(base)
+                .append(styledName)
                 .append(Component.text(" ", NamedTextColor.WHITE))
-                .append(Component.text(roundedHealth + "/" + roundedMax + " PV", NamedTextColor.GRAY))
+                .append(hp)
                 .build();
     }
 

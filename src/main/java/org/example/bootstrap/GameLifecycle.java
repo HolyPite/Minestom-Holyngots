@@ -38,6 +38,7 @@ import org.example.mmo.world.BlockInteractionHintService;
 import org.example.mmo.world.WorldInteractionBootstrap;
 import org.example.mmo.quest.QuestManager;
 import org.example.mmo.quest.registry.QuestBootstrap;
+import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.respawn.RespawnStoneService;
 import org.example.mmo.combat.CombatProjectileListener;
 import org.example.mmo.combat.ui.CombatBossBarService;
@@ -106,6 +107,7 @@ public final class GameLifecycle {
         NpcDialogService.init(playerNode);
         PlayerQuestListener.init(playerNode);
         RespawnStoneService.init(playerNode, instances, playerDataService);
+        PlayerDeathService.init(playerNode);
         InventoryListener.init(inventoryNode);
         AdvancementUiService.init(globalEvents, instances);
         BlockInteractionHintService.init(entityNode);

@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.example.mmo.item.datas.StatType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.EntityProjectile;
 import net.minestom.server.entity.Player;
@@ -318,7 +319,10 @@ final class ItemProjectileListener {
     private static void sendMissingAmmoMessage(Player player, ProjectileOptions options) {
         AmmoType type = options.ammoType();
         String label = ammoLabel(type);
-        player.sendMessage(Component.text("Plus de munitions " + label + " !", NamedTextColor.RED));
+        // Action bar — non-intrusive, vanishes on its own, doesn't pollute chat.
+        Component notice = Component.text("Plus de munitions " + label + " !", NamedTextColor.RED)
+                .decorate(TextDecoration.BOLD);
+        player.sendActionBar(notice);
     }
 
     private static String ammoLabel(AmmoType type) {
