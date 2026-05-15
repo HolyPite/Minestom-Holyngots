@@ -168,7 +168,14 @@ public final class ProjectileLaunchConfig {
 
         /** Extra attacker stats granted by the source of the shot (e.g. consumed ammo). */
         public Builder bonusStats(Map<StatType, Integer> stats) {
-            this.bonusStats = stats == null ? Map.of() : new EnumMap<>(stats);
+            if (stats == null || stats.isEmpty()) {
+                this.bonusStats = Map.of();
+            } else {
+                // EnumMap(Map) requires a non-empty source to infer the key class — guard above.
+                EnumMap<StatType, Integer> copy = new EnumMap<>(StatType.class);
+                copy.putAll(stats);
+                this.bonusStats = copy;
+            }
             return this;
         }
 
