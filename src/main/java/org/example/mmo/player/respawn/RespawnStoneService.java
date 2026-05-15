@@ -24,9 +24,11 @@ import net.minestom.server.inventory.Inventory;
 import net.minestom.server.inventory.InventoryType;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.example.bootstrap.InstanceRegistry;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.player.data.PlayerDataService;
+import org.example.utils.TextStyles;
 import org.example.utils.ToastManager;
 
 import java.util.ArrayList;
@@ -38,7 +40,7 @@ import java.util.UUID;
 
 public final class RespawnStoneService {
 
-    private static final Component UI_TITLE = Component.text("Pierre de respawn");
+    private static final Component UI_TITLE = TextStyles.title("Pierre de respawn");
 
     private static RespawnStoneRegistry registry;
     private static final List<Entity> stoneDisplays = new ArrayList<>();
@@ -203,9 +205,11 @@ public final class RespawnStoneService {
     }
 
     private static ItemStack confirmButton(RespawnStoneDefinition stone) {
-        Component name = Component.text("Définir ce respawn", NamedTextColor.GREEN);
+        Component name = TextStyles.action("Définir ce respawn")
+                .decoration(TextDecoration.ITALIC, false);
         Component loreLine = Component.text("-> ", NamedTextColor.GRAY)
-                .append(stone.displayName().color(NamedTextColor.GOLD));
+                .decoration(TextDecoration.ITALIC, false)
+                .append(TextStyles.gradientBold(stone.displayName(), TextStyles.PRIMARY_START, TextStyles.PRIMARY_END));
         return ItemStack.of(Material.EMERALD_BLOCK)
                 .withCustomName(name)
                 .withLore(List.of(loreLine));
@@ -213,7 +217,8 @@ public final class RespawnStoneService {
 
     private static ItemStack cancelButton() {
         return ItemStack.of(Material.BARRIER)
-                .withCustomName(Component.text("Annuler", NamedTextColor.RED));
+                .withCustomName(TextStyles.gradientBold("Annuler", TextStyles.DANGER_START, TextStyles.DANGER_END)
+                        .decoration(TextDecoration.ITALIC, false));
     }
 
     private static void applyStone(Player player,

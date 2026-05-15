@@ -30,6 +30,7 @@ import org.example.mmo.quest.registry.QuestRegistry;
 import org.example.mmo.quest.structure.Quest;
 import org.example.mmo.quest.structure.QuestProgress;
 import org.example.mmo.quest.structure.QuestStep;
+import org.example.utils.TextStyles;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -66,23 +67,19 @@ public final class NpcDialogService {
         private static final Component CLOSE_DIALOG_TOOLTIP =
                 Component.text("Fermer le dialogue.", MUTED_STYLE);
 
-        private static final Component BUTTON_TALK =
-                Component.text("Parler", NamedTextColor.GREEN).decorate(TextDecoration.BOLD);
+        private static final Component BUTTON_TALK = TextStyles.action("Parler");
         private static final Component BUTTON_TALK_TOOLTIP =
                 Component.text("Afficher une nouvelle réplique.", MUTED_STYLE);
 
-        private static final Component BUTTON_QUEST_DIALOG =
-                Component.text("Dialogues de quête", SECONDARY_STYLE);
+        private static final Component BUTTON_QUEST_DIALOG = TextStyles.action("Dialogues de quête");
         private static final Component BUTTON_QUEST_DIALOG_TOOLTIP =
                 Component.text("Progresser sur vos objectifs de dialogue.", MUTED_STYLE);
 
-        private static final Component BUTTON_TURN_IN =
-                Component.text("Quêtes à valider", SECONDARY_STYLE);
+        private static final Component BUTTON_TURN_IN = TextStyles.action("Quêtes à valider");
         private static final Component BUTTON_TURN_IN_TOOLTIP =
                 Component.text("Rendre vos quêtes terminées.", MUTED_STYLE);
 
-        private static final Component BUTTON_AVAILABLE =
-                Component.text("Quêtes disponibles", SECONDARY_STYLE);
+        private static final Component BUTTON_AVAILABLE = TextStyles.action("Quêtes disponibles");
         private static final Component BUTTON_AVAILABLE_TOOLTIP =
                 Component.text("Examiner les nouvelles quêtes.", MUTED_STYLE);
 
@@ -92,8 +89,7 @@ public final class NpcDialogService {
         private static final Component BUTTON_BACK =
                 Component.text("Retour", MUTED_STYLE);
 
-        private static final Component BUTTON_ACCEPT =
-                Component.text("Accepter", PRIMARY_STYLE);
+        private static final Component BUTTON_ACCEPT = TextStyles.primary("Accepter");
         private static final Component BUTTON_ACCEPT_TOOLTIP =
                 Component.text("Accepter cette quête.", MUTED_STYLE);
         private static final Component BUTTON_VIEW_QUEST_TOOLTIP =
@@ -104,8 +100,7 @@ public final class NpcDialogService {
         private static final Component BUTTON_DECLINE_TOOLTIP =
                 Component.text("Revenir à la liste des quêtes.", MUTED_STYLE);
 
-        private static final Component BUTTON_NEXT =
-                Component.text("Suivant", PRIMARY_STYLE);
+        private static final Component BUTTON_NEXT = TextStyles.primary("Suivant");
         private static final Component BUTTON_NEXT_TOOLTIP =
                 Component.text("Voir le message suivant.", MUTED_STYLE);
 
@@ -114,25 +109,17 @@ public final class NpcDialogService {
         private static final Component BUTTON_PREVIOUS_TOOLTIP =
                 Component.text("Revenir au message précédent.", MUTED_STYLE);
 
-        private static final Component BUTTON_FINISH =
-                Component.text("Terminer", PRIMARY_STYLE);
+        private static final Component BUTTON_FINISH = TextStyles.primary("Terminer");
         private static final Component BUTTON_FINISH_TOOLTIP =
                 Component.text("Retourner au menu principal.", MUTED_STYLE);
 
-        private static final Component TITLE_INTERACTION =
-                Component.text("Interaction", PRIMARY_STYLE);
-        private static final Component TITLE_DIALOG =
-                Component.text("Dialogue", PRIMARY_STYLE);
-        private static final Component TITLE_VALIDATION =
-                Component.text("Validation", PRIMARY_STYLE);
-        private static final Component TITLE_AVAILABLE =
-                Component.text("Quêtes", PRIMARY_STYLE);
-        private static final Component TITLE_TALK_OBJECTIVES =
-                Component.text("Objectifs de dialogue", PRIMARY_STYLE);
-        private static final Component TITLE_TURN_INS =
-                Component.text("Quêtes à valider", PRIMARY_STYLE);
-        private static final Component TITLE_AVAILABLE_LIST =
-                Component.text("Quêtes disponibles", PRIMARY_STYLE);
+        private static final Component TITLE_INTERACTION = TextStyles.title("Interaction");
+        private static final Component TITLE_DIALOG = TextStyles.title("Dialogue");
+        private static final Component TITLE_VALIDATION = TextStyles.title("Validation");
+        private static final Component TITLE_AVAILABLE = TextStyles.title("Quêtes");
+        private static final Component TITLE_TALK_OBJECTIVES = TextStyles.title("Objectifs de dialogue");
+        private static final Component TITLE_TURN_INS = TextStyles.title("Quêtes à valider");
+        private static final Component TITLE_AVAILABLE_LIST = TextStyles.title("Quêtes disponibles");
         private static final Component SUBTITLE_QUEST_PREVIEW =
                 Component.text("Prévisualisation de quête", MUTED_STYLE);
 
@@ -187,7 +174,9 @@ public final class NpcDialogService {
 
         List<Component> dialogues = npc.randomDialogues();
         List<DialogBody> body = new ArrayList<>();
-        body.add(new DialogBody.PlainMessage(npc.name().decorate(TextDecoration.BOLD), DIALOGUE_WIDTH));
+        body.add(new DialogBody.PlainMessage(
+                TextStyles.gradientBold(npc.name(), TextStyles.NPC_START, TextStyles.NPC_END),
+                DIALOGUE_WIDTH));
         if (dialogues.isEmpty()) {
             body.add(new DialogBody.PlainMessage(Component.text("...", NamedTextColor.GRAY), DIALOGUE_WIDTH));
         } else {
@@ -216,7 +205,7 @@ public final class NpcDialogService {
         for (ShopDefinition shop : ShopRegistry.forNpc(npc.id())) {
             final String shopId = shop.id();
             entries.add(createButton(context,
-                    shop.title().color(NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
+                    TextStyles.gradientBold(shop.title(), TextStyles.PRIMARY_START, TextStyles.PRIMARY_END),
                     Component.text("Acheter et vendre des objets", NamedTextColor.GRAY),
                     ctx -> ShopService.open(ctx.player, ctx.data, shopId)));
         }
@@ -441,7 +430,7 @@ public final class NpcDialogService {
 
         List<DialogActionButton> buttons = new ArrayList<>();
         for (TalkObjectiveEntry entry : entries) {
-            Component label = entry.quest().name.style(SECONDARY_STYLE);
+            Component label = TextStyles.gradientBold(entry.quest().name, TextStyles.ACTION_START, TextStyles.ACTION_END);
             Component tooltip = UiText.TOOLTIP_CONTINUE_QUEST;
             buttons.add(createButton(context, label, tooltip, ctx -> resolveTalkObjective(ctx, entry)));
         }
@@ -502,7 +491,7 @@ public final class NpcDialogService {
 
         List<DialogActionButton> buttons = new ArrayList<>();
         for (QuestProgressEntry entry : entries) {
-            Component label = entry.quest().name.style(SECONDARY_STYLE);
+            Component label = TextStyles.gradientBold(entry.quest().name, TextStyles.ACTION_START, TextStyles.ACTION_END);
             Component tooltip = UiText.TOOLTIP_SUBMIT_QUEST;
             buttons.add(createButton(context, label, tooltip, ctx -> {
                 QuestManager.tryAdvanceQuestByNpc(ctx.player, ctx.data, entry.quest(), entry.progress(), ctx.npc.id());
@@ -543,7 +532,7 @@ public final class NpcDialogService {
 
         List<DialogActionButton> buttons = new ArrayList<>();
         for (Quest quest : quests) {
-            Component label = quest.name.style(SECONDARY_STYLE);
+            Component label = TextStyles.gradientBold(quest.name, TextStyles.ACTION_START, TextStyles.ACTION_END);
             Component tooltip = UiText.BUTTON_VIEW_QUEST_TOOLTIP;
             buttons.add(createButton(context, label, tooltip, ctx -> showQuestPreview(ctx, quest)));
         }
@@ -576,7 +565,7 @@ public final class NpcDialogService {
         context.session.reset();
 
         List<DialogBody> body = new ArrayList<>();
-        Component questTitle = quest.name.style(PRIMARY_STYLE);
+        Component questTitle = TextStyles.gradientBold(quest.name, TextStyles.TITLE_START, TextStyles.TITLE_END);
         body.add(new DialogBody.PlainMessage(questTitle, DialogBody.PlainMessage.DEFAULT_WIDTH));
         if (quest.description != null) {
             body.add(new DialogBody.PlainMessage(quest.description, DialogBody.PlainMessage.DEFAULT_WIDTH));

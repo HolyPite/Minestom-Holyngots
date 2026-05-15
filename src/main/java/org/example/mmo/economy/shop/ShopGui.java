@@ -16,6 +16,7 @@ import org.example.mmo.economy.Currency;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.utils.TKit;
+import org.example.utils.TextStyles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +50,8 @@ public final class ShopGui {
         this.player    = player;
         this.data      = data;
         this.shop      = shop;
-        this.inventory = new Inventory(InventoryType.CHEST_6_ROW, shop.title());
+        this.inventory = new Inventory(InventoryType.CHEST_6_ROW,
+                TextStyles.gradientBold(shop.title(), TextStyles.TITLE_START, TextStyles.TITLE_END));
 
         inventory.eventNode().addListener(InventoryPreClickEvent.class, this::handleClick);
         refresh();
@@ -77,9 +79,10 @@ public final class ShopGui {
         List<ShopEntry> entries = currentEntries();
 
         if (entries.isEmpty() && sellMode) {
-            // Empty sell page message in center
             ItemStack msg = ItemStack.of(Material.BARRIER)
-                    .withCustomName(Component.text("Rien à vendre ici", NamedTextColor.RED));
+                    .withCustomName(TextStyles.gradientBold("Rien à vendre ici",
+                            TextStyles.DANGER_START, TextStyles.DANGER_END)
+                            .decoration(TextDecoration.ITALIC, false));
             inventory.setItemStack(22, msg);
         }
 
@@ -137,42 +140,38 @@ public final class ShopGui {
         inventory.setItemStack(SLOT_SEP_MID2,  SEPARATOR);
         inventory.setItemStack(SLOT_SEP_RIGHT, SEPARATOR);
 
-        // Mode button
+        // Mode button — gradient name uses the action palette for buy (green→aqua) and primary for sell (gold→yellow)
         ItemStack modeBtn = sellMode
                 ? ItemStack.of(Material.ORANGE_STAINED_GLASS_PANE)
-                        .withCustomName(Component.text("✦ Mode : Vente", NamedTextColor.GOLD)
+                        .withCustomName(TextStyles.primary("✦ Mode : Vente")
                                 .decoration(TextDecoration.ITALIC, false))
                 : ItemStack.of(Material.LIME_STAINED_GLASS_PANE)
-                        .withCustomName(Component.text("✦ Mode : Achat", NamedTextColor.GREEN)
+                        .withCustomName(TextStyles.action("✦ Mode : Achat")
                                 .decoration(TextDecoration.ITALIC, false));
         inventory.setItemStack(SLOT_MODE, modeBtn);
 
-        // Previous page
         if (page > 0) {
             inventory.setItemStack(SLOT_PREV, ItemStack.of(Material.ARROW)
-                    .withCustomName(Component.text("◄ Page précédente", NamedTextColor.WHITE)
+                    .withCustomName(TextStyles.primary("◄ Page précédente")
                             .decoration(TextDecoration.ITALIC, false)));
         } else {
             inventory.setItemStack(SLOT_PREV, SEPARATOR);
         }
 
-        // Page indicator
         inventory.setItemStack(SLOT_PAGE, ItemStack.of(Material.PAPER)
-                .withCustomName(Component.text("Page " + (page + 1) + " / " + pageCount(), NamedTextColor.WHITE)
+                .withCustomName(TextStyles.title("Page " + (page + 1) + " / " + pageCount())
                         .decoration(TextDecoration.ITALIC, false)));
 
-        // Next page
         if (page < pageCount() - 1) {
             inventory.setItemStack(SLOT_NEXT, ItemStack.of(Material.ARROW)
-                    .withCustomName(Component.text("Page suivante ►", NamedTextColor.WHITE)
+                    .withCustomName(TextStyles.primary("Page suivante ►")
                             .decoration(TextDecoration.ITALIC, false)));
         } else {
             inventory.setItemStack(SLOT_NEXT, SEPARATOR);
         }
 
-        // Wallet
         inventory.setItemStack(SLOT_WALLET, ItemStack.of(Material.GOLD_NUGGET)
-                .withCustomName(Component.text("Bourse", NamedTextColor.GOLD)
+                .withCustomName(TextStyles.primary("Bourse")
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
                         Component.text(Currency.format(data.currency), NamedTextColor.YELLOW)

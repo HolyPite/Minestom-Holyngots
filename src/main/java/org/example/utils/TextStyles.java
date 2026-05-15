@@ -2,6 +2,7 @@ package org.example.utils;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.util.RGBLike;
@@ -15,7 +16,36 @@ import net.kyori.adventure.util.RGBLike;
  */
 public final class TextStyles {
 
+    // ── Shared palette ────────────────────────────────────────────────────────────
+    public static final NamedTextColor TITLE_START   = NamedTextColor.GOLD;
+    public static final NamedTextColor TITLE_END     = NamedTextColor.AQUA;
+    public static final NamedTextColor ACTION_START  = NamedTextColor.GREEN;
+    public static final NamedTextColor ACTION_END    = NamedTextColor.AQUA;
+    public static final NamedTextColor PRIMARY_START = NamedTextColor.GOLD;
+    public static final NamedTextColor PRIMARY_END   = NamedTextColor.YELLOW;
+    public static final NamedTextColor DANGER_START  = NamedTextColor.RED;
+    public static final NamedTextColor DANGER_END    = NamedTextColor.GOLD;
+    public static final NamedTextColor NPC_START     = NamedTextColor.GOLD;
+    public static final NamedTextColor NPC_END       = NamedTextColor.YELLOW;
+    public static final NamedTextColor MOB_START     = NamedTextColor.RED;
+    public static final NamedTextColor MOB_END       = NamedTextColor.GOLD;
+
     private TextStyles() {
+    }
+
+    /** Bold GOLD→AQUA gradient — used for page/section titles. */
+    public static Component title(String text) {
+        return gradientBold(text, TITLE_START, TITLE_END);
+    }
+
+    /** Bold GREEN→AQUA gradient — primary action buttons (talk, accept…). */
+    public static Component action(String text) {
+        return gradientBold(text, ACTION_START, ACTION_END);
+    }
+
+    /** Bold GOLD→YELLOW gradient — neutral primary buttons (next, finish, buy mode…). */
+    public static Component primary(String text) {
+        return gradientBold(text, PRIMARY_START, PRIMARY_END);
     }
 
     /** Bold gradient component built from plain text. */
