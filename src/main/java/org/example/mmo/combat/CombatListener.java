@@ -21,7 +21,9 @@ import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
 import org.example.mmo.combat.history.DamageTracker;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
+import org.example.mmo.combat.ui.CombatFx;
 import org.example.mmo.combat.ui.FloatingCombatText;
+import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.combat.util.StatUtils;
@@ -102,9 +104,14 @@ public class CombatListener {
             }
 
             Damage damage = Damage.fromEntity(attacker, (float) result.damage());
-            
-            FloatingCombatText.showDamage(victim, (float) result.damage(), damage.getType(), result.isCrit());
-            
+
+            // Mob attacks are assumed PHYSICAL/NEUTRAL (see calculateDamage call above) and surface
+            // NORMAL timing — the mob's attack-speed cycle doesn't reflect player skill.
+            FloatingCombatText.showDamage(victim, (float) result.damage(),
+                    DamageType.PHYSICAL, DamageElement.NEUTRAL, HitQuality.NORMAL, result.isCrit());
+            CombatFx.playImpact(victim.getInstance(), victim.getPosition(),
+                    DamageType.PHYSICAL, DamageElement.NEUTRAL, result.isCrit());
+
             victim.damage(damage);
         });
 
@@ -120,15 +127,9 @@ public class CombatListener {
             DamageTracker.recordDamage(victim, damage);
             Entity attackerEntity = damage.getAttacker();
 
-            if (damage.getAmount() > 0f) {
-                float maxHealth = HealthUtils.resolveMaxHealth(victim);
-                float currentHealth = Math.max(0f, victim.getHealth());
-                LivingEntity livingAttacker = attackerEntity instanceof LivingEntity living ? living : null;
-                CombatFeedback.showHit(livingAttacker, victim, damage.getAmount(), currentHealth, maxHealth, damage.getType());
-                // FloatingCombatText.showDamage(victim, damage.getAmount(), damage.getType()); // Handled in attack logic for better Crit support
-                if (!(victim instanceof Player)) {
-                    HealthUtils.updateHealthBar(victim);
-                }
+            // Killing-blow flourish — event fires before HP mutates, so subtract here.
+            if (victim.getHealth() - damage.getAmount() <= 0f) {
+                FloatingCombatText.showKill(victim);
             }
 
             if (attackerEntity instanceof LivingEntity attacker) {
@@ -263,10 +264,11 @@ public class CombatListener {
             }
 
             Damage damage = Damage.fromEntity(attacker, (float) result.damage());
-            
-            // Show Damage Indicator immediately with Crit info
-            FloatingCombatText.showDamage(victim, (float) result.damage(), damage.getType(), result.isCrit());
-            
+
+            FloatingCombatText.showDamage(victim, (float) result.damage(),
+                    type, element, result.hitQuality(), result.isCrit());
+            CombatFx.playImpact(instance, victim.getPosition(), type, element, result.isCrit());
+
             victim.damage(damage);
         }
     }

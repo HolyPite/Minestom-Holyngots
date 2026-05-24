@@ -1,6 +1,7 @@
 package org.example.mmo.mob;
 
 import net.minestom.server.coordinate.Pos;
+import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.EquipmentSlot;
 import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.attribute.Attribute;
@@ -11,8 +12,10 @@ import net.minestom.server.item.ItemStack;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.StatType;
-import org.example.mmo.combat.util.HealthUtils;
+import org.example.mmo.combat.ui.MobHealthBarService;
 import org.example.mmo.combat.util.StatUtils;
+import org.example.mmo.mob.ai.pathfinding.CrowdAwareGroundNodeFollower;
+import org.example.mmo.mob.ai.pathfinding.FirePermissiveGroundNodeGenerator;
 import org.example.mmo.mob.behaviour.MobBehaviour;
 import org.example.mmo.mob.behaviour.MobBehaviourFactory;
 import org.slf4j.Logger;
@@ -40,8 +43,8 @@ public final class MobSpawnService {
         entity.setInstance(instance, position);
         entity.setTag(MobMetadataKeys.ARCHETYPE_ID, archetype.id());
 
-        applyStats(archetype, entity);
         applyEquipment(archetype, entity);
+        applyStats(archetype, entity);
         applyCustomName(archetype, entity);
         applyAi(archetype, entity);
 
@@ -79,7 +82,7 @@ public final class MobSpawnService {
 
         Double health = stats.get(StatType.HEALTH);
         if (health != null && health > 0) {
-            entity.setHealth(health.floatValue());
+            entity.setHealth((float) entity.getAttributeValue(Attribute.MAX_HEALTH));
         }
     }
 
@@ -101,10 +104,14 @@ public final class MobSpawnService {
 
     private void applyCustomName(MobArchetype archetype, LivingEntity entity) {
         entity.setTag(MobMetadataKeys.DISPLAY_NAME, archetype.displayName());
-        HealthUtils.updateHealthBar(entity);
+        MobHealthBarService.attach(entity);
     }
 
     private void applyAi(MobArchetype archetype, LivingEntity entity) {
+        if (entity instanceof EntityCreature creature) {
+            creature.getNavigator().setNodeFollower(() -> new CrowdAwareGroundNodeFollower(creature));
+            creature.getNavigator().setNodeGenerator(FirePermissiveGroundNodeGenerator::new);
+        }
         archetype.aiFactory().ifPresent(factory -> {
             if (!(entity instanceof EntityAI aiEntity)) {
                 LOGGER.warn("Mob '{}' uses AI but entity type {} does not implement EntityAI", archetype.id(), entity.getClass().getName());

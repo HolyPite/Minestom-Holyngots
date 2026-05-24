@@ -4,6 +4,7 @@ import net.minestom.server.entity.LivingEntity;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
+import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 
@@ -71,7 +72,7 @@ public final class CombatEngine {
         /* ---------- 1. Dodge ---------- */
         if (rnd.nextDouble() < dodge) {
             logs.add("[RESULT] DODGED (Chance: " + (dodge*100) + "%)");
-            return new CombatResult(0, false, false, 0, logs);
+            return new CombatResult(0, false, false, HitQuality.NORMAL, 0, logs);
         }
 
         /* ---------- 2. Damage Calculation (Hyperbolic Mitigation) ---------- */
@@ -117,9 +118,10 @@ public final class CombatEngine {
         double kbFactor = (1 + kbBonus) * (1 - kbRes) * cdFactor;
         kbFactor = Math.max(0, kbFactor);
         
-        logs.add(String.format("[FINAL] %.1f Dmg | KB: %.2f", dmg, kbFactor));
+        HitQuality quality = HitQuality.fromCharge(charge);
+        logs.add(String.format("[FINAL] %.1f Dmg | KB: %.2f | Quality: %s", dmg, kbFactor, quality));
 
-        return new CombatResult(dmg, true, isCrit, kbFactor, logs);
+        return new CombatResult(dmg, true, isCrit, quality, kbFactor, logs);
     }
 
     private static StatType getResistanceStat(DamageElement element) {
@@ -181,7 +183,7 @@ public final class CombatEngine {
 
         if (rnd.nextDouble() < dodge) {
             logs.add("[RESULT] DODGED");
-            return new CombatResult(0, false, false, 0, logs);
+            return new CombatResult(0, false, false, HitQuality.NORMAL, 0, logs);
         }
 
         double effectiveDef = Math.max(0, defense * (1 - pen));
@@ -216,7 +218,7 @@ public final class CombatEngine {
         
         logs.add(String.format("[FINAL] %.1f Dmg", dmg));
 
-        return new CombatResult(dmg, true, isCrit, kbFactor, logs);
+        return new CombatResult(dmg, true, isCrit, HitQuality.NORMAL, kbFactor, logs);
     }
 
     private static int resolveAttacker(LivingEntity attacker, StatType stat, Map<StatType, Integer> bonus) {
@@ -224,9 +226,10 @@ public final class CombatEngine {
     }
 
     private static double computeCDFactor(double charge) {
+        // Bands align with HitQuality.fromCharge — WEAK penalised, PERFECT bonus, NORMAL flat.
         if (charge < 0.20)        return 0;
-        if (charge < 0.99)        return 0.70 * charge * charge;
-        if (charge <= 1.01)       return 1.05;
+        if (charge < 0.95)        return 0.70 * charge * charge;
+        if (charge <= 1.15)       return 1.05;
         return 1.0;
     }
 

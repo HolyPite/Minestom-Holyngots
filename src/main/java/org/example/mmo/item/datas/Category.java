@@ -9,5 +9,6 @@ public enum Category {
     AMMO,
     QUEST,
     DEV,
-    CURRENCY
+    CURRENCY,
+    GEM
 }

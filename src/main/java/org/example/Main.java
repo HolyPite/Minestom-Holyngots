@@ -17,7 +17,7 @@ import org.example.bootstrap.motd.MotdService;
 import org.example.mmo.player.data.PlayerDataUtils;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.player.teleport.TeleportUtils;
-import org.example.mmo.item.datas.Stats;
+import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.quest.QuestManager;
 import org.example.mmo.quest.objectives.LocationObjective;
 import org.example.mmo.quest.registry.QuestRegistry;
@@ -72,7 +72,7 @@ public class Main {
 
                 // --- Game-Specific Logic ---
                 if (instanceRegistry.isGameInstance(event.getSpawnInstance())) {
-                    Stats.refresh(player);
+                    AttackSpeedManager.syncAttackSpeedAttribute(player);
 
                     for (QuestProgress progress : data.quests) {
                         Quest quest = QuestRegistry.byId(progress.questId);

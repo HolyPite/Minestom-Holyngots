@@ -15,7 +15,7 @@ import net.minestom.server.inventory.click.Click;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.timer.TaskSchedule;
 import org.example.bootstrap.GameContext;
-import org.example.mmo.item.datas.Stats;
+import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.mob.loot.MobLootBundles;
 
 public class ItemEventsGlobal {
@@ -35,7 +35,7 @@ public class ItemEventsGlobal {
             Player p = e.getEntity();
             p.scheduler().buildTask(() -> {
                 if (Objects.equals(GameContext.get().instances().nameOfGroup(GameContext.get().instances().groupFor(p.getInstance())), "games"))   {
-                    Stats.refresh(p);
+                    AttackSpeedManager.syncAttackSpeedAttribute(p);
                 }
             }).delay(TaskSchedule.tick(1)).schedule();
         });

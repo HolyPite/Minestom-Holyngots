@@ -28,20 +28,20 @@ public interface MotdFormatter {
             TextColor eventEnd = TextColor.color(0xad00ff);
 
             Component firstLine = Component.text()
-                    .append(Component.text(">>>>>>>>>>>> ", brandStart))
-                    .append(TKit.createGradientText("HOLYNGOTS", brandStart, brandEnd)
-                            .decorate(TextDecoration.BOLD))
+                    .append(Component.text("                    ", brandStart).decorate(TextDecoration.STRIKETHROUGH))
+                    .append(Component.text(" ", NamedTextColor.WHITE))
+                    .append(TKit.createGradientText("Holyngots", brandStart, brandEnd).decorate(TextDecoration.BOLD))
                     .append(Component.text(".mine.fun", brandEnd))
-                    .append(Component.text(" <<<<<<<<<<<<", brandEnd))
+                    .append(Component.text(" ", NamedTextColor.WHITE))
+                    .append(Component.text("                    ", brandEnd).decorate(TextDecoration.STRIKETHROUGH))
                     .build();
 
             Component secondLine = Component.text()
-                    .append(Component.text("v1.0.0", NamedTextColor.DARK_GRAY))
-                    .append(Component.text(" | ", NamedTextColor.WHITE).decorate(TextDecoration.BOLD).decorate(TextDecoration.OBFUSCATED))
-                    .append(TKit.createGradientText("Event: Beta Ouverte!", eventStart, eventEnd)
-                            .decorate(TextDecoration.BOLD))
-                    .append(Component.text(" | ", NamedTextColor.WHITE).decorate(TextDecoration.BOLD).decorate(TextDecoration.OBFUSCATED))
-                    .append(Component.text("[Join Now]", NamedTextColor.GREEN))
+                    .append(Component.text("    v1.0.0", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(" | ", NamedTextColor.WHITE))
+                    .append(TKit.createGradientText("Event:Beta Ouverte!", eventStart, eventEnd).decorate(TextDecoration.BOLD))
+                    .append(Component.text(" | ", NamedTextColor.WHITE))
+                    .append(Component.text("[Join 1.21.10]", NamedTextColor.GREEN))
                     .build();
 
             return Component.text()

@@ -16,6 +16,36 @@ Server listens on `0.0.0.0:25565`. Player data saved to `playerdata/`, worlds in
 
 ---
 
+## Minestom MCP server
+
+A dedicated MCP server (`mcp__minestom__*`) exposes the **upstream Minestom source code** as queryable tools. Use it as the authoritative reference whenever you need to know what an API actually does — Minestom is fast-moving and the local sources jar / javadoc is often less convenient than these tools.
+
+**When to reach for it**
+- Before calling an unfamiliar Minestom API (events, packets, entity/instance methods, attributes, registries) — read the real source instead of guessing the signature.
+- When a Minestom behaviour surprises you (event ordering, packet timing, default values) — confirm against the implementation, not memory.
+- When porting/adapting an upstream pattern: check how Minestom itself does the same thing (e.g. how vanilla goals navigate, how `EntityDamageEvent` is fired).
+- When debugging a `NoSuchMethodError` / signature mismatch after a Minestom bump — the MCP reflects the version on the classpath.
+
+**Tool cheat-sheet** (use in this rough order — cheapest queries first)
+
+| Tool | Use it to… |
+|---|---|
+| `search_class(query)` | Find a class by partial name. First stop when you have a name in mind (`"BossBar"`, `"Navigator"`). |
+| `search_code_content(keyword)` | Grep across the full Minestom source. Use when you know the *behaviour* but not the class (`"showTitle"`, `"updateViewableRule"`, a packet name). |
+| `list_packages()` | Get the full package list. Use for orientation when you don't even know which area to search. |
+| `list_classes_in_package(package_name)` | Enumerate a package once you've narrowed down (`net.minestom.server.entity.ai.goal`). |
+| `read_class_code(class_name)` | Read the full source of a specific class. The expensive call — only after the searches above pinpoint the target. |
+| `read_readme()` | Upstream README overview / examples. Rarely needed once you know the project. |
+
+**How to use it well**
+- **Prefer it over web searches** for any Minestom API question — the MCP is faster and matches the exact version we depend on.
+- **Don't dump entire packages**: `list_classes_in_package` then `read_class_code` on the one or two classes that matter. Avoid reading 10 classes "just to see".
+- **Search before reading**: a `search_code_content` for a method name usually points straight at the relevant file, saving a full class read.
+- **Use it to verify, not just discover** — when you're about to add a workaround for "Minestom doesn't support X", confirm with the MCP first; the API often exists under a different name.
+- The MCP is **read-only reference** for upstream Minestom — *not* for this project's code. Use Grep/Read on the local repo for our own classes.
+
+---
+
 ## Architecture overview
 
 ### Entry & wiring
@@ -81,11 +111,21 @@ The central gameplay system. **The `Combat-engine-modif` branch is the active wo
 | `mechanic/AttackSpeedManager` | Per-entity charge value (0..1) that scales damage; rebuilds via attack-speed stat. |
 | `mechanic/StaminaManager` | Per-player stamina pool (default 100, regen 5/s + `STAMINA_REGEN` stat). Wired and displayed, but no consumer right now — the sneak-dodge that drained it was removed. |
 | `mechanic/StabilityManager` | Poise system: stability damage accumulates per `LivingEntity`; overflow → 2s stun (movement-speed modifier). Regen after 3s without hits. |
+| `mechanic/HpRegenService` | Passive out-of-combat HP regen for players. Ticks once per second; heals `1 + HP_REGEN` HP if the player took no damage in the last 8 s (`DamageTracker.getLastDamageTimestamp`). Skips dying / creative / spectator. Mobs are intentionally excluded — zone leashing already restores them on aggro loss. Late-game scaling lives entirely in the `HP_REGEN` stat (item bonuses / level rewards). |
+| `mechanic/HeartbeatService` | Low-HP ambience: ticks every 16 ticks (~800 ms) and plays `entity.warden.heartbeat` to any player whose `HP / maxHP < 0.25`. Audible only to the affected player (`Sound.Emitter.self()` — not broadcast). No state: when HP rises back above the threshold the next tick stops playing. Skips dying / dead / creative / spectator. |
+| `mechanic/EquipmentStatsService` | Bakes the `HEALTH` stat of every equipped item into the entity's `MAX_HEALTH` attribute via a single replaceable `AttributeModifier` (key `holyngots:equipment_health`). Listens to `EntityEquipEvent` — fires for both mobs (`LivingEntity.setEquipment`) and players (`PlayerInventory.UNSAFE_itemInsert` covers armor/offhand/main-hand changes). Other stats (`ATTACK`, `ARMOR`, …) are queried per-event via `StatUtils.getTotal` and don't need baking; only `HEALTH` does, because Minestom uses `MAX_HEALTH` to clamp `setHealth`. Consequence: `StatUtils.getTotal(entity, HEALTH)` skips the per-item sum — equipment HEALTH is already in the attribute. Caveat: hotbar slot switches don't fire `EntityEquipEvent`; a weapon granting `HEALTH` won't refresh on a held-slot change (rare case — re-equip to fix). |
+| `mechanic/FireBurnService` | Ignites entities that walk into a `FireDecayService`-tracked fire block and ticks a FIRE-element DOT routed to the original placing source. Per-fire metadata (`igniteTicks`, `tickDamage`, `tickInterval`) is frozen at ignition; victim `RES_FIRE` is applied at each tick (hybrid model). Source is held weakly — if it dies/disconnects, DOT continues with the frozen base and is attributed positionally as `ON_FIRE`. Self-ignition (mob walking on its own fire) is suppressed. Dying players are exempt. Use `FireBurnService.ignite(victim, source, ticks, dmg, interval)` to apply ignition programmatically (skills/powers) without a block. |
 | `mechanic/damage/` | `DamageType` (PHYSICAL/MAGICAL/TRUE_DAMAGE), `DamageElement`. |
 | `history/DamageTracker` | Records recent damage sources per victim (for kill attribution, loot). |
-| `ui/CombatBossBarService` | Target-of-attention boss bar showing victim HP. |
-| `ui/FloatingCombatText` | Damage numbers floating above hit entities. |
-| `util/` | `StatUtils` (resolve `StatType` totals from entity + equipment), `HealthUtils`, `KnockbackUtils`, `CombatFeedback`, `CombatTags`. |
+| `ui/MobHealthBarService` | Per-mob nameplate: one `TextDisplay` mounted as a passenger of the mob, shown for the mob's lifetime. At full HP it shows just the styled name; below max it renders `name\nhearts` (10-segment heart bar + numeric HP). `attach(entity)` is called by `MobSpawnService` at spawn — vanilla `customName` is not used (it can't render newlines, and a passenger occludes it anyway). Predicts post-hit HP from `EntityDamageEvent` to avoid the one-strike lag (event fires before the health field mutates). |
+| `ui/FloatingCombatText` | Damage numbers floating above hit entities. Visual encoding is two-axis: **timing** (`HitQuality`) drives scale + decoration (`WEAK` = small italic, `NORMAL` = medium, `PERFECT` = large bold); **crit** overlays a gold `✦` marker on each side of the number — the number itself keeps its element/type colour, so a fire crit still reads as red. Number colour: `element != NEUTRAL` → `DamageElement.getColor()`; else `PHYSICAL` → white, `MAGICAL` → light_purple, `TRUE_DAMAGE` → dark_gray. **Trajectory**: each indicator gets a random horizontal nudge + an upward kick that decays with simulated gravity + air friction — successive hits scatter into a small arc instead of stacking. **Combo stacking**: hits arriving on the same victim within 300 ms re-use the existing `TextDisplay` — total damage sums and a `×N` suffix is appended; visual properties follow the latest hit; lifetime resets per stack. **Killing-blow flourish**: `showKill(victim)` spawns a separate, non-stacked "☠ ÉLIMINÉ" indicator (scale 1.8, bold dark_red); fired from the `EntityDamageEvent` listener when `victim.getHealth() - damage.amount ≤ 0`. Environmental / DOT damage uses the no-quality overload (`NORMAL`, no crit). API takes our `DamageType` + `DamageElement` (not Minestom's `RegistryKey<DamageType>`) so callers must pass them explicitly. |
+| `ui/CombatFx` | Audio impact layer played at the moment of a confirmed hit. Two stacked layers: an element/type-flavoured note (`FIRE` → `block.fire.extinguish`, `WATER` → `entity.generic.splash`, `EARTH` → `block.stone.hit`, `AIR` → `entity.breeze.shoot`, `LIGHT` → `block.amethyst_block.chime`, `DARKNESS` → `block.sculk.charge`, `MAGICAL` type when element is NEUTRAL → `entity.evoker.cast_spell`; `PHYSICAL+NEUTRAL` and `TRUE_DAMAGE` are silent here and rely on the weapon's `attackSounds`), plus a `entity.player.attack.crit` accent with randomised pitch on crits. Called from `CombatListener` (mob melee + player cleave) and `CombatProjectileListener`. |
+| `ui/HitQuality` | Enum classifying an attack's timing — `WEAK` / `NORMAL` / `PERFECT`. `fromCharge(double)` maps the `AttackSpeedManager` charge to a band: `< 0.95` → WEAK, `[0.95, 1.15]` → PERFECT, `> 1.15` → NORMAL. Asymmetric around 1.0 — tapping before full charge is a real mistake, late is just patience. Populated in `CombatResult` by `CombatEngine.calculateDamageWithCharge`; projectile path always returns `NORMAL` (no charge concept). `CombatListener` propagates `result.hitQuality()` only for the player-cleave path — mob attacks show on the victim's HUD as `NORMAL` regardless, since the timing reflects mob attack-speed scheduling, not player skill. `CombatEngine.computeCDFactor` uses the same band boundaries: WEAK → `0.70 × charge²` penalty, PERFECT → `×1.05` bonus, NORMAL → flat (visual feedback and damage formula are aligned). |
+| `util/StatUtils` | Resolve `StatType` totals (attribute first, transient mob-stat tag fallback). |
+| `util/HealthUtils` | `damage()`, `heal()`, `resolveMaxHealth()`, `baseDisplayName()`. Nameplate rendering moved to `MobHealthBarService` — this util no longer touches `customName`. |
+| `util/KnockbackUtils` | Pushes victim away from attacker. Falls back to the attacker's facing when the attacker→victim XZ delta is < 0.5 blocks **or** points backward relative to facing — fixes the "mob teleports behind me" case when a charging mob's eye→body vector is mostly vertical. |
+| `util/CombatFeedback` | Action-bar helpers: `showDodge` (victim), `showCrit` (both), `showHeal` (target). The victim-side `-N PV [TYPE]` line was removed — the floating combat text + vanilla HP bar carry that info now. |
+| `util/CombatTags` | Shared `Tag` keys for combat metadata. |
 
 When adding combat behaviour, prefer extending the engine or adding a `mechanic/` rather than handling damage events directly.
 
@@ -114,6 +154,8 @@ public final class MyItem {
 
 No manual registration needed — `ItemBootstrap` finds it via ClassGraph.
 
+`GameItem.Builder` also has `.effect("…")` — renders a clear **Effet** lore section (used by gems to spell out their active/triggered effect with numeric values; passive stat gems already show their `StatMap`).
+
 **Drop/Pickup**: handled globally by `ItemEventsCustom`. Items drop with 2s pickup delay and look-direction velocity. Skills with `SkillTrigger.PICKUP` or `SkillTrigger.DROP` can override the default behavior by calling `event.setCancelled(true)`.
 
 ### Powers (`mmo/item/skill/`, `mmo/item/power/`)
@@ -137,6 +179,21 @@ public final class MyPower implements Power {
 `PowerBootstrap` (ClassGraph) auto-discovers and registers it. The `ID` constant is just for readability — the actual key is the `@PowerId` annotation value.
 
 `SkillTriggerData` is a **sealed interface** — adding a new trigger requires updating the `permits` clause.
+
+### Skill Gems (`mmo/gem/`)
+
+Equippable, fusable ability gems — the planned replacement for fixed classes (full design in `docs/skill-gem-reputation-system.md`). **Phases 1–4 are implemented (equip + effects + activation); fusion, drops and rank-gated slot unlocks are not yet built.**
+
+| File / package | Role |
+|---|---|
+| `GemType` | `ACTIF` (manual, cooldown) / `PASSIF` (always-on; may carry a `SkillTrigger` to fire on an event — triggered passives are not a third type). |
+| `GemDefinition` | Gem mechanics, keyed by the same id as the gem's `GameItem`: type, diminishing-returns `family`, and the `powerId`/params/cooldown/trigger. Passive *stat* gems carry no power — their effect is the GameItem's `StatMap`. |
+| `GemRegistry` / `GemBootstrap` | Registry + ClassGraph scan of `mmo/gem/gems` (runs each gem's static block, which registers both a `GameItem` in `ItemRegistry` and a `GemDefinition`). |
+| `GemTags` | `GEM_STATS` transient tag — the per-entity source of non-attribute passive stats; `StatUtils.getTotal` sums it. |
+| `GemLoadoutService` | The engine. 8 slots: `0,1=ACTIF · 2,3=PASSIF · 4-7=LIBRE`. Bakes attribute-backed passive stats (ATTACK/ARMOR/HEALTH/KNOCKBACK/KNOCKBACK_RES) as replaceable `AttributeModifier`s (key `holyngots:gem_*`); routes all other stats into `GEM_STATS`. Diminishing returns per family (100/60/30/15%). **Active activation (no modifier key):** the player's equipped actives form an ordered spell bar; the `n` rightmost hotbar keys cast them (n = active count, max 6). A `PlayerChangeHeldSlotEvent` in the spell zone is cancelled (keeps the weapon in hand) and fires the active; the left `9-n` slots stay normal item slots. Triggered passives fire on `EntityDamageEvent` / `EntityAttackEvent`. Per-gem cooldowns throughout. An action-bar reminder of the key→spell mapping shows on equip change / spawn / cast. `equip`/`unequip` gated on out-of-combat (`DamageTracker`, 8 s). `recompute` runs on `PlayerSpawnEvent` and every equip change. |
+| `ui/GemEquipGui` | CHEST_5_ROW panel: row 1 type headers, row 2 the 8 equip slots, rows 4-5 the gems found in the player's inventory. Cancel-all + route-by-slot (ShopGui model): click an inventory gem → equip; click an equipped slot → unequip. |
+
+Equipped gems persist on `PlayerData.equippedGems` (slot→gemId) + `PlayerData.unlockedGemSlots` (MVP: 8). Opened via the `gems` player-menu entry. Define a témoin gem by dropping a class in `mmo/gem/gems/` (assign `ID` inside the static block — see the static-block pitfall).
 
 ### Economy (`mmo/economy/`)
 
@@ -223,7 +280,7 @@ public final class MyMob {
 | Mode | Config | Use case |
 |---|---|---|
 | `MobAi.melee()` | `.attackSpeed(d)` `.attackDelay(t)` `.detectionRange(f)` | Zombies, wolves, basic melee |
-| `MobAi.ranged()` | `.projectile(EntityType)` `.attackDelay(t)` `.range(i)` `.desirableRange(i)` `.speed(d)` `.spread(d)` `.precision(0..1)` `.gravity(b)` | Archers, casters, anything firing projectiles. `precision(1)` = pinpoint, `precision(0)` = max scatter. Engagement range is auto-capped to the projectile's ballistic reach when `gravity` is on. |
+| `MobAi.ranged()` | `.projectile(EntityType)` `.aimTime(t)` `.attackDelay(t)` `.range(i)` `.desirableRange(i)` `.speed(d)` `.spread(d)` `.precision(0..1)` `.gravity(b)` `.shootWhileMoving(b)` | Archers, casters, anything firing projectiles. `precision(1)` = pinpoint, `precision(0)` = max scatter. Engagement range is auto-capped to the projectile's ballistic reach when `gravity` is on. By default the mob **stops to shoot** (`MobRangedAttackGoal` halts the navigator during the wind-up, fires, then resumes chasing during the cooldown) — `shootWhileMoving(true)` reverts to the classic kite-while-firing behaviour. `aimTime` controls how many ticks pass between the mob halting and the shot leaving the bow (default 20 = 1 s); `attackDelay` is the cooldown between two shots. |
 | `MobAi.telegraphed()` | `.range(d)` `.windup(t)` `.cooldown(t)` `.damageMultiplier(d)` `.detectionRange(f)` `.pathRefresh(d)` `.targets(Targets)` `.tracking(Tracking)` | Heavy hit-and-recover boss-style. `Targets`: `PLAYERS` / `ALL` / `HOSTILE` (no friendly fire on same archetype). `Tracking`: `LOCKED` / `WINDUP` (default) / `STRIKE` — controls how the strike direction follows the target during wind-up. |
 | `MobAi.passive()` | — | Standing sentries, doesn't engage |
 | `MobAi.custom(MobAiFactory)` | — | Build your own `EntityAIGroup` |
@@ -233,6 +290,12 @@ public final class MyMob {
 `MobSpawnService.applyStats()` writes the archetype's stat map to a `Tag.Transient` on the entity (`MobMetadataKeys.MOB_STATS`) **and** maps HEALTH/ATTACK/ARMOR/KNOCKBACK/KNOCKBACK_RES to their Minestom attributes. `StatUtils.getTotal(entity, stat)` reads from attributes first, then from the tag for stats with no vanilla counterpart (MAX_STABILITY, STABILITY_BREAK, resistances). This means all mob stats are honoured by `CombatEngine`.
 
 Spawning: via `MobSpawnService.spawn(archetype, instance, pos)` or zone-based `MobSpawningZoneService` (auto-init'd from `MobZoneBootstrap`).
+
+**Crowd-aware pathfinding** — every spawned `EntityCreature` gets a `CrowdAwareGroundNodeFollower` (set on the navigator in `MobSpawnService.applyAi()`). It overlays boid-style XZ separation against other mobs (1.6-block radius, mob-vs-mob only — players/items/projectiles ignored) on top of the path direction, then runs the combined vector through `CollisionUtils.handlePhysics` so 1-wide corridors and walls collapse the lateral nudge instead of pushing the mob into geometry. Effect: no more conga-line stacking, but mobs still close in on the target.
+
+**Aggro selector** (`AggroTargetSelector`) — four guards on top of nearest-player: LOS on first detection, leash at `2 × detectionRange`, an 8 s LOS-grace window, and an 8 s **pursuit re-acquire** that widens the search radius to the full leash distance just after the lock drops (prevents chases from collapsing when the mob briefly falls outside detection). The selector mirrors its lock onto `EntityCreature.setTarget()` so external systems (zone leash, admin AI visualisation) can observe aggro state — Minestom's Melee/Ranged goals call `findTarget()` directly and never set it themselves.
+
+**Zone leash** (`MobSpawningZoneService`) — every tick, mobs registered to a spawning zone that are outside their zone's radius **and** have no aggro target for ≥ 5 s are teleported back to a random in-zone position and fully healed. Mobs with an active target are never leashed — combat keeps priority over containment.
 
 ### Quests (`mmo/quest/`)
 
@@ -275,6 +338,40 @@ BlockInteractionHintService.unregisterAt(pos);
 
 Checks every 4 ticks (~200ms) per player. Position hints take priority over type hints.
 
+### Player menu (`mmo/player/menu/`)
+
+Repurpose of the vanilla **recipe book** panel (the knowledge-book button at the top-left of the survival inventory) as the player's main hub. Each `PlayerMenuEntry` registers a fake shapeless recipe in `RecipeManager`; the icon ItemStack is stamped with `PlayerMenuRegistry.ENTRY_TAG` so that `ClientPlaceRecipePacket` clicks route back to the entry via a `PlayerPacketEvent` listener (default ghost-recipe response is cancelled).
+
+Add a new entry by dropping a class in `mmo/player/menu/entries/`:
+
+```java
+public final class MyEntry implements PlayerMenuEntry {
+    public static final String ID;
+    static { ID = "my_entry"; PlayerMenuRegistry.register(new MyEntry()); }
+    @Override public String id() { return ID; }
+    @Override public ItemStack icon() { /* material + TextStyles name + lore */ }
+    @Override public void onClick(Player p) { /* open GUI, send message, ... */ }
+}
+```
+
+`PlayerMenuBootstrap` (ClassGraph) auto-discovers it, registers the recipe, and pushes the recipe book to the player on spawn. Current entries: `stats` (opens `StatsGui`), `active_quests` (opens `ActiveQuestsGui`), `gems` (opens `GemEquipGui`), `admin_panel` (opens `AdminPanelGui`), `scoreboard_config` (stub — action bar notice).
+
+Caveats: entries live in the `CRAFTING_MISC` recipe-book tab (no custom tab without forking Minestom); the recipe book is only visible when an inventory with a crafting grid is open (survival inv, crafting table, furnace).
+
+### Admin panel (`mmo/admin/`)
+
+In-memory dev toggles, opened via the `admin_panel` player-menu entry. State is per-player and reset on disconnect / server restart (nothing persists to `PlayerData`).
+
+| Toggle | Effect |
+|---|---|
+| Gamemode swap | Flips between `SURVIVAL` and `CREATIVE`. |
+| God mode | Cancels every incoming `EntityDamageEvent` for the player. |
+| Vanish | `setInvisible(true)` **and** `updateViewableRule(v -> false)` so the player is fully invisible (skin, name, equipment) to others — not just the translucent vanilla potion effect. |
+| Visu zones | Draws each `MobSpawningZone` ring (HAPPY_VILLAGER particles + END_ROD at the centre) — only to the opted-in viewer. |
+| Visu IA | Draws each `EntityCreature`'s path nodes (END_ROD), current path goal (SOUL_FIRE_FLAME), and current target (FLAME above head) — opt-in viewer only. |
+
+Particles run on a 5-tick (~250 ms) shared scheduler in `AdminVisualizationTick`. Adding a new toggle: add a `Set<UUID>` + getter/setter in `AdminToggleService`, a slot in `AdminPanelGui`, and (if visualised) a branch in `AdminVisualizationTick.tick()`. The panel UI uses `TextStyles.actionInv` / `dangerInv` for the on/off colouring.
+
 ### Projectiles (`mmo/projectile/`)
 
 `ProjectileLauncher` + `ProjectileLaunchConfig` provide a unified API to spawn projectiles with custom physics/damage. Used by ranged weapons and powers.
@@ -298,6 +395,7 @@ Checks every 4 ticks (~200ms) per player. Position hints take priority over type
 - **Events**: register on the most specific node available (`playerNode` > `gameNode`).
 - **Packages**: one concern per package. New content goes in the appropriate subpackage; ClassGraph will find it.
 - **No comments on obvious code.** Add a comment only when the *why* is non-obvious.
+- **CLAUDE.md is part of every change.** Before each commit that adds a new system, package, builder option, event-node, convention, item/mob/NPC/shop/power/command, or that changes a documented behaviour, update CLAUDE.md in the **same commit**. The relevant section table, current-content list, or convention bullet should reflect the change. If nothing in CLAUDE.md needs to move, the change probably wasn't user-visible — double-check before skipping.
 
 ---
 
@@ -309,7 +407,7 @@ Checks every 4 ticks (~200ms) per player. Position hints take priority over type
 `CURRENCY` (4): CopperCoin, SilverCoin, GoldCoin, VermeilCoin
 `AMMO` (2): MysticEssence, SteelArrowBundle
 `MATERIALS` (6): BanditCoin, BanditOrders, Bone, SunkenGuardianEmber, WolfFang, WolfPelt
-`DEV` (5): BlinkRune, EmberTotem, StatsGrimoire, StormrunnerSigil, WindstepCharm
+`DEV` (4): BlinkRune, EmberTotem, StormrunnerSigil, WindstepCharm
 
 ### Mobs (`mmo/mob/archetype/archetypes/`)
 BanditArcher, BanditSkirmisher, BanditSlinger, CultPyromancer, ForestWolf, KnightZombie, SunkenGuardian, TidalTrident
@@ -321,7 +419,12 @@ Blacksmith (has shop), Guide, Hunter, Priest, Wizard
 BlacksmithShop
 
 ### Powers (`mmo/item/power/powers/`)
-`core:dash`, `core:teleport`, `core:ignite_burst`, `core:frenzy_buff`, `core:bulwark_shield`, `core:stats_display`, `currency:deposit`
+`core:dash`, `core:teleport`, `core:ignite_burst`, `core:frenzy_buff`, `core:bulwark_shield`, `currency:deposit`, `gem:bulwark` (temp ARMOR + particles), `gem:frenzy` (temp ATTACK/speed under low HP + particles)
+
+> Gem actives use **stat-based** powers, not vanilla potion effects: the custom combat engine reads `StatType` via `StatUtils`, so RESISTANCE/STRENGTH/SPEED potions are inert. Temporary buffs apply refresh-safe `AttributeModifier`s through `GemBuffs` (`mmo/gem/`).
+
+### Gems (`mmo/gem/gems/`)
+`gem_dash` (actif/mobilité), `gem_ember` (actif/feu), `gem_bulwark` (actif/défense), `gem_vigor` (passif PV+armure), `gem_predator` (passif crit+vol de vie+attaque), `gem_second_wind` (passif déclenché — frénésie quand touché)
 
 ### Commands (`mmo/commands/`)
 `/giveitem`, `/gamemode`, `/stop`, `/teleport`, `/quests`, `/setquest`, `/removequest`, `/advancementui`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`
@@ -351,6 +454,8 @@ JSON-persisted at `playerdata/games/<uuid>.json` via GSON. Public fields:
 | `currency` | `long` | Wallet in copper units |
 | `questCounters` | `Map<String, Integer>` | Generic counters keyed by quest |
 | `questCooldowns` | `Map<String, Long>` | Repeatable-quest completion timestamps |
+| `equippedGems` | `Map<Integer, String>` | Loadout slot (0–7) → gem id |
+| `unlockedGemSlots` | `int` | Unlocked gem slots (MVP 8; later rank-driven) |
 
 Helpers: `getQuestCounter`, `setQuestCounter`, `incrementQuestCounter`, `hasCompletedQuest`, `hasFailedQuest`, `hasReachedQuestStep`.
 

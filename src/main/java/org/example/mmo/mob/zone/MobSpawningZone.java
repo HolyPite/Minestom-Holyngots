@@ -118,6 +118,12 @@ public final class MobSpawningZone {
         return spawns;
     }
 
+    public boolean isOutside(Pos position) {
+        double dx = position.x() - center.x();
+        double dz = position.z() - center.z();
+        return (dx * dx + dz * dz) > (radius * radius);
+    }
+
     public boolean handleDeath(UUID uuid, long now) {
         for (ZoneSlot slot : slots) {
             if (slot.handleDeath(uuid, now, respawnDelayMillis)) {
@@ -127,7 +133,7 @@ public final class MobSpawningZone {
         return false;
     }
 
-    private Pos randomPosition() {
+    Pos randomPosition() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double distance = Math.sqrt(random.nextDouble()) * radius;
         double angle = random.nextDouble() * Math.PI * 2;

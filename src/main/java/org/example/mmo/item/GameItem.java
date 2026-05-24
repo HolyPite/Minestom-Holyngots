@@ -48,6 +48,7 @@ public final class GameItem {
     public final Material material;
     public final StatMap stats;
     public final List<String> story;
+    public final List<String> effect;
     public final int maxStack;
     public final boolean questItem;
     public final ProjectileOptions projectileOptions;
@@ -69,6 +70,7 @@ public final class GameItem {
         this.material = builder.material;
         this.stats = builder.stats;
         this.story = List.copyOf(builder.story);
+        this.effect = List.copyOf(builder.effect);
         this.maxStack = builder.maxStack;
         this.questItem = builder.questItem;
         this.projectileOptions = builder.projectileOptions;
@@ -159,6 +161,15 @@ public final class GameItem {
             line = line.append(Component.text(valueStr, color));
             lore.add(line);
         });
+
+        if (!effect.isEmpty()) {
+            lore.add(Component.empty());
+            lore.add(Component.text("Effet", NamedTextColor.AQUA).decorate(TextDecoration.BOLD));
+            for (String entry : effect) {
+                lore.add(Component.text(" - " + entry, NamedTextColor.GRAY)
+                        .decoration(TextDecoration.ITALIC, false));
+            }
+        }
 
         if (projectileOptions != null) {
             lore.add(Component.empty());
@@ -375,6 +386,7 @@ public final class GameItem {
         private Material material = Material.STICK;
         private final StatMap stats = new StatMap();
         private List<String> story = Collections.emptyList();
+        private List<String> effect = Collections.emptyList();
         private int maxStack = 64;
         private boolean questItem = false;
         private ProjectileOptions projectileOptions;
@@ -451,6 +463,12 @@ public final class GameItem {
 
         public Builder story(List<String> lines) {
             this.story = List.copyOf(lines);
+            return this;
+        }
+
+        /** A clear, value-bearing effect description, rendered as an "Effet" lore section. */
+        public Builder effect(String... lines) {
+            this.effect = Arrays.asList(lines);
             return this;
         }
 

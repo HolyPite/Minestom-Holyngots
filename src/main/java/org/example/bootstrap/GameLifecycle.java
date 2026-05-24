@@ -11,6 +11,7 @@ import net.minestom.server.event.trait.EntityEvent;
 import net.minestom.server.event.trait.InventoryEvent;
 import net.minestom.server.event.trait.PlayerEvent;
 import net.minestom.server.instance.Instance;
+import org.example.mmo.admin.AdminToggleService;
 import org.example.mmo.commands.CommandRegister;
 import org.example.mmo.commands.NpcDialogCommand;
 import org.example.mmo.commands.NpcInteractionCommand;
@@ -18,9 +19,11 @@ import org.example.mmo.player.data.JsonPlayerDataRepository;
 import org.example.mmo.player.data.PlayerDataService;
 import org.example.mmo.combat.CombatListener;
 import org.example.mmo.combat.history.DamageTracker;
-import org.example.mmo.combat.ui.CombatBossBarService;
+import org.example.mmo.combat.ui.MobHealthBarService;
 import org.example.mmo.dev.QuestEntitySpawner;
 import org.example.mmo.dev.advancementui.AdvancementUiService;
+import org.example.mmo.gem.GemBootstrap;
+import org.example.mmo.gem.GemLoadoutService;
 import org.example.mmo.inventory.InventoryListener;
 import org.example.mmo.item.ItemBootstrap;
 import org.example.mmo.item.ItemEventsCustom;
@@ -34,14 +37,19 @@ import org.example.mmo.mob.zone.MobSpawningZoneService;
 import org.example.mmo.mob.zone.MobZoneBootstrap;
 import org.example.mmo.npc.dialog.NpcDialogService;
 import org.example.mmo.player.PlayerQuestListener;
+import org.example.mmo.player.menu.PlayerMenuBootstrap;
 import org.example.mmo.world.BlockInteractionHintService;
+import org.example.mmo.world.FireDecayService;
 import org.example.mmo.world.WorldInteractionBootstrap;
 import org.example.mmo.quest.QuestManager;
 import org.example.mmo.quest.registry.QuestBootstrap;
 import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.respawn.RespawnStoneService;
 import org.example.mmo.combat.CombatProjectileListener;
-import org.example.mmo.combat.ui.CombatBossBarService;
+import org.example.mmo.combat.mechanic.EquipmentStatsService;
+import org.example.mmo.combat.mechanic.FireBurnService;
+import org.example.mmo.combat.mechanic.HeartbeatService;
+import org.example.mmo.combat.mechanic.HpRegenService;
 import org.example.mmo.combat.mechanic.StaminaManager;
 import org.example.mmo.combat.mechanic.StabilityManager;
 import java.util.Objects;
@@ -93,11 +101,16 @@ public final class GameLifecycle {
         mobSpawningZoneService.init(entityNode);
         CombatListener.init(gameNode);
         CombatProjectileListener.init(gameNode);
-        CombatBossBarService.init(gameNode, playerNode);
+        MobHealthBarService.init(gameNode);
         
         // Mechanics
+        EquipmentStatsService.init(gameNode);
         StaminaManager.init(gameNode);
         StabilityManager.init(gameNode);
+        FireBurnService.init(gameNode);
+        HpRegenService.init();
+        HeartbeatService.init();
+        GemLoadoutService.init(gameNode);
         PowerBootstrap.init();
         ItemEventsGlobal.init(gameNode);
         ItemEventsCustom.init(gameNode);
@@ -110,6 +123,7 @@ public final class GameLifecycle {
         AdvancementUiService.init(globalEvents, instances);
         BlockInteractionHintService.init(entityNode);
         WorldInteractionBootstrap.init();
+        FireDecayService.init();
 
         CommandRegister.init();
         CommandManager commandManager = MinecraftServer.getCommandManager();
@@ -117,12 +131,17 @@ public final class GameLifecycle {
         commandManager.register(new NpcDialogCommand());
 
         ItemBootstrap.init();
+        GemBootstrap.init();
         QuestBootstrap.init();
         NpcBootstrap.init();
         MobBootstrap.init();
         MobZoneBootstrap.init(instances, mobSpawningZoneService);
 
         QuestEntitySpawner.spawnPersistentEntities(instances);
+
+        PlayerMenuBootstrap.init(gameNode, playerNode);
+
+        AdminToggleService.init(gameNode, mobSpawningZoneService);
     }
 
     public EventNode<Event> gameNode() {

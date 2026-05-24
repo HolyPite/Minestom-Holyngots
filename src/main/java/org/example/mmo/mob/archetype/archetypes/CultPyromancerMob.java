@@ -26,7 +26,13 @@ public final class CultPyromancerMob {
                     .speed(0.8)
                     .precision(0.93)
                     .gravity(false))
-            .skill(MobSkills.ignite(3.1, -1.0, Duration.ofSeconds(8), SkillTrigger.ENTITY_TICK))
+            .skill(MobSkills.ignite(3.1, -1.0,
+                    160,            // lifetime_ticks  — fire patch lasts 8 s
+                    100,            // ignite_ticks    — walkers burn for 5 s
+                    4.0,            // tick_damage     — 4 FIRE dmg per tick (pre-RES_FIRE)
+                    20,             // tick_interval   — 1 s between ticks
+                    0.4,            // place_chance    — ~40% of eligible blocks get fire (patchy)
+                    Duration.ofSeconds(8), SkillTrigger.ENTITY_TICK))
             .loot(BanditArcherLoot.TABLE)
             .register();
 

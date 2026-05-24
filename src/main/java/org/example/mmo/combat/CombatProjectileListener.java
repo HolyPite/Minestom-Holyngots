@@ -11,8 +11,12 @@ import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.projectile.ProjectileCollideWithEntityEvent;
 import net.minestom.server.tag.Tag;
+import org.example.mmo.admin.AdminToggleService;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
+import org.example.mmo.combat.ui.CombatFx;
+import org.example.mmo.combat.ui.FloatingCombatText;
+import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.KnockbackUtils;
 import org.example.mmo.commands.DebugCombatCommand;
@@ -40,6 +44,13 @@ public class CombatProjectileListener {
 
             // Invulnerability check
             if (victim.isInvulnerable()) return;
+
+            // God mode: swallow the projectile so it doesn't clip through, then bail out
+            // before damage / KB are applied.
+            if (victim instanceof Player p && AdminToggleService.isGod(p)) {
+                projectile.remove();
+                return;
+            }
 
             double baseDamage = projectile.getBaseDamage();
             boolean isCritical = false;
@@ -91,6 +102,12 @@ public class CombatProjectileListener {
 
             // Apply damage
             Damage damage = Damage.fromEntity(attacker, (float) result.damage());
+
+            // Projectiles have no charge cycle — quality is always NORMAL; crit overlay still applies.
+            FloatingCombatText.showDamage(victim, (float) result.damage(),
+                    type, element, HitQuality.NORMAL, result.isCrit());
+            CombatFx.playImpact(victim.getInstance(), victim.getPosition(), type, element, result.isCrit());
+
             victim.damage(damage);
             
             // Remove projectile on hit (usually handled by the event, but good to ensure)

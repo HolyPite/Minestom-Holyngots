@@ -38,6 +38,14 @@ public class PlayerData {
      */
     public Map<String, Long> questCooldowns = new HashMap<>();
 
+    /**
+     * Equipped skill gems, keyed by loadout slot index (0..7). Value is the gem id
+     * (which is also its {@link org.example.mmo.item.GameItem} id). See GemLoadoutService for slot layout.
+     */
+    public Map<Integer, String> equippedGems = new HashMap<>();
+    /** Number of unlocked gem slots. MVP: all 8 open; later driven by rank/ritual progression. */
+    public int unlockedGemSlots = 8;
+
     public PlayerData() {}
 
     public PlayerData(UUID uuid) {

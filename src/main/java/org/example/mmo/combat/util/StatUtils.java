@@ -7,6 +7,7 @@ import net.minestom.server.item.ItemStack;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemUtils;
 import org.example.mmo.item.datas.StatType;
+import org.example.mmo.gem.GemTags;
 import org.example.mmo.mob.MobMetadataKeys;
 
 import java.util.Map;
@@ -34,10 +35,13 @@ public final class StatUtils {
         int sum = 0;
         sum += fromAttribute(ent, type);
         sum += fromMobStats(ent, type);
-        sum += fromStack(ent.getItemInMainHand(), type);
-        sum += fromStack(ent.getItemInOffHand(),  type);
-        for (EquipmentSlot slot : EquipmentSlot.armors())
-            sum += fromStack(ent.getEquipment(slot), type);
+        sum += fromGemStats(ent, type);
+        if (type != StatType.HEALTH) {
+            sum += fromStack(ent.getItemInMainHand(), type);
+            sum += fromStack(ent.getItemInOffHand(),  type);
+            for (EquipmentSlot slot : EquipmentSlot.armors())
+                sum += fromStack(ent.getEquipment(slot), type);
+        }
 
         if (type.kind == StatType.ValueKind.PERCENT && sum < -99) sum =-99;
         if (type.kind == StatType.ValueKind.PROBA && sum < 0) sum = 0;
@@ -72,6 +76,19 @@ public final class StatUtils {
     private static int fromMobStats(LivingEntity ent, StatType type) {
         if (ATTR_MAP.containsKey(type)) return 0;
         Map<StatType, Double> stats = ent.getTag(MobMetadataKeys.MOB_STATS);
+        if (stats == null) return 0;
+        Double value = stats.get(type);
+        return value == null ? 0 : (int) Math.round(value);
+    }
+
+    /**
+     * Non-attribute gem stats (crit, lifesteal, resistances, …). Attribute-backed gem stats are
+     * baked into the entity's attributes by GemLoadoutService, so they are skipped here to avoid
+     * double counting.
+     */
+    private static int fromGemStats(LivingEntity ent, StatType type) {
+        if (ATTR_MAP.containsKey(type)) return 0;
+        Map<StatType, Double> stats = ent.getTag(GemTags.GEM_STATS);
         if (stats == null) return 0;
         Double value = stats.get(type);
         return value == null ? 0 : (int) Math.round(value);

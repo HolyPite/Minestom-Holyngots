@@ -1,11 +1,15 @@
 package org.example.mmo.mob.zone;
 
 import net.minestom.server.MinecraftServer;
+import net.minestom.server.coordinate.Pos;
+import net.minestom.server.entity.EntityCreature;
+import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.event.entity.EntityDeathEvent;
 import net.minestom.server.event.trait.EntityEvent;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.timer.Task;
 import net.minestom.server.timer.TaskSchedule;
+import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.mob.MobInstance;
 import org.example.mmo.mob.MobSpawnService;
 import org.example.mmo.mob.zone.MobSpawningZone.ZoneSlot;
@@ -29,7 +33,10 @@ public final class MobSpawningZoneService {
     private final MobSpawnService spawnService;
     private final Map<String, MobSpawningZone> zones = new ConcurrentHashMap<>();
     private final Map<UUID, ZoneHandle> mobIndex = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> strayLostAggroSince = new ConcurrentHashMap<>();
     private Task tickTask;
+
+    private static final long LEASH_RETURN_DELAY_MS = 5_000L;
 
     public MobSpawningZoneService(MobSpawnService spawnService) {
         this.spawnService = spawnService;
@@ -51,6 +58,7 @@ public final class MobSpawningZoneService {
         }
         zones.clear();
         mobIndex.clear();
+        strayLostAggroSince.clear();
     }
 
     public void registerZone(MobSpawningZone zone) {
@@ -90,6 +98,40 @@ public final class MobSpawningZoneService {
                 mobIndex.put(instance.entityUuid(), new ZoneHandle(zone, spawn.slot()));
             }
         }
+        leashStrayMobs(now);
+        strayLostAggroSince.keySet().retainAll(mobIndex.keySet());
+    }
+
+    private void leashStrayMobs(long now) {
+        for (Map.Entry<UUID, ZoneHandle> entry : mobIndex.entrySet()) {
+            UUID uuid = entry.getKey();
+            ZoneHandle handle = entry.getValue();
+            spawnService.get(uuid)
+                    .flatMap(MobInstance::resolveEntity)
+                    .ifPresentOrElse(
+                            entity -> tryReturnHome(uuid, entity, handle.zone, now),
+                            () -> strayLostAggroSince.remove(uuid));
+        }
+    }
+
+    private void tryReturnHome(UUID uuid, LivingEntity entity, MobSpawningZone zone, long now) {
+        if (entity.isRemoved() || entity.isDead()
+                || entity.getInstance() != zone.instance()
+                || !(entity instanceof EntityCreature creature)
+                || creature.getTarget() != null
+                || !zone.isOutside(entity.getPosition())) {
+            strayLostAggroSince.remove(uuid);
+            return;
+        }
+
+        Long since = strayLostAggroSince.putIfAbsent(uuid, now);
+        long start = since != null ? since : now;
+        if (now - start < LEASH_RETURN_DELAY_MS) return;
+
+        Pos home = zone.randomPosition();
+        creature.teleport(home);
+        entity.setHealth(HealthUtils.resolveMaxHealth(entity));
+        strayLostAggroSince.remove(uuid);
     }
 
     private void handleEntityDeath(EntityDeathEvent event) {

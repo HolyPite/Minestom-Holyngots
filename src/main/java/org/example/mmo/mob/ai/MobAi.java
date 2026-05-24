@@ -8,11 +8,11 @@ import net.minestom.server.entity.ai.EntityAIGroup;
 import net.minestom.server.entity.ai.EntityAIGroupBuilder;
 import net.minestom.server.entity.ai.goal.FollowTargetGoal;
 import net.minestom.server.entity.ai.goal.MeleeAttackGoal;
+import net.minestom.server.utils.time.TimeUnit;
 import net.minestom.server.entity.ai.goal.RandomLookAroundGoal;
 import net.minestom.server.entity.ai.goal.RandomStrollGoal;
-import net.minestom.server.entity.ai.goal.RangedAttackGoal;
-import net.minestom.server.utils.time.TimeUnit;
 import org.example.mmo.mob.MobAiFactory;
+import org.example.mmo.mob.ai.goal.MobRangedAttackGoal;
 import org.example.mmo.mob.ai.goal.TelegraphedAttackGoal;
 import org.example.mmo.mob.ai.target.AggroTargetSelector;
 import org.example.mmo.projectile.ProjectileLaunchConfig;
@@ -100,14 +100,22 @@ public final class MobAi {
         private static final double MAX_SPREAD = 0.30;
 
         private EntityType projectile = EntityType.ARROW;
+        private int aimTime = 20;
         private int attackDelay = 50;
         private int attackRange = 28;
         private int desirableRange = 14;
         private double projectileSpeed = 1.0;
         private double projectileSpread = 0.05;
         private boolean gravity = true;
+        private boolean shootWhileMoving = false;
 
         public Ranged projectile(EntityType type) { this.projectile = type; return this; }
+        /**
+         * Ticks between the mob stopping (entering the firing stance) and the projectile leaving the bow.
+         * Default 20 (1 s). Only meaningful when {@code shootWhileMoving} is false — when the mob
+         * keeps moving while shooting, this is the in-motion charge time before each shot.
+         */
+        public Ranged aimTime(int ticks) { this.aimTime = ticks; return this; }
         public Ranged attackDelay(int ticks) { this.attackDelay = ticks; return this; }
         public Ranged range(int blocks) { this.attackRange = blocks; return this; }
         public Ranged desirableRange(int blocks) { this.desirableRange = blocks; return this; }
@@ -124,6 +132,12 @@ public final class MobAi {
             return this;
         }
         public Ranged gravity(boolean g) { this.gravity = g; return this; }
+        /**
+         * Allow the mob to keep moving while it winds up and fires. Default {@code false}:
+         * the mob halts its navigator during the wind-up so the shot is taken from a
+         * stationary stance, then resumes chasing during the cooldown.
+         */
+        public Ranged shootWhileMoving(boolean b) { this.shootWhileMoving = b; return this; }
 
         @Override
         public EntityAIGroup build(LivingEntity entity) {
@@ -132,27 +146,26 @@ public final class MobAi {
             int resolvedAttack = Math.min(Math.max(attackRange, desirableRange), ballisticReach);
             int resolvedDesirable = Math.min(desirableRange, resolvedAttack);
 
-            RangedAttackGoal goal = new RangedAttackGoal(
+            MobRangedAttackGoal goal = new MobRangedAttackGoal(
                     creature,
+                    aimTime,
                     attackDelay,
                     resolvedAttack,
                     resolvedDesirable,
-                    true,
                     projectileSpeed,
                     projectileSpread,
-                    TimeUnit.SERVER_TICK
+                    shootWhileMoving,
+                    (shooter, targetPos, power, spread) -> {
+                        if (shooter.isDead() || shooter.isRemoved()) return;
+                        Pos aim = gravity ? compensateForGravity(shooter.getPosition(), targetPos, power) : targetPos;
+                        ProjectileLaunchConfig config = ProjectileLaunchConfig.builder(projectile)
+                                .speed(power)
+                                .spread(spread)
+                                .hasGravity(gravity)
+                                .build();
+                        ProjectileLauncher.launchTowards(shooter, aim, config);
+                    }
             );
-            goal.setProjectileGenerator((shooter, targetPos, power, spread) -> {
-                // RangedAttackGoal doesn't guard against a dead shooter — we do it here.
-                if (shooter.isDead() || shooter.isRemoved()) return;
-                Pos aim = gravity ? compensateForGravity(shooter.getPosition(), targetPos, power) : targetPos;
-                ProjectileLaunchConfig config = ProjectileLaunchConfig.builder(projectile)
-                        .speed(power)
-                        .spread(spread)
-                        .hasGravity(gravity)
-                        .build();
-                ProjectileLauncher.launchTowards(shooter, aim, config);
-            });
             return new EntityAIGroupBuilder()
                     .addGoalSelector(new RandomLookAroundGoal(creature, 2))
                     .addGoalSelector(goal)
