@@ -1,7 +1,6 @@
 package org.example.mmo.mob.projectile;
 
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.ServerFlag;
 import net.minestom.server.collision.Aerodynamics;
 import net.minestom.server.collision.BoundingBox;
 import net.minestom.server.collision.CollisionUtils;
@@ -144,7 +143,7 @@ public abstract class AbstractMobProjectile extends EntityProjectile implements 
         final Block.Getter chunkCache = new ChunkCache(instance, currentChunk);
         PhysicsResult result = computePhysics(
                 position,
-                velocity.div(ServerFlag.SERVER_TICKS_PER_SECOND),
+                velocity.div(MinecraftServer.TICK_PER_SECOND),
                 chunkCache,
                 getAerodynamics()
         );
@@ -158,7 +157,7 @@ public abstract class AbstractMobProjectile extends EntityProjectile implements 
 
         if (!result.hasCollision()) {
             velocity = previousPhysicsResult.newVelocity()
-                    .mul(ServerFlag.SERVER_TICKS_PER_SECOND)
+                    .mul(MinecraftServer.TICK_PER_SECOND)
                     .mul(0.99);
         }
 
@@ -251,7 +250,7 @@ public abstract class AbstractMobProjectile extends EntityProjectile implements 
         this.position = posBefore.withX(hitPos.x()).withY(hitPos.y()).withZ(hitPos.z());
         MinecraftServer.getSchedulerManager().scheduleNextTick(this::synchronizePosition);
 
-        callBlockCollisionEvent(Pos.fromPoint(hitPos), hitBlock);
+        callBlockCollisionEvent(hitPos.asPos(), hitBlock);
         BlockHandler handler = hitBlock.handler();
         if (handler != null) {
             handler.onTouch(new BlockHandler.Touch(hitBlock, instance, hitPos, this));
@@ -261,7 +260,7 @@ public abstract class AbstractMobProjectile extends EntityProjectile implements 
     }
 
     protected boolean handleEntityCollision(EntityCollisionResult result, Point hitPos, Pos posBefore) {
-        return callEntityCollisionEvent(Pos.fromPoint(hitPos), result.entity());
+        return callEntityCollisionEvent(hitPos.asPos(), result.entity());
     }
 
     protected abstract @NotNull Vec updateVelocity(@NotNull Pos entityPosition,

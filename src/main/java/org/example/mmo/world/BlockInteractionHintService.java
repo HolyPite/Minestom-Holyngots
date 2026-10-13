@@ -98,7 +98,7 @@ public final class BlockInteractionHintService {
             int bx = (int) Math.floor(ex + dir.x() * t);
             int by = (int) Math.floor(ey + dir.y() * t);
             int bz = (int) Math.floor(ez + dir.z() * t);
-            if (!instance.getBlock(bx, by, bz).isAir()) {
+            if (!instance.getBlock(bx, by, bz).air()) {
                 return new Vec(bx, by, bz);
             }
         }

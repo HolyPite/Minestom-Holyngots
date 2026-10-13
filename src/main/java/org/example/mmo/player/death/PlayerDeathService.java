@@ -147,7 +147,7 @@ public final class PlayerDeathService {
     }
 
     private static boolean isAir(Instance instance, Pos base, int dy) {
-        return instance.getBlock(base.blockX(), base.blockY() + dy, base.blockZ()).isAir();
+        return instance.getBlock(base.blockX(), base.blockY() + dy, base.blockZ()).air();
     }
 
     private static void startDeathSequence(Player player, Damage cause) {

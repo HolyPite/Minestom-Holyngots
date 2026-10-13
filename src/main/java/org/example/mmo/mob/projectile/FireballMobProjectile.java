@@ -2,7 +2,7 @@ package org.example.mmo.mob.projectile;
 
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.MinecraftServer;
 import net.minestom.server.collision.Aerodynamics;
 import net.minestom.server.coordinate.Point;
 import net.minestom.server.coordinate.Pos;
@@ -65,7 +65,7 @@ public final class FireballMobProjectile extends AbstractMobProjectile {
             return;
         }
 
-        double mul = ServerFlag.SERVER_TICKS_PER_SECOND * power;
+        double mul = MinecraftServer.TICK_PER_SECOND * power;
         Vec velocity = new Vec(dx * mul, dy * mul * 0.9, dz * mul);
 
         setInstance(instance, new Pos(from.x(), from.y() - this.boundingBox.height() / 2, from.z(), yaw, pitch))

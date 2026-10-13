@@ -273,7 +273,7 @@ public class TKit {
     // Teste si tous les blocs d'une liste sont de l'air
     public static boolean areAllBlocksAir(List<Block> blocks) {
         for (Block block : blocks) {
-            if (!block.isAir()) return false;
+            if (!block.air()) return false;
         }
         return true;
     }
@@ -284,7 +284,7 @@ public class TKit {
         int y = (int) Math.floor(pos.y()) - 1;
         int z = (int) Math.floor(pos.z());
         Block block = instance.getBlock(x, y, z);
-        return block.isAir() ? null : block;
+        return block.air() ? null : block;
     }
 
     // Envoie un message au joueur le plus proche d’une position
@@ -407,7 +407,7 @@ public class TKit {
 
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (BlockWithPosition b : sphere) {
-            if (b.block().isAir()) continue;
+            if (b.block().air()) continue;
             if (rnd.nextDouble() > probabilité) continue;
 
             inst.setBlock(b.x(), b.y(), b.z(), Block.AIR);

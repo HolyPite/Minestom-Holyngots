@@ -2,7 +2,7 @@ package org.example.mmo.mob.projectile;
 
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.MinecraftServer;
 import net.minestom.server.collision.Aerodynamics;
 import net.minestom.server.collision.BoundingBox;
 import net.minestom.server.coordinate.Point;
@@ -23,7 +23,7 @@ import org.jetbrains.annotations.NotNull;
 public final class ArrowMobProjectile extends AbstractMobProjectile {
 
     private static final BoundingBox SMALL_BOUNDING_BOX = new BoundingBox(0.01, 0.01, 0.01);
-    private static final BoundingBox REGULAR_BOUNDING_BOX = EntityType.ARROW.registry().boundingBox();
+    private static final BoundingBox REGULAR_BOUNDING_BOX = EntityType.ARROW.boundingBox();
 
     private boolean critical;
     private boolean firstTick = true;
@@ -52,7 +52,7 @@ public final class ArrowMobProjectile extends AbstractMobProjectile {
         updatePosition(time);
         Pos now = getPosition();
 
-        Vec diff = Vec.fromPoint(now.sub(before));
+        Vec diff = now.sub(before).asVec();
         float yaw = (float) Math.toDegrees(Math.atan2(diff.x(), diff.z()));
         float pitch = (float) Math.toDegrees(Math.atan2(diff.y(),
                 Math.sqrt(diff.x() * diff.x() + diff.z() * diff.z())));
@@ -99,7 +99,7 @@ public final class ArrowMobProjectile extends AbstractMobProjectile {
             return;
         }
 
-        double mul = ServerFlag.SERVER_TICKS_PER_SECOND * power;
+        double mul = MinecraftServer.TICK_PER_SECOND * power;
         Vec velocity = new Vec(dx * mul, dy * mul * 0.9, dz * mul);
 
         setInstance(instance, new Pos(from.x(), from.y(), from.z(), yaw, pitch))
@@ -131,7 +131,7 @@ public final class ArrowMobProjectile extends AbstractMobProjectile {
                     0.0);
         }
         double drag = entityOnGround
-                ? blockGetter.getBlock(entityPosition.sub(0.0, 0.5000001, 0.0)).registry().friction()
+                ? blockGetter.getBlock(entityPosition.sub(0.0, 0.5000001, 0.0)).friction()
                 * aerodynamics.horizontalAirResistance()
                 : aerodynamics.horizontalAirResistance();
         double gravity = entityFlying ? 0.0 : aerodynamics.gravity();

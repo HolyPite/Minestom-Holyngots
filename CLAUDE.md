@@ -1,6 +1,6 @@
 # Minestom-Holyngots — CLAUDE.md
 
-Action-RPG MMO server built on [Minestom](https://github.com/Minestom/Minestom) (2025.10.18, Minecraft 1.21.10), Java 25, Gradle.
+Action-RPG MMO server built on [Minestom](https://github.com/Minestom/Minestom) (2026.10.07, Minecraft 26.2), Java 25, Gradle 9.8.1.
 
 ---
 

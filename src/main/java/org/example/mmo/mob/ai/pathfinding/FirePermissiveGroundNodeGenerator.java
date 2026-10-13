@@ -53,7 +53,7 @@ public final class FirePermissiveGroundNodeGenerator extends GroundNodeGenerator
     @Override
     public boolean canMoveTowards(Block.Getter getter, Point start, Point end, BoundingBox boundingBox) {
         final Block block = getter.getBlock(end);
-        if (!block.isAir() && !block.compare(Block.FIRE) && !block.compare(Block.SOUL_FIRE)) return false;
+        if (!block.air() && !block.compare(Block.FIRE) && !block.compare(Block.SOUL_FIRE)) return false;
         final Point diff = end.sub(start);
         final PhysicsResult res = CollisionUtils.handlePhysics(getter, boundingBox,
                 start.asPos(), diff.asVec(), null, false);

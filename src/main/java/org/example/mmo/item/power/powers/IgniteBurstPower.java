@@ -61,12 +61,12 @@ public final class IgniteBurstPower implements Power {
                     int y = centerY + dy;
                     int z = centerZ + dz;
                     Block current = instance.getBlock(x, y, z);
-                    if (!current.isAir()) {
+                    if (!current.air()) {
                         continue;
                     }
                     // Only ignite over a solid block — prevents fire on water, leaves, plants, etc.
                     Block below = instance.getBlock(x, y - 1, z);
-                    if (!below.isSolid()) {
+                    if (!below.solid()) {
                         continue;
                     }
                     if (placeChance < 1.0 && ThreadLocalRandom.current().nextDouble() >= placeChance) {

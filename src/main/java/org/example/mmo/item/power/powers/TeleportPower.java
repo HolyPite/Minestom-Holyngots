@@ -77,7 +77,7 @@ public final class TeleportPower implements Power {
         int bz = (int) Math.floor(z);
         Block feet = instance.getBlock(bx, by, bz);
         Block head = instance.getBlock(bx, by + 1, bz);
-        if (feet.isSolid() || head.isSolid()) return null;
+        if (feet.solid() || head.solid()) return null;
         return new Pos(x, y, z, current.yaw(), current.pitch());
     }
 

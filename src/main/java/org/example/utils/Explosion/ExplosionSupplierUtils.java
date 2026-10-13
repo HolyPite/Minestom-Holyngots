@@ -67,7 +67,7 @@ public class ExplosionSupplierUtils {
                             ThreadLocalRandom rnd = ThreadLocalRandom.current();
 
                             for (BlockWithPosition b : sphere) {
-                                if (b.block().isAir() || b.block() == Block.BEDROCK) continue;
+                                if (b.block().air() || b.block() == Block.BEDROCK) continue;
 
                                 double distSq = TKit.distanceSquared(center, b.pos()); // util qui renvoie Vec d'un bloc
                                 double dist   = Math.sqrt(distSq);
@@ -125,8 +125,8 @@ public class ExplosionSupplierUtils {
                                     int fz = (int) p.z();
 
                                     // vérifie qu’il y a de l’air ici et un bloc solide dessous
-                                    if (instance.getBlock(fx, fy, fz).isAir() &&
-                                            !instance.getBlock(fx, fy - 1, fz).isAir() &&
+                                    if (instance.getBlock(fx, fy, fz).air() &&
+                                            !instance.getBlock(fx, fy - 1, fz).air() &&
                                             instance.getBlock(fx, fy - 1, fz) != Block.FIRE) {
 
                                         instance.setBlock(fx, fy, fz, Block.FIRE);

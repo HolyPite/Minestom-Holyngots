@@ -22,8 +22,10 @@ public final class InstanceBootstrap {
     }
 
     private InstanceContainer createInstance(String worldFolder) {
+        // Legacy (Path) loader reads <world>/region; the non-deprecated (Path, Key) one expects the
+        // 26.x layout <world>/dimensions/<ns>/<dim>/region — switch once the worlds are migrated.
         InstanceContainer instance = MinecraftServer.getInstanceManager()
-                .createInstanceContainer(new AnvilLoader(worldFolder));
+                .createInstanceContainer(new AnvilLoader(java.nio.file.Path.of(worldFolder)));
 
         instance.setGenerator(u -> u.modifier().fillHeight(0, 40, Block.GRASS_BLOCK));
         instance.setChunkSupplier(LightingChunk::new);

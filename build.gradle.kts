@@ -2,7 +2,7 @@ import org.gradle.api.tasks.compile.JavaCompile
 
 plugins {
     id("java")
-    id("com.gradleup.shadow") version "8.3.0"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "org.example"
@@ -13,11 +13,13 @@ repositories {
 }
 
 dependencies {
-    implementation("net.minestom:minestom:2025.10.18-1.21.10")
-    implementation("org.slf4j:slf4j-simple:2.0.14")
-    implementation("io.github.classgraph:classgraph:4.8.163")
-    implementation("com.google.code.gson:gson:2.10.1")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    implementation("net.minestom:minestom:2026.10.07-26.2")
+    implementation("org.slf4j:slf4j-simple:2.0.17")
+    implementation("io.github.classgraph:classgraph:4.8.198")
+    implementation("com.google.code.gson:gson:2.14.0")
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
