@@ -7,7 +7,7 @@ Le combat actuel se joue sur le **timing de la frappe** (charge, `HitQuality`). 
 
 Trois règles :
 1. **Frapper est gratuit.** L'attaque de base reste réglée par la charge, pas par le Souffle. On ne punit pas le joueur qui tape.
-2. **Le Souffle sert d'abord à esquiver.** Les Cercles actifs peuvent en coûter, **Cercle par Cercle** : surtout ceux de mobilité, qui font concurrence à l'esquive. Les autres sont limités par leur recharge.
+2. **Le Souffle est la force vitale du porteur.** Il paie l'esquive et les Cercles de **Volonté**. Les Cercles d'**Ancre** puisent dans leur propre gravure, donc ils ne sont limités que par leur recharge (§3).
 3. **Vider sa barre se paie.** L'épuisement est un vrai état, lisible, dont on sort en reculant.
 4. **L'équipement façonne le Souffle** : réserve, récupération et coût d'esquive sont des stats. Un build agile esquive souvent, un build lourd encaisse.
 
@@ -57,18 +57,28 @@ La formule en `100 / (100 + x)` donne des rendements décroissants : le coût **
 
 **La stat `DODGE` actuelle** (une chance aléatoire d'éviter un coup) entre en conflit avec l'esquive active : du hasard là où on veut de l'adresse. Aucun objet ni mob ne l'utilise, je propose de **la retirer** au profit de l'Agilité.
 
-## 3. Les Cercles actifs
-Le coût en Souffle est un **paramètre de chaque Cercle** (`souffleCost` dans sa définition), à **0 par défaut**. Chaque Cercle choisit s'il en coûte, en plus de sa recharge.
+## 3. Les Cercles actifs : la Source du Cercle
+Le lore d'Aetheidos (*Grimoire des Cercles*, étape 1) donne déjà la réponse : **le centre de tout Cercle porte une Source**, et il y en a trois. Le **Souffle** y est nommé comme la source interne des Peuples Libres (*Peuples vs Monstres*). Chaque Cercle déclare donc sa Source, sous forme d'enum `CircleSource` :
 
-Ligne directrice : **les Cercles de mobilité coûtent du Souffle** (ils remplacent une esquive), les autres non ou peu.
+| Source | Symbole | Lore | En jeu |
+|---|---|---|---|
+| **Volonté** (`VOLONTE`) | 𐤉 Yod, la Main | Le porteur lance le sort par sa propre force vitale. | Coûte du **Souffle** (`souffleCost`, réglable par Cercle). Recharge courte, ou aucune. |
+| **Ancre** (`ANCRE`) | 𐤈 Tet, la Roue | L'énergie est stockée dans l'objet gravé : le Cercle se « vide » à l'usage. | **Gratuit en Souffle**, limité par la **recharge**, le temps que la gravure se remplisse. |
+| **Ambiant** (`AMBIANT`) | 𐤒 Qoph, l'Aiguille | Le sort puise dans l'environnement. | Gratuit ; effet **conditionné au lieu ou au contexte** (près du feu, dans l'eau, en donjon…). Pour plus tard : Parking. |
 
-| Cercle (gemme actuelle) | Coût proposé |
-|---|---|
-| Ruée (`gem_dash`) | 20 (c'est une super-esquive) |
-| Braise (`gem_ember`) | 0 |
-| Rempart (`gem_bulwark`) | 0 |
+C'est cohérent dans les deux sens : **l'esquive coûte du Souffle** parce que c'est un effort de la force vitale, au même titre qu'un Cercle de Volonté. Et le joueur *voit* la différence sur l'objet : le symbole de la Source s'affiche dans le lore du Cercle.
 
-Si le Souffle manque, le sort **n'est pas lancé** : message dans la barre d'action, son sourd, et **pas de recharge consommée**. Les Cercles passifs, y compris les déclenchés, ne coûtent rien. Ils peuvent en revanche **donner** du Souffle ou de l'Agilité via leurs stats, comme l'équipement.
+Proposition pour les 3 Cercles actifs existants :
+
+| Cercle (gemme actuelle) | Source | Coût / recharge |
+|---|---|---|
+| Ruée (`gem_dash`) | Volonté | 20 Souffle, recharge 1 s |
+| Braise (`gem_ember`) | Ancre | 0, recharge actuelle |
+| Rempart (`gem_bulwark`) | Ancre | 0, recharge actuelle |
+
+Si le Souffle manque pour un Cercle de Volonté, le sort **n'est pas lancé** : message dans la barre d'action, son sourd, et **pas de recharge consommée**. Les Cercles passifs n'ont pas de coût ; ils peuvent en revanche **donner** du Souffle ou de l'Agilité via leurs stats, comme l'équipement.
+
+*Plus tard (jalon 3) : recharger un Cercle d'Ancre plus vite en y sertissant un cristal d'Éther, ce qui colle au lore nain des Cercles permanents.*
 
 ## 4. Les paliers d'épuisement
 
@@ -83,11 +93,13 @@ L'idée : vider sa barre n'est jamais interdit, mais ça ouvre une fenêtre de v
 ## 5. Côté technique (aperçu)
 - `StaminaManager` → **`SouffleService`** (même package `combat/mechanic`) : réserve, délai de régénération, paliers. API : `trySpend(player, amount)`, `refund`, `state(player)`.
 - **`DodgeService`** : `PlayerSwapItemEvent` (annulé) → impulsion + tag i-frames. Un listener `EntityDamageEvent` en priorité haute annule les dégâts pendant les i-frames et détecte l'esquive parfaite.
-- `GemDefinition` gagne un champ `souffleCost` (0 par défaut), vérifié par `GemLoadoutService` avant l'exécution.
+- `GemDefinition` gagne `source` (`CircleSource` : `VOLONTE` / `ANCRE` / `AMBIANT`) et `souffleCost` (pris en compte seulement pour `VOLONTE`), vérifiés par `GemLoadoutService` avant l'exécution.
 - `StatType` : ajout de `AGILITY`, retrait de `DODGE` (et du jet d'esquive dans `CombatEngine`). Renommage UI : `STAMINA` → « Souffle », `STAMINA_REGEN` → « Récup. Souffle ». Les noms Java restent.
 - Mise à jour de CLAUDE.md et de la DA (sons, palier « Épuisé »).
 
 ## 6. Points à valider
+
+0. **Les Sources de Cercle** (§3) : Volonté / Ancre / Ambiant, et leur répartition sur les 3 Cercles actuels.
 
 1. **Touche d'esquive : F** (recommandé). Alternatives : double-tap Shift (moins précis, entre en conflit avec l'accroupissement), ou Shift + saut. F est instantané et sans ambiguïté.
 2. **L'attaque de base reste gratuite** (recommandé). L'alternative « chaque frappe coûte un peu » à la Dark Souls rendrait le jeu plus lourd. La charge joue déjà ce rôle de rythme.
