@@ -27,6 +27,7 @@ import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.combat.CombatTuning;
 import org.example.mmo.combat.util.StatUtils;
+import org.example.mmo.gem.GemLoadoutService;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.settings.DoubleTapDodge;
@@ -224,6 +225,7 @@ public final class DodgeService {
     private static void perfectDodge(Player player, State s) {
         SouffleService.refund(player, t().perfectRefund);
         s.riposteUntilMs = System.currentTimeMillis() + t().riposteWindowMs;
+        GemLoadoutService.onPerfectDodge(player);
         player.sendActionBar(Component.text("Esquive parfaite !", NamedTextColor.LIGHT_PURPLE));
         if (player.getInstance() != null) {
             Pos p = player.getPosition();

@@ -333,6 +333,7 @@ public final class GameItem {
             case HELD_TICK, ENTITY_TICK -> "Maintien";
             case ENTITY_AGGRO -> "Aggro";
             case ENTITY_DAMAGED -> "Dommage subi";
+            case PERFECT_DODGE -> "Esquive parfaite";
             case ENTITY_DEATH -> "A la mort";
             case ENTITY_SPAWN -> "Apparition";
             case PICKUP -> "Ramassage";

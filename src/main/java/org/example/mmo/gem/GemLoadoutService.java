@@ -321,6 +321,11 @@ public final class GemLoadoutService {
         player.sendActionBar(bar);
     }
 
+    /** Fires triggered-passive Circles bound to {@link SkillTrigger#PERFECT_DODGE} (called by DodgeService). */
+    public static void onPerfectDodge(Player player) {
+        fireTriggered(player, SkillTrigger.PERFECT_DODGE);
+    }
+
     private static void fireTriggered(Player player, SkillTrigger trigger) {
         PlayerData data = data(player);
         if (data == null) return;

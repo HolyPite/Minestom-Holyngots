@@ -24,6 +24,7 @@ import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.ui.CombatFx;
 import org.example.mmo.combat.ui.FloatingCombatText;
 import org.example.mmo.combat.mechanic.DodgeService;
+import org.example.mmo.combat.mechanic.RiposteBuff;
 import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.HealthUtils;
@@ -227,6 +228,9 @@ public class CombatListener {
         }
         playSoundWithVariation(instance, eyePos, swingSound, swingPitch, 1.0f);
 
+        // Contre-Taille: one armed bonus applies to every victim of this swing.
+        RiposteBuff.Bonus riposte = RiposteBuff.consume(attacker);
+
         // Apply Damage
         for (LivingEntity victim : targets) {
             if (victim.isInvulnerable()) continue;
@@ -265,9 +269,14 @@ public class CombatListener {
                 KnockbackUtils.apply(attacker, victim, result.knockbackStrength());
             }
 
-            Damage damage = Damage.fromEntity(attacker, (float) result.damage());
+            double dealt = result.damage();
+            if (riposte != null) {
+                dealt *= riposte.damageMultiplier();
+                StabilityManager.applyStabilityDamage(victim, riposte.stabilityDamage());
+            }
+            Damage damage = Damage.fromEntity(attacker, (float) dealt);
 
-            FloatingCombatText.showDamage(victim, (float) result.damage(),
+            FloatingCombatText.showDamage(victim, (float) dealt,
                     type, element, result.hitQuality(), result.isCrit());
             CombatFx.playImpact(instance, victim.getPosition(), type, element, result.isCrit());
 
