@@ -19,6 +19,7 @@ import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
+import net.minestom.server.network.packet.server.play.SetPassengersPacket;
 import net.minestom.server.particle.Particle;
 import net.minestom.server.tag.Tag;
 import org.example.bootstrap.GameContext;
@@ -141,6 +142,12 @@ public final class SacVorbaceService {
     private static void burst(LivingEntity victim) {
         victim.setTag(POCKET_BURST, true);
         victim.switchEntityType(EntityType.ZOGLIN);
+        // switchEntityType respawns the mob for viewers but skips the passenger link (handled by
+        // EntityView on normal spawns): re-send it so the nameplate TextDisplay stays mounted.
+        if (victim.hasPassenger()) {
+            victim.sendPacketToViewers(new SetPassengersPacket(victim.getEntityId(),
+                    victim.getPassengers().stream().map(Entity::getEntityId).toList()));
+        }
         victim.getAttribute(Attribute.ARMOR).addModifier(
                 new AttributeModifier(BURST_ARMOR, -t().burstArmorMalus, AttributeOperation.ADD_MULTIPLIED_TOTAL));
         victim.getAttribute(Attribute.MOVEMENT_SPEED).addModifier(
