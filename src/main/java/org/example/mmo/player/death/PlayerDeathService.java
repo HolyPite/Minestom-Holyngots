@@ -43,7 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PlayerDeathService {
 
     private static final Component DEATH_TITLE =
-            TextStyles.gradientBold("Vous êtes mort", NamedTextColor.RED, NamedTextColor.DARK_RED);
+            TextStyles.gradientBold("Tu es mort", NamedTextColor.RED, NamedTextColor.DARK_RED);
 
     /**
      * Refresh interval for the countdown title. We re-send the same title every {@value} ticks

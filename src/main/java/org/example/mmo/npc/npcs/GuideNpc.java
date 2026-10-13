@@ -22,7 +22,7 @@ public final class GuideNpc {
                 new Pos(0, 40, 0, 180, 0),
                 List.of(
                         Component.text("Les échos du passé résonnent en ces lieux..."),
-                        Component.text("Cherchez la force qui est en vous.")
+                        Component.text("Cherche la force qui est en toi.")
                 ),
                 Sound.sound(Key.key("minecraft:entity.warden.ambient"), Sound.Source.NEUTRAL, 1.5f, 0.8f)
         );

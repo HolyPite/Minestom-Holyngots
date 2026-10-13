@@ -11,7 +11,7 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Simple recovery quest automatically triggered when the player échoue l'Ǹpreuve de RǸsilience.
+ * Simple recovery quest automatically triggered when the player fails the Resilience trial.
  * Helps validating the failure redirection flow.
  */
 public final class ResilienceRecoveryQuest {
@@ -19,8 +19,8 @@ public final class ResilienceRecoveryQuest {
 
     static {
         QuestStep debrief = new QuestStep();
-        debrief.name = Component.text("Analyse de l'Ǹchec");
-        debrief.description = Component.text("Retournez voir le Guide pour analyser l'Ǹchec et vous recentrer.");
+        debrief.name = Component.text("Analyse de l'échec");
+        debrief.description = Component.text("Retourne voir le Guide pour analyser l'échec et te recentrer.");
         debrief.startNpc = null; // Auto-start when redirected
         debrief.endNpc = "guide";
         debrief.objectives = List.of(
@@ -33,13 +33,13 @@ public final class ResilienceRecoveryQuest {
                 )
         );
         debrief.successDialogues = List.of(
-                Component.text("Tu es prǸt �� retourner �� l'entrainement. Que la prochaine tentative soit la bonne !", NamedTextColor.GOLD)
+                Component.text("Tu es prêt à retourner à l'entraînement. Que la prochaine tentative soit la bonne !", NamedTextColor.GOLD)
         );
 
         QUEST = new Quest(
                 "resilience_recovery",
-                Component.text("Rebondir après l'Ǹchec"),
-                Component.text("Une discussion rapide pour transformer l'Ǹchec en apprentissage."),
+                Component.text("Rebondir après l'échec"),
+                Component.text("Une discussion rapide pour transformer l'échec en apprentissage."),
                 List.of(debrief),
                 true,
                 Duration.ofSeconds(10)

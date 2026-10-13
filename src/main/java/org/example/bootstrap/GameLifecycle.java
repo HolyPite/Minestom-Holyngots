@@ -38,6 +38,7 @@ import org.example.mmo.mob.zone.MobZoneBootstrap;
 import org.example.mmo.npc.dialog.NpcDialogService;
 import org.example.mmo.player.PlayerQuestListener;
 import org.example.mmo.player.menu.PlayerMenuBootstrap;
+import org.example.mmo.scoreboard.ScoreboardService;
 import org.example.mmo.world.BlockInteractionHintService;
 import org.example.mmo.world.FireDecayService;
 import org.example.mmo.world.WorldInteractionBootstrap;
@@ -140,6 +141,7 @@ public final class GameLifecycle {
         QuestEntitySpawner.spawnPersistentEntities(instances);
 
         PlayerMenuBootstrap.init(gameNode, playerNode);
+        ScoreboardService.init(gameNode);
 
         AdminToggleService.init(gameNode, mobSpawningZoneService);
     }

@@ -28,7 +28,7 @@ public final class WarHammer {
                 .baseAttackSpeed(Duration.ofMillis(2500))
                 .attackSounds("entity.iron_golem.attack", 0.8f, "entity.zombie.break_wooden_door", 0.7f)
                 .stackSize(1)
-                .story("Ecrasez vos ennemis.")
+                .story("Écrase tes ennemis.")
                 .build();
         ItemRegistry.register(ITEM);
     }

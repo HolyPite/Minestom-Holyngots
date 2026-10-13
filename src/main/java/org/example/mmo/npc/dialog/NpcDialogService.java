@@ -73,11 +73,11 @@ public final class NpcDialogService {
 
         private static final Component BUTTON_QUEST_DIALOG = TextStyles.quest("Dialogues de quête");
         private static final Component BUTTON_QUEST_DIALOG_TOOLTIP =
-                Component.text("Progresser sur vos objectifs de dialogue.", MUTED_STYLE);
+                Component.text("Progresser sur tes objectifs de dialogue.", MUTED_STYLE);
 
         private static final Component BUTTON_TURN_IN = TextStyles.quest("Quêtes à valider");
         private static final Component BUTTON_TURN_IN_TOOLTIP =
-                Component.text("Rendre vos quêtes terminées.", MUTED_STYLE);
+                Component.text("Rendre tes quêtes terminées.", MUTED_STYLE);
 
         private static final Component BUTTON_AVAILABLE = TextStyles.quest("Quêtes disponibles");
         private static final Component BUTTON_AVAILABLE_TOOLTIP =
@@ -585,7 +585,7 @@ public final class NpcDialogService {
                     ? firstStep.description
                     : firstStep.name != null
                     ? firstStep.name
-                    : Component.text("Commencez auprès de ce PNJ.", MUTED_STYLE);
+                    : Component.text("Commence auprès de ce PNJ.", MUTED_STYLE);
             body.add(new DialogBody.PlainMessage(summaryLine("Première étape : ", nextStep), DialogBody.PlainMessage.DEFAULT_WIDTH));
         }
 

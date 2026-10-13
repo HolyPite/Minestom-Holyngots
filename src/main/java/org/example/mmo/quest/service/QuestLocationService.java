@@ -8,6 +8,7 @@ import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.event.player.PlayerMoveEvent;
+import net.minestom.server.event.player.PlayerSpawnEvent;
 import net.minestom.server.item.Material;
 import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
@@ -35,6 +36,7 @@ public final class QuestLocationService {
 
     public static void register(EventNode<Event> eventNode) {
         eventNode.addListener(PlayerMoveEvent.class, QuestLocationService::handlePlayerMove);
+        eventNode.addListener(PlayerSpawnEvent.class, QuestLocationService::handleSpawn);
         eventNode.addListener(QuestObjectiveCompleteEvent.class, QuestLocationService::handleObjectiveCompletion);
         eventNode.addListener(PlayerDisconnectEvent.class, event -> {
             UUID uuid = event.getPlayer().getUuid();
@@ -100,6 +102,33 @@ public final class QuestLocationService {
                         progress.setObjectiveCompleted(locObj, true);
                         QuestManager.getEventNode().call(new QuestObjectiveCompleteEvent(player, progress, currentStep, locObj));
                     }
+                }
+            }
+        }
+    }
+
+    /**
+     * Locator-bar waypoints are client state tied to the connection, so they vanish on relog and on
+     * instance changes. {@code onStart} only fires once when the step begins, so we re-post the marker
+     * for every still-active LocationObjective each time the player spawns.
+     */
+    private static void handleSpawn(PlayerSpawnEvent event) {
+        Player player = event.getPlayer();
+        PlayerData data = GameContext.get().playerDataService().get(player);
+        if (data == null) {
+            return;
+        }
+
+        for (QuestProgress progress : new ArrayList<>(data.quests)) {
+            Quest quest = QuestRegistry.byId(progress.questId);
+            if (quest == null || progress.stepIndex >= quest.steps.size()) {
+                continue;
+            }
+
+            QuestStep currentStep = quest.steps.get(progress.stepIndex);
+            for (IQuestObjective objective : currentStep.objectives) {
+                if (objective instanceof LocationObjective locObj && !progress.isObjectiveCompleted(locObj)) {
+                    locObj.showWaypoint(player);
                 }
             }
         }

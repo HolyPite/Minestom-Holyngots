@@ -30,6 +30,7 @@ import org.example.data.data_class.PlayerData;
 import org.example.mmo.player.data.PlayerDataService;
 import org.example.utils.TextStyles;
 import org.example.utils.ToastManager;
+import org.example.utils.UiTheme;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -169,16 +170,17 @@ public final class RespawnStoneService {
                                                   PlayerDataService playerDataService) {
         PlayerData data = playerDataService.get(player);
         if (data != null && Objects.equals(data.respawnStoneId, stone.id())) {
-            player.sendActionBar(Component.text("Vous utilisez déjà cette pierre de respawn.", NamedTextColor.GRAY)
+            player.sendActionBar(Component.text("Tu utilises déjà cette pierre de respawn.", NamedTextColor.GRAY)
                     .decoration(TextDecoration.BOLD, true));
             return;
         }
 
         Inventory inventory = new Inventory(InventoryType.HOPPER, UI_TITLE);
-        inventory.setItemStack(0, ItemStack.of(Material.GRAY_STAINED_GLASS_PANE));
+        inventory.setItemStack(0, UiTheme.FILLER);
         inventory.setItemStack(2, ItemStack.of(Material.BEACON)
-                .withCustomName(stone.displayName().color(NamedTextColor.AQUA)));
-        inventory.setItemStack(4, ItemStack.of(Material.GRAY_STAINED_GLASS_PANE));
+                .withCustomName(stone.displayName().color(NamedTextColor.AQUA)
+                        .decoration(TextDecoration.ITALIC, false)));
+        inventory.setItemStack(4, UiTheme.FILLER);
         inventory.setItemStack(1, confirmButton(stone));
         inventory.setItemStack(3, cancelButton());
 
@@ -208,7 +210,7 @@ public final class RespawnStoneService {
     private static ItemStack confirmButton(RespawnStoneDefinition stone) {
         Component name = TextStyles.actionInv("Définir ce respawn")
                 .decoration(TextDecoration.ITALIC, false);
-        Component loreLine = Component.text("-> ", NamedTextColor.DARK_GRAY)
+        Component loreLine = Component.text("→ ", NamedTextColor.DARK_GRAY)
                 .decoration(TextDecoration.ITALIC, false)
                 .append(TextStyles.gradientBold(stone.displayName(),
                         TextStyles.INV_TITLE_START, TextStyles.INV_TITLE_END));

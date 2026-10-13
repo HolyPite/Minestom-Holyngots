@@ -26,14 +26,14 @@ import org.example.mmo.quest.structure.QuestProgress;
 import org.example.mmo.quest.structure.QuestStep;
 import org.example.utils.TKit;
 import org.example.utils.TextStyles;
+import org.example.utils.UiTheme;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class ActiveQuestsGui {
 
-    private static final ItemStack FILLER = ItemStack.of(Material.GRAY_STAINED_GLASS_PANE)
-            .withCustomName(Component.empty());
+    private static final ItemStack FILLER = UiTheme.FILLER;
 
     private ActiveQuestsGui() {}
 
@@ -88,7 +88,7 @@ public final class ActiveQuestsGui {
                 if (allDone && step.endNpc != null && !step.endNpc.isEmpty()) {
                     NPC endNpc = NpcRegistry.byId(step.endNpc);
                     if (endNpc != null) {
-                        lore.add(Component.text("→ Retournez voir ", NamedTextColor.YELLOW)
+                        lore.add(Component.text("→ Retourne voir ", NamedTextColor.YELLOW)
                                 .decoration(TextDecoration.ITALIC, false)
                                 .append(endNpc.name()));
                     }

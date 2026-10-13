@@ -1,11 +1,14 @@
 package org.example.mmo.quest.objectives;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;
+import net.minestom.server.network.packet.server.play.TrackedWaypointPacket;
 import net.minestom.server.particle.Particle;
 import net.minestom.server.timer.Task;
 import net.minestom.server.timer.TaskSchedule;
+import net.minestom.server.utils.Either;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.quest.QuestManager;
 import org.example.mmo.quest.api.IQuestObjective;
@@ -60,6 +63,7 @@ public class LocationObjective implements IQuestObjective {
 
         PLAYER_PARTICLE_TASKS.get(player.getUuid()).put(this.objectiveId, particleTask);
         QuestManager.trackLocationObjective(player);
+        showWaypoint(player);
     }
 
     @Override
@@ -72,7 +76,31 @@ public class LocationObjective implements IQuestObjective {
             }
         }
 
+        hideWaypoint(player);
         QuestManager.refreshLocationObjectiveTracking(player, data);
+    }
+
+    /**
+     * Posts (or refreshes) this objective's marker on the player's locator bar. The {@code Vec3i}
+     * target lets the vanilla client recompute the on-screen direction as the player moves and hint
+     * elevation. Safe to call repeatedly (re-sent on {@code PlayerSpawnEvent} so it survives relogs).
+     */
+    public void showWaypoint(Player player) {
+        player.sendPacket(new TrackedWaypointPacket(
+                TrackedWaypointPacket.Operation.TRACK,
+                new TrackedWaypointPacket.Waypoint(
+                        Either.right(objectiveId),
+                        new TrackedWaypointPacket.Icon(TrackedWaypointPacket.Icon.DEFAULT_STYLE, NamedTextColor.LIGHT_PURPLE),
+                        new TrackedWaypointPacket.Target.Vec3i(center))));
+    }
+
+    public void hideWaypoint(Player player) {
+        player.sendPacket(new TrackedWaypointPacket(
+                TrackedWaypointPacket.Operation.UNTRACK,
+                new TrackedWaypointPacket.Waypoint(
+                        Either.right(objectiveId),
+                        TrackedWaypointPacket.Icon.DEFAULT,
+                        new TrackedWaypointPacket.Target.Empty())));
     }
 
     @Override

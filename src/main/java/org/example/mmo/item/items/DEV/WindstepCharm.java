@@ -22,7 +22,7 @@ public final class WindstepCharm {
             .material(Material.FEATHER)
             .tradable(true)
             .stackSize(1)
-            .story("Une brise captive qui accelere", "vos mouvements.")
+            .story("Une brise captive qui accélère", "tes mouvements.")
             .skill(DashPower.ID, skill -> skill
                     .addTrigger(SkillTrigger.RIGHT_CLICK_AIR)
                     .addTrigger(SkillTrigger.LEFT_CLICK_AIR)

@@ -75,7 +75,7 @@ public final class QuestManager {
             if (cooldownTime != null) {
                 long timeSinceCompletion = System.currentTimeMillis() - cooldownTime;
                 if (timeSinceCompletion < quest.cooldown.toMillis()) {
-                    ToastManager.showToast(player, Component.text("Vous devez encore attendre " + TKit.formatTime((int) ((quest.cooldown.toMillis() - timeSinceCompletion) / 1000)) + " minutes."), Material.CLOCK, FrameType.TASK);
+                    ToastManager.showToast(player, Component.text("Tu dois encore attendre " + TKit.formatTime((int) ((quest.cooldown.toMillis() - timeSinceCompletion) / 1000)) + " minutes."), Material.CLOCK, FrameType.TASK);
                     return;
                 }
             }
@@ -182,7 +182,7 @@ public final class QuestManager {
             return false;
         }
         if (!checkPrerequisites(data, newStep)) {
-            ToastManager.showToast(player, Component.text("Vous ne remplissez pas les conditions."), Material.BARRIER, FrameType.TASK);
+            ToastManager.showToast(player, Component.text("Tu ne remplis pas les conditions."), Material.BARRIER, FrameType.TASK);
             return false;
         }
 
@@ -343,9 +343,9 @@ public final class QuestManager {
                 if (first.startNpc != null && !first.startNpc.isBlank()) {
                     NPC npc = NpcRegistry.byId(first.startNpc);
                     if (npc != null) {
-                        Component message = Component.text("Parlez à ", NamedTextColor.YELLOW)
+                        Component message = Component.text("Parle à ", NamedTextColor.YELLOW)
                                 .append(npc.name())
-                                .append(Component.text(" pour poursuivre votre aventure.", NamedTextColor.YELLOW));
+                                .append(Component.text(" pour poursuivre ton aventure.", NamedTextColor.YELLOW));
                         player.sendMessage(message);
                     }
                 }

@@ -22,7 +22,7 @@ public final class BlinkRune {
             .material(Material.ENDER_EYE)
             .tradable(false)
             .stackSize(1)
-            .story("Canalise l'energie du vide pour", "vous projeter vers l'avant.")
+            .story("Canalise l'énergie du vide pour", "te projeter vers l'avant.")
             .skill(TeleportPower.ID, skill -> skill
                     .addTrigger(SkillTrigger.RIGHT_CLICK_AIR)
                     .addTrigger(SkillTrigger.RIGHT_CLICK_BLOCK)

@@ -54,15 +54,18 @@ public final class CurrencyCommand extends Command {
 
             long after = data.currency;
             long delta = after - before;
-            String sign = delta >= 0 ? "+" : "";
+            String sign = delta >= 0 ? "+" : "-";
 
-            target.sendMessage(Component.text("Votre bourse a été modifiée par un administrateur : "
-                    + sign + Currency.format(delta)
-                    + "  (solde : " + Currency.format(after) + ")", NamedTextColor.GOLD));
+            target.sendMessage(Component.text("Ta bourse a été modifiée par un administrateur : " + sign, NamedTextColor.GOLD)
+                    .append(Currency.formatComponent(Math.abs(delta)))
+                    .append(Component.text("  (solde : ", NamedTextColor.GOLD))
+                    .append(Currency.formatComponent(after))
+                    .append(Component.text(")", NamedTextColor.GOLD)));
 
-            sender.sendMessage(Component.text(
-                    target.getUsername() + " : " + Currency.format(before)
-                            + " → " + Currency.format(after), NamedTextColor.GREEN));
+            sender.sendMessage(Component.text(target.getUsername() + " : ", NamedTextColor.GREEN)
+                    .append(Currency.formatComponent(before))
+                    .append(Component.text(" → ", NamedTextColor.GREEN))
+                    .append(Currency.formatComponent(after)));
         }, playerArg, actionArg, amountArg);
     }
 }

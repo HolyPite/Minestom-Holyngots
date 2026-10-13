@@ -199,7 +199,9 @@ Equipped gems persist on `PlayerData.equippedGems` (slot→gemId) + `PlayerData.
 
 **Currency**: stored as `long currency` (copper value) in `PlayerData`. Coins exist as physical `GameItem`s with `DepositCurrencyPower` — picked up automatically via the skill system.
 
-Conversion: `1 gold = 100 silver = 10 000 copper`.
+Conversion: `1 vermeil (PV) = 100 gold (PO) = 10 000 silver (PA) = 1 000 000 copper (PC)`.
+
+**Displaying amounts**: always `Currency.formatComponent(long)` — units are UPPERCASE (`PC/PA/PO/PV`) and each metal segment is painted in its own colour (copper/silver/gold/vermeil), sourced from `UiTheme`. Never embed the plain `Currency.format(...)` string inside a single-colour `Component`. The `💰` marker is the sanctioned currency icon. See DA §3.5.
 
 **Shops**: declare in `mmo/economy/shop/shops/`, one file per shop. Link to NPC in the NPC file:
 ```java
@@ -340,7 +342,7 @@ Checks every 4 ticks (~200ms) per player. Position hints take priority over type
 
 ### Player menu (`mmo/player/menu/`)
 
-Repurpose of the vanilla **recipe book** panel (the knowledge-book button at the top-left of the survival inventory) as the player's main hub. Each `PlayerMenuEntry` registers a fake shapeless recipe in `RecipeManager`; the icon ItemStack is stamped with `PlayerMenuRegistry.ENTRY_TAG` so that `ClientPlaceRecipePacket` clicks route back to the entry via a `PlayerPacketEvent` listener (default ghost-recipe response is cancelled).
+Repurpose of the vanilla **recipe book** panel (the knowledge-book button at the top-left of the survival inventory) as the player's main hub — referred to as the **Journal d'aventurier** (team terminology only; the recipe-book button and panel are client-rendered chrome and can't be titled server-side, so the name appears in no in-game text). Each `PlayerMenuEntry` registers a fake shapeless recipe in `RecipeManager`; the icon ItemStack is stamped with `PlayerMenuRegistry.ENTRY_TAG` so that `ClientPlaceRecipePacket` clicks route back to the entry via a `PlayerPacketEvent` listener (default ghost-recipe response is cancelled).
 
 Add a new entry by dropping a class in `mmo/player/menu/entries/`:
 
@@ -354,9 +356,13 @@ public final class MyEntry implements PlayerMenuEntry {
 }
 ```
 
-`PlayerMenuBootstrap` (ClassGraph) auto-discovers it, registers the recipe, and pushes the recipe book to the player on spawn. Current entries: `stats` (opens `StatsGui`), `active_quests` (opens `ActiveQuestsGui`), `gems` (opens `GemEquipGui`), `admin_panel` (opens `AdminPanelGui`), `scoreboard_config` (stub — action bar notice).
+`PlayerMenuBootstrap` (ClassGraph) auto-discovers it, registers the recipe, and pushes the recipe book to the player on spawn. Current entries: `stats` (opens `StatsGui`), `active_quests` (opens `ActiveQuestsGui`), `gems` (opens `GemEquipGui`), `admin_panel` (opens `AdminPanelGui`), `scoreboard_config` (opens `ScoreboardConfigGui` — picks the sidebar tab).
 
 Caveats: entries live in the `CRAFTING_MISC` recipe-book tab (no custom tab without forking Minestom); the recipe book is only visible when an inventory with a crafting grid is open (survival inv, crafting table, furnace).
+
+### Scoreboard (`mmo/scoreboard/`)
+
+Per-player sidebar (`Sidebar`) with switchable tabs. `ScoreboardTab` (enum): `QUESTS` / `GEMS` / `HIDDEN`. Picked via `ScoreboardConfigGui` — a small container panel (3 buttons) opened from the `scoreboard_config` player-menu entry; clicks call `ScoreboardService.setTab`. (A container is used rather than cycling on the recipe-book button because the recipe book only fires one click per inventory-open — its ghost recipe blocks repeats; a real container fires every click.) `ScoreboardService` shows the sidebar on `PlayerSpawnEvent` (default `QUESTS`), cleans up on disconnect, and refreshes the active tab on a shared 10-tick task; line updates are diffed by stable ids (`l0`..`l14`) via `updateLineContent`/`createLine`/`removeLine` (no full rebuild → no flicker). **GEMS tab** lists equipped gems with live state: actives show `[key] prêt/Ns` (cooldown via `GemLoadoutService.cooldownRemainingMs`), triggered passives `⟳ Ns / réactif`, plain passives `passif`. **QUESTS tab** mirrors `ActiveQuestsGui`'s quest/objective resolution (`QuestRegistry`, `QuestProgress`); it is the **single** quest HUD (the old standalone `QuestScoreboard` was removed to avoid two sidebars fighting for the slot). `PlayerQuestListener` calls `ScoreboardService.refresh(player)` on quest events for instant updates. Tab choice is in-memory (per session). Add a tab: a value in `ScoreboardTab` + a render method in `ScoreboardService`.
 
 ### Admin panel (`mmo/admin/`)
 
@@ -385,9 +391,12 @@ Particles run on a 5-tick (~250 ms) shared scheduler in `AdminVisualizationTick`
 
 ## Conventions
 
+> **Art direction**: any player-facing text, interface, colour, symbol or sound follows `docs/direction-artistique.md` (the DA — *guide de référence*). It codifies the tone (French, tutoiement, "aventure héroïque"), the hybrid colour grammar (fixed state semantics + contextual `TextStyles` gradients), the symbol glossary, the channel hierarchy (title / action bar / chat / lore / GUI) and the `CombatFx` sound palette. Consult it before adding content; keep it in sync in the same commit when a documented convention changes.
+
 - **Logging**: SLF4J only — `LoggerFactory.getLogger(MyClass.class)`. Never `System.out`.
 - **Text**: Adventure `Component` everywhere. Always `.decoration(TextDecoration.ITALIC, false)` on custom item lore lines (Minecraft italicises item text by default).
 - **Styled text** (`utils/TextStyles.java`): per-character gradient + bold helpers. Use the named entry points so the palette stays consistent — `title()` (gold→aqua) for page headers, `talk()` (green→aqua) for talk buttons, `shop()` (gold→light-purple), `quest()` (light-purple→aqua), `primary()` (gold→yellow) for neutral actions. Light-bg inventories have a separate palette: `titleInv()`, `primaryInv()`, `actionInv()`, `dangerInv()`. Mob name banners and NPC labels are rendered through `gradientBold(...)` too — don't hardcode raw colours when one of the named gradients fits.
+- **Shared UI constants** (`utils/UiTheme.java`): single source of truth for non-text chrome — the inventory `FILLER` (grey stained-glass, empty name) and the currency metal colours (`COPPER/SILVER/GOLD/VERMEIL`). GUIs alias `UiTheme.FILLER` rather than building their own pane; change it once and every panel follows. A visual value reused by ≥ 2 interfaces goes here, not duplicated. `TextStyles` owns text gradients; `UiTheme` owns the rest.
 - **Player data**: access via `GameContext.get().playerDataService().get(player)`. Never store `PlayerData` statically.
 - **Stats**: never read a raw `Attribute`; always go through `StatUtils.getTotal(entity, StatType)` so item/buff modifiers stack correctly.
 - **Dying players** are off-limits: gate aggro / damage / pickup / interaction code on `!PlayerDeathService.isDying(player)`.

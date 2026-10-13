@@ -17,6 +17,7 @@ import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.utils.TKit;
 import org.example.utils.TextStyles;
+import org.example.utils.UiTheme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +37,7 @@ public final class ShopGui {
     private static final int SLOT_WALLET    = 52;
     private static final int SLOT_SEP_RIGHT = 53;
 
-    private static final ItemStack SEPARATOR = ItemStack.of(Material.GRAY_STAINED_GLASS_PANE)
-            .withCustomName(Component.empty());
+    private static final ItemStack SEPARATOR = UiTheme.FILLER;
 
     private final Player player;
     private final PlayerData data;
@@ -173,8 +173,7 @@ public final class ShopGui {
                 .withCustomName(TextStyles.primaryInv("Bourse")
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
-                        Component.text(Currency.format(data.currency), NamedTextColor.DARK_AQUA)
-                                .decoration(TextDecoration.ITALIC, false)
+                        Currency.formatComponent(data.currency)
                 )));
     }
 

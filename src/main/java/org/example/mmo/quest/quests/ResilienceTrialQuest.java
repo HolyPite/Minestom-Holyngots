@@ -24,7 +24,7 @@ public final class ResilienceTrialQuest {
     static {
         QuestStep audience = new QuestStep();
         audience.name = Component.text("Audience du Guide");
-        audience.description = Component.text("Revenez voir le Guide pour prouver que vous Ǹtes prǸt �� affronter la prochaine Ǹpreuve.");
+        audience.description = Component.text("Reviens voir le Guide pour prouver que tu es prêt à affronter la prochaine épreuve.");
         audience.startNpc = "guide";
         audience.endNpc = "guide";
         audience.prerequisites = List.of("new_beginning");
@@ -34,22 +34,22 @@ public final class ResilienceTrialQuest {
                         "guide",
                         Component.text("Parler au Guide Ancien"),
                         List.of(
-                                Component.text("Je ne l��se entrer que les Ǹmes pr��tes �� chanceler.", NamedTextColor.DARK_PURPLE)
+                                Component.text("Je ne laisse entrer que les âmes prêtes à chanceler.", NamedTextColor.DARK_PURPLE)
                         )
                 )
         );
         audience.successDialogues = List.of(
-                Component.text("Ta dǸtermination me rassure. Prends maintenant le temps de te centrer.", NamedTextColor.GOLD)
+                Component.text("Ta détermination me rassure. Prends maintenant le temps de te centrer.", NamedTextColor.GOLD)
         );
 
         QuestStep meditation = new QuestStep();
-        meditation.name = Component.text("Moment de RǸflexion");
-        meditation.description = Component.text("Rejoignez le promontoire pour vous recentrer avant de revenir voir le chasseur.");
+        meditation.name = Component.text("Moment de Réflexion");
+        meditation.description = Component.text("Rejoins le promontoire pour te recentrer avant de revenir voir le chasseur.");
         meditation.startNpc = "guide";
         meditation.endNpc = "hunter";
         meditation.delay = Duration.ofSeconds(5);
         meditation.delayDialogues = List.of(
-                Component.text("Ne sois pas pressǸ. Inspire, expire... Reviens me voir quand ton esprit sera apaisǸ.", NamedTextColor.GRAY)
+                Component.text("Ne sois pas pressé. Inspire, expire... Reviens me voir quand ton esprit sera apaisé.", NamedTextColor.GRAY)
         );
         meditation.requiredLevel = 2;
         meditation.objectives = List.of(
@@ -64,8 +64,8 @@ public final class ResilienceTrialQuest {
         );
 
         QuestStep hunt = new QuestStep();
-        hunt.name = Component.text("Chasse Chronometree");
-        hunt.description = Component.text("Le chasseur veut tester ton sang-froid : elimine 2 archers bandits avant la fin du compte a rebours.");
+        hunt.name = Component.text("Chasse Chronométrée");
+        hunt.description = Component.text("Le chasseur veut tester ton sang-froid : élimine 2 archers bandits avant la fin du compte à rebours.");
         hunt.startNpc = "hunter";
         hunt.endNpc = "hunter";
         hunt.duration = Duration.ofSeconds(45);
@@ -82,20 +82,20 @@ public final class ResilienceTrialQuest {
                 )
         );
         hunt.waitingDialogues = List.of(
-                Component.text("Pas encore. Tu dois encore te debarrasser de ces archers.", NamedTextColor.GRAY)
+                Component.text("Pas encore. Tu dois encore te débarrasser de ces archers.", NamedTextColor.GRAY)
         );
         hunt.failureDialogues = List.of(
-                Component.text("Le temps t'a filǸ entre les doigts. Analyse ton erreur avant de revenir.", NamedTextColor.RED)
+                Component.text("Le temps t'a filé entre les doigts. Analyse ton erreur avant de revenir.", NamedTextColor.RED)
         );
         hunt.successDialogues = List.of(
-                Component.text("Belle maitrise ! Reste sur cette voie et tu deviendras un chasseur accompli.", NamedTextColor.GREEN)
+                Component.text("Belle maîtrise ! Reste sur cette voie et tu deviendras un chasseur accompli.", NamedTextColor.GREEN)
         );
         hunt.rewards = List.of(new ExperienceReward(250));
 
         QUEST = new Quest(
                 "resilience_trial",
-                Component.text("Ǹpreuve de RǸsilience"),
-                Component.text("Une suite d��tapes pour tester patience, discipline et contr��le du stress."),
+                Component.text("Épreuve de Résilience"),
+                Component.text("Une suite d'étapes pour tester patience, discipline et contrôle du stress."),
                 List.of(audience, meditation, hunt),
                 false,
                 Duration.ZERO

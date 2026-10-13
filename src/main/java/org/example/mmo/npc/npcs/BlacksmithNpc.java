@@ -20,7 +20,7 @@ public final class BlacksmithNpc {
                 new Pos(3, 40, 3, 270, 0),
                 List.of(
                         Component.text("Besoin d'équipement ? J'ai ce qu'il faut."),
-                        Component.text("Une bonne lame peut vous sauver la mise.")
+                        Component.text("Une bonne lame peut te sauver la mise.")
                 )
         );
         NpcRegistry.register(INSTANCE);

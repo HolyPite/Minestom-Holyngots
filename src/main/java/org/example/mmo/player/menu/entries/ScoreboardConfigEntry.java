@@ -9,6 +9,7 @@ import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import org.example.mmo.player.menu.PlayerMenuEntry;
 import org.example.mmo.player.menu.PlayerMenuRegistry;
+import org.example.mmo.scoreboard.ScoreboardConfigGui;
 import org.example.utils.TextStyles;
 
 import java.util.List;
@@ -32,17 +33,18 @@ public final class ScoreboardConfigEntry implements PlayerMenuEntry {
                 .withCustomName(TextStyles.primary("Tableau de bord")
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
-                        Component.text("Configurer le scoreboard latéral.", NamedTextColor.GRAY)
+                        Component.text("Choisis l'onglet du scoreboard latéral :", NamedTextColor.GRAY)
+                                .decoration(TextDecoration.ITALIC, false),
+                        Component.text("Quêtes / Joyaux / Masqué", NamedTextColor.DARK_GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
                         Component.empty(),
-                        Component.text("⏳ Bientôt disponible", NamedTextColor.DARK_GRAY)
+                        Component.text("▸ Cliquer pour ouvrir le panneau", NamedTextColor.YELLOW)
                                 .decoration(TextDecoration.ITALIC, false)
                 ));
     }
 
     @Override
     public void onClick(Player player) {
-        player.sendActionBar(Component.text("Configuration du scoreboard — bientôt disponible.",
-                NamedTextColor.YELLOW));
+        ScoreboardConfigGui.open(player);
     }
 }

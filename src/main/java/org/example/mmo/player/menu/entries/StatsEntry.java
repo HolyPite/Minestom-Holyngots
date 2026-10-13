@@ -33,7 +33,7 @@ public final class StatsEntry implements PlayerMenuEntry {
                 .withCustomName(TextStyles.primary("Statistiques")
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
-                        Component.text("Consultez vos attributs.", NamedTextColor.GRAY)
+                        Component.text("Consulte tes attributs.", NamedTextColor.GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
                         Component.empty(),
                         Component.text("▸ Cliquer pour ouvrir", NamedTextColor.YELLOW)

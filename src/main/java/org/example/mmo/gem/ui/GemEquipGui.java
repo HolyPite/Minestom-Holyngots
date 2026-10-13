@@ -20,6 +20,7 @@ import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.ItemUtils;
 import org.example.utils.TextStyles;
+import org.example.utils.UiTheme;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,8 +46,7 @@ public final class GemEquipGui {
     private static final int LIST_BASE = 27;
     private static final int LIST_MAX = 18;
 
-    private static final ItemStack FILLER = ItemStack.of(Material.BLACK_STAINED_GLASS_PANE)
-            .withCustomName(Component.empty());
+    private static final ItemStack FILLER = UiTheme.FILLER;
 
     private GemEquipGui() {}
 

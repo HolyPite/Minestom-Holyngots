@@ -17,7 +17,7 @@ public final class HunterNpc {
                 Component.text("Chasseur", NamedTextColor.GOLD),
                 new Pos(-2, 40, 0, 90, 0),
                 List.of(
-                        Component.text("La nature est impitoyable. Soyez-le aussi."),
+                        Component.text("La nature est impitoyable. Sois-le aussi."),
                         Component.text("J'ai vu des traces étranges près du bois...")
                 )
         );

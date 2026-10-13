@@ -34,7 +34,7 @@ public final class IceWand {
                         .ammoRequirement(AmmoType.MAGIC, 1)
                 )
                 .stackSize(1)
-                .story("Glacez le sang de vos ennemis.")
+                .story("Glace le sang de tes ennemis.")
                 .build();
         ItemRegistry.register(ITEM);
     }

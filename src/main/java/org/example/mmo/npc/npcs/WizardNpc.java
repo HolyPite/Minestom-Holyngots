@@ -18,7 +18,7 @@ public final class WizardNpc {
                 new Pos(5, 40, 5),
                 List.of(
                         Component.text("L'énergie arcanique est instable aujourd'hui..."),
-                        Component.text("Ne touchez pas à cette fiole !")
+                        Component.text("Ne touche pas à cette fiole !")
                 )
         );
         NpcRegistry.register(INSTANCE);

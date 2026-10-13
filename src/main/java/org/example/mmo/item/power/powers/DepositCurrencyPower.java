@@ -40,8 +40,9 @@ public final class DepositCurrencyPower implements Power {
             data.currency += total;
             event.getItemEntity().remove();
 
-            player.sendActionBar(Component.text("+" + Currency.format(total), NamedTextColor.GOLD)
-                    .decoration(TextDecoration.ITALIC, false));
+            player.sendActionBar(Component.text("+", NamedTextColor.GOLD)
+                    .decoration(TextDecoration.ITALIC, false)
+                    .append(Currency.formatComponent(total)));
 
         } else if (context.trigger() == SkillTrigger.RIGHT_CLICK_AIR) {
             ShopService.depositCurrencyFromInventory(player, data);

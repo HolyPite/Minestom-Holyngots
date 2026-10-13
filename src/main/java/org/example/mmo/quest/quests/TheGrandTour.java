@@ -21,24 +21,24 @@ public final class TheGrandTour {
     static {
         QuestStep step1 = new QuestStep();
         step1.name = Component.text("La Grande Tournée");
-        step1.description = Component.text("Le chasseur veut tester vos compétences polyvalentes.");
+        step1.description = Component.text("Le chasseur veut tester tes compétences polyvalentes.");
         step1.startNpc = "hunter";
         step1.endNpc = "hunter";
 
         step1.objectives = List.of(
-                new TalkObjective("wizard", Component.text("Consultez l'Archimage"), List.of(Component.text("Le chasseur vous envoie ? Intéressant..."))),
-                new KillObjective("bandit_skirmisher", 5, "grand_tour_bandits", Component.text("Éliminez 5 bandits maraudeurs")),
-                new LocationObjective(new Pos(-15, 40, 15), 3, Component.text("Trouvez le point de vue caché"))
+                new TalkObjective("wizard", Component.text("Consulte l'Archimage"), List.of(Component.text("Le chasseur t'envoie ? Intéressant..."))),
+                new KillObjective("bandit_skirmisher", 5, "grand_tour_bandits", Component.text("Élimine 5 bandits maraudeurs")),
+                new LocationObjective(new Pos(-15, 40, 15), 3, Component.text("Trouve le point de vue caché"))
         );
 
-        step1.waitingDialogues = List.of(Component.text("Vous n'avez pas encore terminé toutes vos tâches."));
-        step1.successDialogues = List.of(Component.text("Impressionnant. Vous êtes un aventurier accompli."));
+        step1.waitingDialogues = List.of(Component.text("Tu n'as pas encore terminé toutes tes tâches."));
+        step1.successDialogues = List.of(Component.text("Impressionnant. Tu es un aventurier accompli."));
         step1.rewards = List.of(new ItemReward(List.of(ItemRegistry.byId("admin_slayer"))));
 
         QUEST = new Quest(
                 "grand_tour",
                 Component.text("La Grande Tournée"),
-                Component.text("Prouvez votre polyvalence au chasseur."),
+                Component.text("Prouve ta polyvalence au chasseur."),
                 List.of(step1)
         );
 

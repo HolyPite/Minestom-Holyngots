@@ -17,7 +17,7 @@ public final class PriestNpc {
                 Component.text("Prêtre", NamedTextColor.AQUA),
                 new Pos(2, 40, 0, -90, 0),
                 List.of(
-                        Component.text("Que la lumière guide vos pas."),
+                        Component.text("Que la lumière guide tes pas."),
                         Component.text("Attention aux ombres qui rôdent.")
                 )
         );

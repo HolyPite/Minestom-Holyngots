@@ -13,8 +13,8 @@ public final class NewBeginningQuest {
 
     static {
         QuestStep step1 = new QuestStep();
-        step1.name = Component.text("Faites vos premiers pas");
-        step1.description = Component.text("Le monde s'ouvre à vous. Allez parler au Guide Ancien qui se trouve près de vous pour commencer votre aventure.");
+        step1.name = Component.text("Fais tes premiers pas");
+        step1.description = Component.text("Le monde s'ouvre à toi. Va parler au Guide Ancien qui se trouve près de toi pour commencer ton aventure.");
         step1.objectives = List.of(
                 new TalkObjective("guide", Component.text("Parler au Guide Ancien"), List.of(Component.text("Bienvenue, aventurier.")))
         );
@@ -23,7 +23,7 @@ public final class NewBeginningQuest {
         QUEST = new Quest(
                 "new_beginning",
                 Component.text("Un Nouveau Départ"),
-                Component.text("Une quête d'introduction à votre aventure."),
+                Component.text("Une quête d'introduction à ton aventure."),
                 List.of(step1)
         );
 

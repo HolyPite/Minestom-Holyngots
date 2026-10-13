@@ -33,7 +33,7 @@ public final class ActiveQuestsEntry implements PlayerMenuEntry {
                 .withCustomName(TextStyles.quest("Quêtes actives")
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
-                        Component.text("Aperçu de vos quêtes en cours.", NamedTextColor.GRAY)
+                        Component.text("Aperçu de tes quêtes en cours.", NamedTextColor.GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
                         Component.empty(),
                         Component.text("▸ Cliquer pour ouvrir", NamedTextColor.YELLOW)

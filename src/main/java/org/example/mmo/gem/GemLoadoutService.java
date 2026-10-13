@@ -363,6 +363,13 @@ public final class GemLoadoutService {
     /* misc                                                               */
     /* ------------------------------------------------------------------ */
 
+    /** Remaining cooldown for a gem (active CD or triggered ICD), in ms; 0 if ready. */
+    public static long cooldownRemainingMs(Player player, String gemId) {
+        Long until = COOLDOWNS.get(player.getUuid() + ":" + gemId);
+        if (until == null) return 0L;
+        return Math.max(0L, until - System.currentTimeMillis());
+    }
+
     public static boolean isCombatLocked(Player player) {
         long last = DamageTracker.getLastDamageTimestamp(player);
         return last > 0 && System.currentTimeMillis() - last < COMBAT_LOCK_MS;

@@ -31,8 +31,8 @@ public class QuestsCommand extends Command {
                 return;
             }
 
-            player.sendMessage(Component.text("--- Journal de quetes ---", NamedTextColor.GOLD));
-            player.sendMessage(Component.text("Quetes en cours :", NamedTextColor.YELLOW));
+            player.sendMessage(Component.text("--- Journal de quêtes ---", NamedTextColor.GOLD));
+            player.sendMessage(Component.text("Quêtes en cours :", NamedTextColor.YELLOW));
 
             if (data.quests.isEmpty()) {
                 player.sendMessage(Component.text("  Aucune", NamedTextColor.GRAY));
@@ -45,7 +45,7 @@ public class QuestsCommand extends Command {
                 }
             }
 
-            player.sendMessage(Component.text("Quetes terminees :", NamedTextColor.YELLOW));
+            player.sendMessage(Component.text("Quêtes terminées :", NamedTextColor.YELLOW));
             if (data.completedQuests.isEmpty()) {
                 player.sendMessage(Component.text("  Aucune", NamedTextColor.GRAY));
             } else {
@@ -71,7 +71,7 @@ public class QuestsCommand extends Command {
             String questId = context.get(questIdArg);
             Quest quest = QuestRegistry.byId(questId);
             if (quest == null) {
-                player.sendMessage(Component.text("Quete inconnue : " + questId, NamedTextColor.RED));
+                player.sendMessage(Component.text("Quête inconnue : " + questId, NamedTextColor.RED));
                 return;
             }
 
@@ -85,9 +85,9 @@ public class QuestsCommand extends Command {
 
             if (progress == null) {
                 if (data.hasCompletedQuest(questId)) {
-                    player.sendMessage(Component.text("Statut : Termine", NamedTextColor.GREEN));
+                    player.sendMessage(Component.text("Statut : Terminé", NamedTextColor.GREEN));
                 } else {
-                    player.sendMessage(Component.text("Statut : Non commencee", NamedTextColor.GRAY));
+                    player.sendMessage(Component.text("Statut : Non commencée", NamedTextColor.GRAY));
                 }
                 return;
             }

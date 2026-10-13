@@ -13,6 +13,7 @@ import net.minestom.server.item.Material;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 import org.example.utils.TextStyles;
+import org.example.utils.UiTheme;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -54,14 +55,13 @@ public final class StatsGui {
         ICONS.put(StatType.RES_DARKNESS, Material.ECHO_SHARD);
     }
 
-    private static final ItemStack FILLER = ItemStack.of(Material.GRAY_STAINED_GLASS_PANE)
-            .withCustomName(Component.empty());
+    private static final ItemStack FILLER = UiTheme.FILLER;
 
     private StatsGui() {}
 
     public static void open(Player player) {
         Inventory inv = new Inventory(InventoryType.CHEST_3_ROW,
-                TextStyles.titleInv("Vos statistiques"));
+                TextStyles.titleInv("Tes statistiques"));
 
         // Build a stable, ordered list of stats to show
         List<StatType> ordered = new ArrayList<>();

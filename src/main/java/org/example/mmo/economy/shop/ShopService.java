@@ -46,8 +46,9 @@ public final class ShopService {
         if (total <= 0) return;
 
         data.currency += total;
-        player.sendActionBar(Component.text("Pièces déposées : +" + Currency.format(total), NamedTextColor.GOLD)
-                .decoration(TextDecoration.ITALIC, false));
+        player.sendActionBar(Component.text("Pièces déposées : +", NamedTextColor.GOLD)
+                .decoration(TextDecoration.ITALIC, false)
+                .append(Currency.formatComponent(total)));
         player.playSound(net.kyori.adventure.sound.Sound.sound(
                 net.kyori.adventure.key.Key.key("entity.experience_orb.pickup"),
                 net.kyori.adventure.sound.Sound.Source.PLAYER, 1f, 1.2f));
@@ -61,7 +62,8 @@ public final class ShopService {
 
     public static void buy(Player player, PlayerData data, ShopEntry entry, int requestedQty) {
         if (!entry.isBuyable()) {
-            player.sendMessage(Component.text("Cet article n'est pas en vente.", NamedTextColor.RED));
+            player.sendActionBar(Component.text("Cet article n'est pas en vente.", NamedTextColor.RED)
+                    .decoration(TextDecoration.ITALIC, false));
             return;
         }
         GameItem item = ItemRegistry.byId(entry.itemId());
@@ -74,11 +76,13 @@ public final class ShopService {
         int qty = (int) Math.min(requestedQty, Math.min(maxAffordable, 64L));
 
         if (qty <= 0) {
-            player.sendMessage(Component.text("Pas assez de monnaie ! Il vous faut ", NamedTextColor.RED)
+            player.sendActionBar(Component.text("Pas assez de monnaie ! Il te faut ", NamedTextColor.RED)
                     .decoration(TextDecoration.ITALIC, false)
-                    .append(Component.text(Currency.format(entry.buyPrice()), NamedTextColor.YELLOW)
+                    .append(Currency.formatComponent(entry.buyPrice()))
+                    .append(Component.text(" (tu as ", NamedTextColor.RED)
                             .decoration(TextDecoration.ITALIC, false))
-                    .append(Component.text(" (vous avez " + Currency.format(data.currency) + ").", NamedTextColor.RED)
+                    .append(Currency.formatComponent(data.currency))
+                    .append(Component.text(").", NamedTextColor.RED)
                             .decoration(TextDecoration.ITALIC, false)));
             return;
         }
@@ -90,8 +94,9 @@ public final class ShopService {
         player.sendActionBar(Component.text("Acheté " + qty + "× ", NamedTextColor.GREEN)
                 .decoration(TextDecoration.ITALIC, false)
                 .append(item.displayName.decoration(TextDecoration.ITALIC, false))
-                .append(Component.text("  (" + Currency.format(entry.buyPrice() * qty) + ")", NamedTextColor.GRAY)
-                        .decoration(TextDecoration.ITALIC, false)));
+                .append(Component.text("  (", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
+                .append(Currency.formatComponent(entry.buyPrice() * qty))
+                .append(Component.text(")", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)));
     }
 
     public static void sell(Player player, PlayerData data, ShopEntry entry, int requestedQty) {
@@ -107,7 +112,8 @@ public final class ShopService {
         int qty = Math.min(requestedQty, inInventory);
 
         if (qty <= 0) {
-            player.sendMessage(Component.text("Vous n'avez pas cet item dans votre inventaire.", NamedTextColor.RED));
+            player.sendActionBar(Component.text("Tu n'as pas cet objet dans ton inventaire.", NamedTextColor.RED)
+                    .decoration(TextDecoration.ITALIC, false));
             return;
         }
 
@@ -117,8 +123,9 @@ public final class ShopService {
         player.sendActionBar(Component.text("Vendu " + qty + "× ", NamedTextColor.GREEN)
                 .decoration(TextDecoration.ITALIC, false)
                 .append(item.displayName.decoration(TextDecoration.ITALIC, false))
-                .append(Component.text("  (+" + Currency.format(entry.sellPrice() * qty) + ")", NamedTextColor.GOLD)
-                        .decoration(TextDecoration.ITALIC, false)));
+                .append(Component.text("  (+", NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false))
+                .append(Currency.formatComponent(entry.sellPrice() * qty))
+                .append(Component.text(")", NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false)));
     }
 
     private static void removeItems(Player player, String itemId, int amount) {

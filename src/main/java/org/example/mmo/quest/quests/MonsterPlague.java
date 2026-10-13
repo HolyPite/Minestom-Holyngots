@@ -17,7 +17,7 @@ public final class MonsterPlague {
     static {
         QuestStep step1 = new QuestStep();
         step1.name = Component.text("Le Fléau des Monstres");
-        step1.description = Component.text("Le vieux chasseur vous a demandé de réduire la menace des créatures hostiles dans les environs.");
+        step1.description = Component.text("Le vieux chasseur t'a demandé de réduire la menace des créatures hostiles dans les environs.");
         step1.startNpc = "hunter";
         step1.endNpc = "hunter";
 
@@ -28,8 +28,8 @@ public final class MonsterPlague {
                 new KillObjective("bandit_archer", 3, "monster_plague_archers", Component.text("Abattre 3 archers bandits"))
         );
 
-        step1.waitingDialogues = List.of(Component.text("Le travail n'est pas encore terminé. Continuez la chasse !"));
-        step1.successDialogues = List.of(Component.text("Excellent travail. La région est un peu plus sûre grâce à vous."));
+        step1.waitingDialogues = List.of(Component.text("Le travail n'est pas encore terminé. Continue la chasse !"));
+        step1.successDialogues = List.of(Component.text("Excellent travail. La région est un peu plus sûre grâce à toi."));
 
         // For now, no reward is given, but you could add one here:
         // step1.rewards = List.of(new ItemReward(List.of(...)));
@@ -37,7 +37,7 @@ public final class MonsterPlague {
         QUEST = new Quest(
                 "monster_plague",
                 Component.text("Le Fléau des Monstres"),
-                Component.text("Aidez le chasseur à sécuriser la zone."),
+                Component.text("Aide le chasseur à sécuriser la zone."),
                 List.of(step1)
         );
 
