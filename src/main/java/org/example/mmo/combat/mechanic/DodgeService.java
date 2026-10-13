@@ -9,6 +9,9 @@ import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.Player;
+import net.minestom.server.entity.attribute.Attribute;
+import net.minestom.server.entity.attribute.AttributeModifier;
+import net.minestom.server.entity.attribute.AttributeOperation;
 import net.minestom.server.entity.vehicle.PlayerInputs;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
@@ -19,6 +22,7 @@ import net.minestom.server.event.player.PlayerTickEvent;
 import net.minestom.server.network.packet.client.play.ClientInputPacket;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
+import net.minestom.server.timer.TaskSchedule;
 import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.combat.util.StatUtils;
@@ -52,10 +56,19 @@ public final class DodgeService {
     private static final long DOUBLE_TAP_MS = 250;
     private static final int FORWARD = 0, BACKWARD = 1, LEFT = 2, RIGHT = 3;
 
-    private static final double HORIZONTAL_SPEED = 9.0; // blocks/s, ~4 blocks
-    private static final double VERTICAL_SPEED = 2.5;   // small hop so ground friction doesn't eat the dash
+    /*
+     * The dash is *sustained*: velocity is re-applied every tick for DASH_TICKS. A single impulse is
+     * eaten by vanilla ground friction (~45 % kept per tick) and only travels ~1 block.
+     * Distance ~= DASH_SPEED / 20 * DASH_TICKS + a short slide after release.
+     */
+    private static final double DASH_SPEED = 20.0;      // blocks/s → 1 block per tick
+    private static final int DASH_TICKS = 5;            // ~5 blocks + ~1 block of slide
+    private static final double END_SPEED_FACTOR = 0.35; // velocity kept on release: crisp stop, short slide
+    /** Movement-speed boost during the dash: the client widens the FOV with it, which sells the speed. */
+    private static final AttributeModifier FOV_KICK = new AttributeModifier(
+            Key.key("holyngots", "dodge_fov"), 0.6, AttributeOperation.ADD_MULTIPLIED_TOTAL);
 
-    private static final Sound WHOOSH = Sound.sound(Key.key("entity.phantom.flap"), Sound.Source.PLAYER, 0.6f, 1.6f);
+    private static final Sound WHOOSH = Sound.sound(Key.key("entity.breeze.wind_burst"), Sound.Source.PLAYER, 0.7f, 1.5f);
     private static final Sound PERFECT = Sound.sound(Key.key("block.amethyst_block.chime"), Sound.Source.PLAYER, 1.0f, 1.8f);
     private static final Sound REFUSED = Sound.sound(Key.key("block.note_block.basedrum"), Sound.Source.PLAYER, 0.5f, 0.6f);
 
@@ -169,11 +182,34 @@ public final class DodgeService {
         if (airborne) s.airDodgeUsed = true;
 
         Vec dir = forcedDir != null ? forcedDir : inputDirection(player);
-        player.setVelocity(new Vec(dir.x() * HORIZONTAL_SPEED, VERTICAL_SPEED, dir.z() * HORIZONTAL_SPEED));
         if (player.getInstance() != null) {
             Pos p = player.getPosition();
             player.getInstance().playSound(WHOOSH, p.x(), p.y(), p.z());
         }
+        dash(player, dir);
+    }
+
+    private static void dash(Player player, Vec dir) {
+        Vec velocity = dir.mul(DASH_SPEED);   // y = 0: flat dash, also a short air-dash when airborne
+        var speed = player.getAttribute(Attribute.MOVEMENT_SPEED);
+        speed.removeModifier(FOV_KICK);
+        speed.addModifier(FOV_KICK);
+        int[] tick = {0};
+        player.scheduler().submitTask(() -> {
+            if (tick[0] >= DASH_TICKS || player.isRemoved() || PlayerDeathService.isDying(player)) {
+                if (!player.isRemoved()) player.setVelocity(velocity.mul(END_SPEED_FACTOR));
+                speed.removeModifier(FOV_KICK);
+                return TaskSchedule.stop();
+            }
+            player.setVelocity(velocity);
+            if (player.getInstance() != null) {
+                Pos p = player.getPosition();
+                player.getInstance().sendGroupedPacket(new ParticlePacket(Particle.CLOUD,
+                        p.x(), p.y() + 0.2, p.z(), 0.15f, 0.05f, 0.15f, 0.01f, 2));
+            }
+            tick[0]++;
+            return TaskSchedule.nextTick();
+        });
     }
 
     /** Horizontal unit vector from WASD inputs relative to the player's yaw; backwards when idle. */
