@@ -23,6 +23,7 @@ import org.example.mmo.combat.history.DamageTracker;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.ui.CombatFx;
 import org.example.mmo.combat.ui.FloatingCombatText;
+import org.example.mmo.combat.mechanic.DodgeService;
 import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.CombatFeedback;
 import org.example.mmo.combat.util.HealthUtils;
@@ -59,6 +60,7 @@ public class CombatListener {
             // Cooldown / Charge check
             double charge = AttackSpeedManager.getCharge(player);
             if (charge < 0.2) return; // Prevent spamming
+            if (DodgeService.consumeRiposte(player)) charge = 1.0; // perfect-dodge riposte → PERFECT band
 
             // Execute Attack
             AttackSpeedManager.markAttack(player);

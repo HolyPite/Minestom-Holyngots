@@ -41,7 +41,7 @@ public final class StatsGui {
         ICONS.put(StatType.STABILITY_BREAK, Material.MACE);
         ICONS.put(StatType.CRIT_CHANCE, Material.NETHER_STAR);
         ICONS.put(StatType.CRIT_VALUE, Material.FIRE_CHARGE);
-        ICONS.put(StatType.DODGE, Material.RABBIT_FOOT);
+        ICONS.put(StatType.AGILITY, Material.RABBIT_FOOT);
         ICONS.put(StatType.LIFESTEAL, Material.GHAST_TEAR);
         ICONS.put(StatType.ARMOR_PEN, Material.ARROW);
         ICONS.put(StatType.STUN_CHANCE, Material.FIREWORK_STAR);
@@ -76,7 +76,7 @@ public final class StatsGui {
         ordered.add(StatType.CRIT_CHANCE);
         ordered.add(StatType.CRIT_VALUE);
         ordered.add(StatType.ARMOR_PEN);
-        ordered.add(StatType.DODGE);
+        ordered.add(StatType.AGILITY);
         ordered.add(StatType.LIFESTEAL);
         ordered.add(StatType.STUN_CHANCE);
         ordered.add(StatType.STAMINA);

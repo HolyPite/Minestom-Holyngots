@@ -1,6 +1,6 @@
 # Souffle & esquive — fiche de design (jalon 1)
 
-> Statut : **PROPOSITION** — à valider avant de coder. Les chiffres sont des valeurs de départ, on les règle dans l'arène.
+> Statut : **VALIDÉ** le 2026-10-13, implémenté sur `jalon-1/combat`. Les chiffres sont des valeurs de départ, on les règle dans l'arène.
 
 ## Intention
 Le combat actuel se joue sur le **timing de la frappe** (charge, `HitQuality`). Il manque l'autre moitié : **la défense active**. Le Souffle est la ressource qui la porte. Il oblige à choisir à chaque instant : *j'esquive maintenant, je garde de quoi lancer un Cercle, ou je reprends mon souffle ?*
@@ -86,7 +86,7 @@ Si le Souffle manque pour un Cercle de Volonté, le sort **n'est pas lancé** : 
 |---|---|---|
 | **Frais** | Souffle > 25 % | Normal. |
 | **Haletant** | Souffle ≤ 25 % | Aucune pénalité, seulement un avertissement : souffle court discret (son de respiration) toutes les ~2 s. |
-| **Épuisé** | Le Souffle **touche 0** | **-20 % de vitesse**, ni esquive ni Cercle actif, régénération en pause **1,5 s** puis à **50 %**. On en sort quand le Souffle **remonte à 40 %**. Titre court « Épuisé » et particules de nuage autour du joueur. |
+| **Épuisé** | Le Souffle **touche 0**. Une action reste possible tant qu'il reste du Souffle, même si elle coûte plus : la barre tombe alors à 0. | **-20 % de vitesse**, ni esquive ni Cercle actif, régénération en pause **1,5 s** puis à **50 %**. On en sort quand le Souffle **remonte à 40 %**. Titre court « Épuisé » et particules de nuage autour du joueur. |
 
 L'idée : vider sa barre n'est jamais interdit, mais ça ouvre une fenêtre de vulnérabilité de 2 à 3 s. Le bon joueur garde toujours **une esquive en réserve**.
 

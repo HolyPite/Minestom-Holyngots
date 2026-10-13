@@ -3,6 +3,7 @@ package org.example.mmo.gem.gems;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.item.Material;
+import org.example.mmo.gem.CircleSource;
 import org.example.mmo.gem.GemDefinition;
 import org.example.mmo.gem.GemRegistry;
 import org.example.mmo.gem.GemType;
@@ -33,7 +34,8 @@ public final class EmberGem {
                 .effect(
                         "Actif — embrase le sol (rayon " + radius + " blocs, dure " + patchSeconds + " s)",
                         "Brûle les ennemis : " + (int) tickDamage + " dégâts/s pendant " + igniteSeconds + " s",
-                        "Recharge : " + cooldownSec + " s")
+                        "Recharge : " + cooldownSec + " s",
+                        CircleSource.ANCRE.loreLine(0))
                 .build());
         GemRegistry.register(GemDefinition.builder(ID, GemType.ACTIF)
                 .family("fire")

@@ -19,13 +19,21 @@ public record GemDefinition(String id,
                             String powerId,
                             PowerParameters parameters,
                             Duration cooldown,
-                            SkillTrigger trigger) {
+                            SkillTrigger trigger,
+                            CircleSource source,
+                            double souffleCost) {
 
     public GemDefinition {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(type, "type");
         parameters = parameters == null ? PowerParameters.builder().build() : parameters;
         cooldown = cooldown == null ? Duration.ZERO : cooldown;
+        source = source == null ? CircleSource.ANCRE : source;
+    }
+
+    /** Souffle paid on cast — only Volonté-source actives cost any. */
+    public double effectiveSouffleCost() {
+        return isActive() && source == CircleSource.VOLONTE ? Math.max(0, souffleCost) : 0;
     }
 
     public boolean isActive() {
@@ -48,6 +56,8 @@ public record GemDefinition(String id,
         private PowerParameters parameters = PowerParameters.builder().build();
         private Duration cooldown = Duration.ZERO;
         private SkillTrigger trigger;
+        private CircleSource source = CircleSource.ANCRE;
+        private double souffleCost;
 
         private Builder(String id, GemType type) {
             this.id = id;
@@ -82,8 +92,21 @@ public record GemDefinition(String id,
             return this;
         }
 
+        /** Energy source of an active Circle (default {@link CircleSource#ANCRE}: cooldown only). */
+        public Builder source(CircleSource source) {
+            this.source = source;
+            return this;
+        }
+
+        /** Shortcut for a Volonté-source Circle costing {@code cost} Souffle per cast. */
+        public Builder volonte(double cost) {
+            this.source = CircleSource.VOLONTE;
+            this.souffleCost = cost;
+            return this;
+        }
+
         public GemDefinition build() {
-            return new GemDefinition(id, type, family, powerId, parameters, cooldown, trigger);
+            return new GemDefinition(id, type, family, powerId, parameters, cooldown, trigger, source, souffleCost);
         }
     }
 }

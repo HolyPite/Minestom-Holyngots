@@ -4,6 +4,7 @@ import net.minestom.server.entity.LivingEntity;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
+import org.example.mmo.combat.mechanic.DodgeService;
 import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
@@ -60,7 +61,6 @@ public final class CombatEngine {
         double pen        = StatUtils.getTotal(attacker, StatType.ARMOR_PEN)   / 100.0;
         double critChance = StatUtils.getTotal(attacker, StatType.CRIT_CHANCE) / 100.0;
         double critValue  = 1 + StatUtils.getTotal(attacker, StatType.CRIT_VALUE) / 100.0;
-        double dodge      = StatUtils.getTotal(victim  , StatType.DODGE)       / 100.0;
         double kbBonus    = StatUtils.getTotal(attacker, StatType.KNOCKBACK)   / 100.0;
         double kbRes      = StatUtils.getTotal(victim  , StatType.KNOCKBACK_RES)/ 100.0;
 
@@ -69,9 +69,9 @@ public final class CombatEngine {
 
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
 
-        /* ---------- 1. Dodge ---------- */
-        if (rnd.nextDouble() < dodge) {
-            logs.add("[RESULT] DODGED (Chance: " + (dodge*100) + "%)");
+        /* ---------- 1. Dodge (active i-frames) ---------- */
+        if (DodgeService.absorbs(victim)) {
+            logs.add("[RESULT] DODGED (i-frames)");
             return new CombatResult(0, false, false, HitQuality.NORMAL, 0, logs);
         }
 
@@ -175,14 +175,13 @@ public final class CombatEngine {
         double pen        = resolveAttacker(attacker, StatType.ARMOR_PEN,   bonus) / 100.0;
         double critChance = resolveAttacker(attacker, StatType.CRIT_CHANCE, bonus) / 100.0;
         double critValue  = 1 + resolveAttacker(attacker, StatType.CRIT_VALUE, bonus) / 100.0;
-        double dodge      = StatUtils.getTotal(victim  , StatType.DODGE)       / 100.0;
         double kbBonus    = resolveAttacker(attacker, StatType.KNOCKBACK,   bonus) / 100.0;
         double kbRes      = StatUtils.getTotal(victim  , StatType.KNOCKBACK_RES)/ 100.0;
 
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
 
-        if (rnd.nextDouble() < dodge) {
-            logs.add("[RESULT] DODGED");
+        if (DodgeService.absorbs(victim)) {
+            logs.add("[RESULT] DODGED (i-frames)");
             return new CombatResult(0, false, false, HitQuality.NORMAL, 0, logs);
         }
 

@@ -19,6 +19,7 @@ import net.minestom.server.item.ItemStack;
 import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.combat.history.DamageTracker;
+import org.example.mmo.combat.mechanic.SouffleService;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
@@ -347,6 +348,12 @@ public final class GemLoadoutService {
                 notice(player, "[" + niceName(def.id()) + "] Recharge "
                         + String.format(Locale.US, "%.1f", seconds) + "s");
             }
+            return;
+        }
+
+        double souffle = def.effectiveSouffleCost();
+        if (souffle > 0 && !SouffleService.trySpend(player, souffle)) {
+            notice(player, "[" + niceName(def.id()) + "] Trop essoufflé");
             return;
         }
 

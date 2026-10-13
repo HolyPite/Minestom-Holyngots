@@ -47,7 +47,8 @@ import org.example.mmo.combat.mechanic.EquipmentStatsService;
 import org.example.mmo.combat.mechanic.FireBurnService;
 import org.example.mmo.combat.mechanic.HeartbeatService;
 import org.example.mmo.combat.mechanic.HpRegenService;
-import org.example.mmo.combat.mechanic.StaminaManager;
+import org.example.mmo.combat.mechanic.DodgeService;
+import org.example.mmo.combat.mechanic.SouffleService;
 import org.example.mmo.combat.mechanic.StabilityManager;
 import java.util.Objects;
 
@@ -102,7 +103,8 @@ public final class GameLifecycle {
         
         // Mechanics
         EquipmentStatsService.init(gameNode);
-        StaminaManager.init(gameNode);
+        SouffleService.init(gameNode);
+        DodgeService.init(gameNode);
         StabilityManager.init(gameNode);
         FireBurnService.init(gameNode);
         HpRegenService.init();

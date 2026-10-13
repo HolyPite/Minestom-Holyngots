@@ -120,7 +120,7 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 **Critère de fin :** un serveur propre, sans contenu de test, que seul un admin peut casser.
 
 ### Jalon 1 — Le combat qu'on a envie de rejouer
-- [ ] **Souffle** : ressource, barre dédiée, esquive (dash court, i-frames brèves), coût des Cercles actifs, paliers d'épuisement.
+- [x] **Souffle** : ressource, barre dédiée, esquive (dash court, i-frames brèves), coût des Cercles actifs (selon leur Source), paliers d'épuisement. *(à régler dans l'arène)*
 - [ ] Cercles : renommage et lore des 6 gemmes existantes, puis 2 ou 3 nouveaux Cercles qui exploitent le Souffle.
 - [ ] Bestiaire v1 : **Grégane** (meute), **Sac-Vorbace** (point faible, fuite), **Rampant** (essaim).
 - [ ] Arène de test.
