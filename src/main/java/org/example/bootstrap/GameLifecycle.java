@@ -21,7 +21,6 @@ import org.example.mmo.combat.CombatListener;
 import org.example.mmo.combat.history.DamageTracker;
 import org.example.mmo.combat.ui.MobHealthBarService;
 import org.example.mmo.dev.QuestEntitySpawner;
-import org.example.mmo.dev.advancementui.AdvancementUiService;
 import org.example.mmo.gem.GemBootstrap;
 import org.example.mmo.gem.GemLoadoutService;
 import org.example.mmo.inventory.InventoryListener;
@@ -121,7 +120,6 @@ public final class GameLifecycle {
         RespawnStoneService.init(playerNode, instances, playerDataService);
         PlayerDeathService.init(gameNode, instances, playerDataService);
         InventoryListener.init(inventoryNode);
-        AdvancementUiService.init(globalEvents, instances);
         BlockInteractionHintService.init(entityNode);
         WorldInteractionBootstrap.init();
         FireDecayService.init();

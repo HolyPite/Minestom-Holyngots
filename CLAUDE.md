@@ -2,6 +2,8 @@
 
 Action-RPG MMO server built on [Minestom](https://github.com/Minestom/Minestom) (2026.10.07, Minecraft 26.2), Java 25, Gradle 9.8.1.
 
+> **Plan de jeu** : `docs/vision-et-roadmap.md` is the source of truth for *what* to build — pitch, 4 pillars, milestones (jalons) with playable exit criteria, and a "Parking" list for ideas that don't serve the current jalon. Check it before starting any feature; tick its checkboxes when a task lands. Removed code is listed in `docs/archive.md` (recoverable from git tags).
+
 ---
 
 ## Build & Run
@@ -125,7 +127,6 @@ The central gameplay system. **The `Combat-engine-modif` branch is the active wo
 | `util/HealthUtils` | `damage()`, `heal()`, `resolveMaxHealth()`, `baseDisplayName()`. Nameplate rendering moved to `MobHealthBarService` — this util no longer touches `customName`. |
 | `util/KnockbackUtils` | Pushes victim away from attacker. Falls back to the attacker's facing when the attacker→victim XZ delta is < 0.5 blocks **or** points backward relative to facing — fixes the "mob teleports behind me" case when a charging mob's eye→body vector is mostly vertical. |
 | `util/CombatFeedback` | Action-bar helpers: `showDodge` (victim), `showCrit` (both), `showHeal` (target). The victim-side `-N PV [TYPE]` line was removed — the floating combat text + vanilla HP bar carry that info now. |
-| `util/CombatTags` | Shared `Tag` keys for combat metadata. |
 
 When adding combat behaviour, prefer extending the engine or adding a `mechanic/` rather than handling damage events directly.
 
@@ -366,6 +367,8 @@ Per-player sidebar (`Sidebar`) with switchable tabs. `ScoreboardTab` (enum): `QU
 
 ### Admin panel (`mmo/admin/`)
 
+**Who is admin** — `AdminRegistry` reads `config/admins.json` once at boot (`{"admins": ["<uuid>", "<username>"]}`; created empty on first run, git-ignored; the console is always admin). Dev commands are wrapped with `AdminRegistry.adminOnly(cmd)` in `CommandRegister` — the condition also hides them from non-admins' tab completion. The `admin_panel` menu entry overrides `PlayerMenuEntry.visibleTo` so it is only declared to admins (recipes are added with a per-player predicate). New dev command → register it through `adminOnly(...)`; only player-facing commands (`/quests`, the internal npc dialog routes) stay open.
+
 In-memory dev toggles, opened via the `admin_panel` player-menu entry. State is per-player and reset on disconnect / server restart (nothing persists to `PlayerData`).
 
 | Toggle | Effect |
@@ -384,7 +387,6 @@ Particles run on a 5-tick (~250 ms) shared scheduler in `AdminVisualizationTick`
 
 ### Dev / debug UIs (`mmo/dev/`)
 
-- `AdvancementUiService` — full-screen advancement-tree UI (driven by `/advancementui`).
 - `QuestEntitySpawner.spawnPersistentEntities(instances)` — places quest-marker entities at world load.
 
 ---
@@ -403,6 +405,7 @@ Particles run on a 5-tick (~250 ms) shared scheduler in `AdminVisualizationTick`
 - **Status notices** go to the action bar, not chat (out-of-ammo, cooldown, loot-bundle contents, respawn-stone messages, etc.). Chat is reserved for player-visible game events.
 - **Events**: register on the most specific node available (`playerNode` > `gameNode`).
 - **Packages**: one concern per package. New content goes in the appropriate subpackage; ClassGraph will find it.
+- **Branches**: `master` stays stable and playable. Work happens on one branch per jalon (`jalon-N/<nom>`), merged into `master` when the jalon's exit criterion is met. Before deleting a system, tag the commit (`archive/<context>`) and log it in `docs/archive.md` — don't keep dead code in `src/`.
 - **No comments on obvious code.** Add a comment only when the *why* is non-obvious.
 - **CLAUDE.md is part of every change.** Before each commit that adds a new system, package, builder option, event-node, convention, item/mob/NPC/shop/power/command, or that changes a documented behaviour, update CLAUDE.md in the **same commit**. The relevant section table, current-content list, or convention bullet should reflect the change. If nothing in CLAUDE.md needs to move, the change probably wasn't user-visible — double-check before skipping.
 
@@ -428,7 +431,7 @@ Blacksmith (has shop), Guide, Hunter, Priest, Wizard
 BlacksmithShop
 
 ### Powers (`mmo/item/power/powers/`)
-`core:dash`, `core:teleport`, `core:ignite_burst`, `core:frenzy_buff`, `core:bulwark_shield`, `currency:deposit`, `gem:bulwark` (temp ARMOR + particles), `gem:frenzy` (temp ATTACK/speed under low HP + particles)
+`core:dash`, `core:teleport`, `core:ignite_burst`, `currency:deposit`, `gem:bulwark` (temp ARMOR + particles), `gem:frenzy` (temp ATTACK/speed under low HP + particles). The `gem:*` buffs work on any `LivingEntity` — `MobSkills.frenzy/bulwark` use them for mobs too.
 
 > Gem actives use **stat-based** powers, not vanilla potion effects: the custom combat engine reads `StatType` via `StatUtils`, so RESISTANCE/STRENGTH/SPEED potions are inert. Temporary buffs apply refresh-safe `AttributeModifier`s through `GemBuffs` (`mmo/gem/`).
 
@@ -436,7 +439,7 @@ BlacksmithShop
 `gem_dash` (actif/mobilité), `gem_ember` (actif/feu), `gem_bulwark` (actif/défense), `gem_vigor` (passif PV+armure), `gem_predator` (passif crit+vol de vie+attaque), `gem_second_wind` (passif déclenché — frénésie quand touché)
 
 ### Commands (`mmo/commands/`)
-`/giveitem`, `/gamemode`, `/stop`, `/teleport`, `/quests`, `/setquest`, `/removequest`, `/advancementui`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`
+Public: `/quests`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`. Internal (dialog routing): `/npc_interact`, `/npcdialog`.
 
 ---
 
@@ -449,8 +452,8 @@ JSON-persisted at `playerdata/games/<uuid>.json` via GSON. Public fields:
 | Field | Type | Notes |
 |---|---|---|
 | `uuid` | `UUID` | |
-| `level` | `int` | |
-| `experience` | `int` | Toward next level |
+| `level` | `int` | Legacy — to be replaced by reputation/rank (jalon 3, `docs/vision-et-roadmap.md`) |
+| `experience` | `int` | Legacy — same |
 | `inventory` | `List<ItemData>` | Serialized item snapshots |
 | `quests` | `List<QuestProgress>` | Active quests |
 | `completedQuests` | `List<String>` | Quest IDs |

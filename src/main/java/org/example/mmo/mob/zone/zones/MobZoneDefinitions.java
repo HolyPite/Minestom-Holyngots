@@ -35,15 +35,6 @@ public final class MobZoneDefinitions {
                     List.of("sunken_guardian"),
                     List.of(4),
                     Duration.ofSeconds(30)
-            ),
-            new MobZoneDefinition(
-                    "projectile_range",
-                    "Champ de tir du culte",
-                    new Pos(72.0, 40.0, -12.0),
-                    10.0,
-                    List.of("bandit_slinger", "cult_pyromancer", "tidal_trident"),
-                    List.of(3, 2, 2),
-                    Duration.ofSeconds(35)
             )
     );
 

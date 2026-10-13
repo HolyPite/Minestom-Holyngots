@@ -51,7 +51,6 @@ public final class MobArchetype {
     private final MobEquipment equipment;
     private final MobLootTable lootTable;
     private final MobQuestLootTable questLootTable;
-    private final Optional<MobRiderConfig> riderConfig;
     private final Set<MobTag> tags;
     private final List<MobBehaviourFactory> behaviourFactories;
     private final MobAiFactory aiFactory;
@@ -67,7 +66,6 @@ public final class MobArchetype {
         this.equipment = builder.equipment != null ? builder.equipment : MobEquipment.EMPTY;
         this.lootTable = builder.lootTable != null ? builder.lootTable : MobLootTable.EMPTY;
         this.questLootTable = builder.questLootTable != null ? builder.questLootTable : MobQuestLootTable.EMPTY;
-        this.riderConfig = Optional.ofNullable(builder.riderConfig);
         this.tags = Set.copyOf(builder.tags);
         this.behaviourFactories = List.copyOf(builder.behaviourFactories);
         this.aiFactory = builder.aiFactory;
@@ -105,10 +103,6 @@ public final class MobArchetype {
 
     public MobQuestLootTable questLootTable() {
         return questLootTable;
-    }
-
-    public Optional<MobRiderConfig> riderConfig() {
-        return riderConfig;
     }
 
     public Set<MobTag> tags() {
@@ -160,7 +154,6 @@ public final class MobArchetype {
         private MobEquipment equipment;
         private MobLootTable lootTable;
         private MobQuestLootTable questLootTable;
-        private MobRiderConfig riderConfig;
         private final Set<MobTag> tags = EnumSet.noneOf(MobTag.class);
         private final List<MobBehaviourFactory> behaviourFactories = new ArrayList<>();
         private Component displayName;
@@ -199,11 +192,6 @@ public final class MobArchetype {
 
         public Builder displayName(Component displayName) {
             this.displayName = displayName;
-            return this;
-        }
-
-        public Builder rider(MobRiderConfig riderConfig) {
-            this.riderConfig = riderConfig;
             return this;
         }
 

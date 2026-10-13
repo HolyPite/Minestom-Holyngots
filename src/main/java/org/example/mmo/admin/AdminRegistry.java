@@ -49,7 +49,7 @@ public final class AdminRegistry {
                 FileFormat read = GSON.fromJson(reader, FileFormat.class);
                 if (read != null && read.admins != null) format = read;
             } catch (IOException | RuntimeException e) {
-                LOG.error("Could not read {} — nobody is admin except the console", FILE, e);
+                LOG.error("Could not read {} - nobody is admin except the console", FILE, e);
             }
         } else {
             try {
@@ -57,7 +57,7 @@ public final class AdminRegistry {
                 try (Writer writer = Files.newBufferedWriter(FILE)) {
                     GSON.toJson(format, writer);
                 }
-                LOG.warn("Created empty {} — add your UUID or username to get admin rights", FILE);
+                LOG.warn("Created empty {} - add your UUID or username to get admin rights", FILE);
             } catch (IOException e) {
                 LOG.error("Could not create {}", FILE, e);
             }

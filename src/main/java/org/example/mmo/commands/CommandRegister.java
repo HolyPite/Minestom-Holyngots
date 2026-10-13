@@ -21,7 +21,6 @@ public final class CommandRegister {
         commands.register(adminOnly(new TeleportCommand()));
         commands.register(adminOnly(new SetQuestCommand()));
         commands.register(adminOnly(new RemoveQuestCommand()));
-        commands.register(adminOnly(new AdvancementUiCommand()));
         commands.register(adminOnly(new SpawnMobCommand()));
         commands.register(adminOnly(new DebugCombatCommand()));
         commands.register(adminOnly(new CurrencyCommand()));

@@ -1,0 +1,29 @@
+# Archive — code retiré
+
+Ce qui a existé, pourquoi on l'a retiré et comment le récupérer. Rien n'est perdu : tout est dans git.
+
+**Récupérer un fichier :**
+```bash
+git show archive/pre-jalon-0:src/main/java/org/example/mmo/npc/dialog/BookGuiManager.java
+```
+**Repartir de l'état complet d'avant le nettoyage :**
+```bash
+git checkout -b exploration archive/pre-jalon-0
+```
+
+---
+
+## Jalon 0 — tag `archive/pre-jalon-0` (2026-10-13)
+
+| Retiré | Ce que c'était | Pourquoi |
+|---|---|---|
+| `mmo/dev/advancementui/` (14 classes), `AdvancementUiCommand` (`/advui`), `resources/skilltrees/basic_combat.json`, `docs/advancement-ui-tools.md` | Un arbre de compétences affiché dans l'écran des advancements, défini en JSON, qui s'ouvrait à la première connexion | Une démo sans rôle dans le design : la progression passe par les Cercles (gemmes) et les rangs. **Technique réutilisable** si on veut un jour afficher un arbre (de rangs, de rituels) dans l'UI des advancements. |
+| `mmo/npc/dialog/BookGuiManager` | Les dialogues de PNJ dans un livre écrit (`OpenBookPacket` + `ClickEvent`) | Remplacé par `NpcDialogService` (API de dialogues native 1.21.6+). |
+| `core:frenzy_buff` (`FrenzyPower`), `core:bulwark_shield` (`BulwarkShieldPower`) | Des buffs par effets de potion vanilla | Sans effet : le moteur de combat lit `StatType`, pas les potions. `MobSkills.frenzy/bulwark` utilisent maintenant `gem:frenzy` / `gem:bulwark` (modificateurs d'attributs). **Effet de bord : les buffs du loup et du gardien englouti fonctionnent réellement, à rééquilibrer si besoin.** |
+| `MobRiderConfig` + `MobArchetype.Builder.rider(...)` | Une config « mob chevauchant un autre mob » | Stockée par le builder mais jamais lue : les montures n'ont jamais été implémentées. |
+| Quêtes `Try`, `SpeedTrial`, `TheGrandTour` | Quêtes de test (tutoriel, course chronométrée, tour des PNJ qui donnait l'arme admin) | Contenu de test. `RitualQuest` dépendait de `speed_trial` : ce prérequis a été retiré. |
+| Zone `projectile_range` | Le « champ de tir du culte » (bandit_slinger, cult_pyromancer, tidal_trident) | Zone de test des IA à distance. Ces mobs restent invocables avec `/spawnmob`. |
+| `combat/util/CombatTags`, `utils/Explosion/Explosions`, `utils/Tables`, `utils/List` | Des utilitaires | Jamais référencés. |
+
+### Reporté (pas supprimé)
+- **XP et niveaux** (`PlayerData.level/experience`, `grantExperience`, `ExperienceReward`, `QuestStep.requiredLevel`) : ils seront **remplacés** par la réputation et les rangs au jalon 3 plutôt que supprimés maintenant, car le verrou de niveau des quêtes deviendra un verrou de rang.

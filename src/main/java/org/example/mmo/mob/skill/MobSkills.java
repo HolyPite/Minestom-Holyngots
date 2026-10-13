@@ -1,8 +1,8 @@
 package org.example.mmo.mob.skill;
 
-import org.example.mmo.item.power.powers.BulwarkShieldPower;
+import org.example.mmo.item.power.powers.GemBulwarkPower;
 import org.example.mmo.item.power.powers.DashPower;
-import org.example.mmo.item.power.powers.FrenzyPower;
+import org.example.mmo.item.power.powers.GemFrenzyPower;
 import org.example.mmo.item.power.powers.IgniteBurstPower;
 import org.example.mmo.item.power.powers.TeleportPower;
 import org.example.mmo.item.skill.PowerParameters;
@@ -91,31 +91,33 @@ public final class MobSkills {
         return builder.build();
     }
 
+    /** Below {@code thresholdRatio} HP: temporary +attack and +movement speed (stat-based, honoured by the combat engine). */
     public static SkillDefinition frenzy(double thresholdRatio,
                                          double durationTicks,
-                                         double strengthAmplifier,
-                                         double speedAmplifier,
+                                         double attackBonus,
+                                         double speedPercent,
                                          Duration cooldown,
                                          SkillTrigger... triggers) {
-        SkillDefinition.Builder builder = SkillDefinition.builder(FrenzyPower.ID)
+        SkillDefinition.Builder builder = SkillDefinition.builder(GemFrenzyPower.ID)
                 .level(1)
                 .cooldown(cooldown)
                 .parameters(PowerParameters.builder()
                         .put("threshold_ratio", thresholdRatio)
                         .put("duration_ticks", durationTicks)
-                        .put("strength_amplifier", strengthAmplifier)
-                        .put("speed_amplifier", speedAmplifier)
+                        .put("attack_bonus", attackBonus)
+                        .put("speed_percent", speedPercent)
                         .build());
         Arrays.stream(triggers).forEach(builder::addTrigger);
         return builder.build();
     }
 
-    public static SkillDefinition bulwark(double amplifier, double durationTicks, Duration cooldown, SkillTrigger... triggers) {
-        SkillDefinition.Builder builder = SkillDefinition.builder(BulwarkShieldPower.ID)
+    /** Temporary flat +armor (stat-based). */
+    public static SkillDefinition bulwark(double armorBonus, double durationTicks, Duration cooldown, SkillTrigger... triggers) {
+        SkillDefinition.Builder builder = SkillDefinition.builder(GemBulwarkPower.ID)
                 .level(1)
                 .cooldown(cooldown)
                 .parameters(PowerParameters.builder()
-                        .put("amplifier", amplifier)
+                        .put("armor_bonus", armorBonus)
                         .put("duration_ticks", durationTicks)
                         .build());
         Arrays.stream(triggers).forEach(builder::addTrigger);

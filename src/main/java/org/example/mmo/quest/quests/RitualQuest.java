@@ -16,10 +16,9 @@ public final class RitualQuest {
     static {
         QuestStep step1 = new QuestStep();
         step1.name = Component.text("Le Rituel Arcanique");
-        step1.description = Component.text("Maintenant que tu as prouvé ta vitesse, l'archimage te confie une tâche importante.");
+        step1.description = Component.text("L'archimage te confie une tâche importante.");
         step1.startNpc = "wizard";
         step1.endNpc = "wizard";
-        step1.prerequisites = List.of("speed_trial:2");
         step1.delay = Duration.ofMinutes(1);
         step1.delayDialogues = List.of(Component.text("Je dois préparer le rituel. Reviens dans un instant."));
 
