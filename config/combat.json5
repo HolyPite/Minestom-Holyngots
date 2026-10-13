@@ -56,9 +56,11 @@
   "garde": {
     // Impact ajouté à chaque frappe au corps à corps du joueur, en plus de l'Impact de l'arme.
     "baseImpact": 10.0,
-    // Multiplicateur d'Impact d'un coup faible (frappé avant la charge complète). 0 = le spam-clic n'entame jamais la Garde.
-    "weakImpactFactor": 0.0,
-    // Multiplicateur d'Impact d'un coup parfait (frappé au bon timing).
+    // Charge minimale (barre d'attaque, 0 à 1) pour qu'une frappe entame la Garde. En dessous (spam-clic) : aucun Impact.
+    "minChargeForImpact": 0.5,
+    // Courbe de l'Impact entre cette charge minimale et la charge pleine : 1 = linéaire, 2 = une frappe à moitié chargée compte très peu.
+    "chargeExponent": 2.0,
+    // Multiplicateur d'Impact d'un coup parfait (frappé pile à la charge pleine).
     "perfectImpactFactor": 1.5,
     // Part de Garde entamée qui déclenche les étincelles (0.5 = 50 %).
     "sparkRatio": 0.5,

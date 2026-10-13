@@ -67,14 +67,27 @@ public final class StabilityManager {
     /* API                                                                */
     /* ------------------------------------------------------------------ */
 
-    /** Impact of a player melee hit: (weapon Impact + base Impact) × timing factor. */
-    public static double meleeImpact(LivingEntity attacker, HitQuality quality) {
-        double factor = switch (quality) {
-            case WEAK -> t().weakImpactFactor;
-            case NORMAL -> 1.0;
+    /**
+     * Impact of a player melee hit: (weapon Impact + base Impact) × charge factor.
+     * Same charge as the damage formula ({@code AttackSpeedManager}): nothing below
+     * {@code minChargeForImpact}, a ramp {@code ((c - min) / (0.95 - min))^chargeExponent} up to the
+     * perfect window, {@code perfectImpactFactor} inside it, ×1 when held longer.
+     */
+    public static double meleeImpact(LivingEntity attacker, double charge) {
+        return (StatUtils.getTotal(attacker, StatType.STABILITY_BREAK) + t().baseImpact) * chargeFactor(charge);
+    }
+
+    static double chargeFactor(double charge) {
+        return switch (HitQuality.fromCharge(charge)) {
             case PERFECT -> t().perfectImpactFactor;
+            case NORMAL -> 1.0;
+            case WEAK -> {
+                double min = t().minChargeForImpact;
+                if (charge <= min) yield 0.0;
+                double ramp = (charge - min) / (HitQuality.PERFECT_LOWER - min);
+                yield Math.pow(Math.min(1.0, ramp), t().chargeExponent);
+            }
         };
-        return (StatUtils.getTotal(attacker, StatType.STABILITY_BREAK) + t().baseImpact) * factor;
     }
 
     public static void applyStabilityDamage(LivingEntity victim, double amount) {

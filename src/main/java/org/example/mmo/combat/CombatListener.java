@@ -272,7 +272,7 @@ public class CombatListener {
                 KnockbackUtils.apply(attacker, victim, result.knockbackStrength());
             }
 
-            StabilityManager.applyStabilityDamage(victim, StabilityManager.meleeImpact(attacker, result.hitQuality()));
+            StabilityManager.applyStabilityDamage(victim, StabilityManager.meleeImpact(attacker, charge));
             double dealt = result.damage();
             if (riposte != null) {
                 dealt *= riposte.damageMultiplier();

@@ -17,7 +17,7 @@ public enum HitQuality {
     /** Hit landed inside the perfect-timing window around full charge. */
     PERFECT;
 
-    private static final double PERFECT_LOWER = 0.95;
+    public static final double PERFECT_LOWER = 0.95;
     private static final double PERFECT_UPPER = 1.15;
     private static final double WEAK_UPPER = 0.95;
 

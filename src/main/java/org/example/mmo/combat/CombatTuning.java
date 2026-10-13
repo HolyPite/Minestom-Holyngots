@@ -73,9 +73,11 @@ public final class CombatTuning {
     public static final class Garde {
         @Comment("Impact ajouté à chaque frappe au corps à corps du joueur, en plus de l'Impact de l'arme.")
         public double baseImpact = 10.0;
-        @Comment("Multiplicateur d'Impact d'un coup faible (frappé avant la charge complète). 0 = le spam-clic n'entame jamais la Garde.")
-        public double weakImpactFactor = 0.0;
-        @Comment("Multiplicateur d'Impact d'un coup parfait (frappé au bon timing).")
+        @Comment("Charge minimale (barre d'attaque, 0 à 1) pour qu'une frappe entame la Garde. En dessous (spam-clic) : aucun Impact.")
+        public double minChargeForImpact = 0.5;
+        @Comment("Courbe de l'Impact entre cette charge minimale et la charge pleine : 1 = linéaire, 2 = une frappe à moitié chargée compte très peu.")
+        public double chargeExponent = 2.0;
+        @Comment("Multiplicateur d'Impact d'un coup parfait (frappé pile à la charge pleine).")
         public double perfectImpactFactor = 1.5;
         @Comment("Part de Garde entamée qui déclenche les étincelles (0.5 = 50 %).")
         public double sparkRatio = 0.5;
