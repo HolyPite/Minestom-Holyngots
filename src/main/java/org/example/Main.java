@@ -17,6 +17,7 @@ import org.example.bootstrap.motd.MotdService;
 import org.example.mmo.admin.AdminRegistry;
 import org.example.mmo.combat.CombatTuning;
 import org.example.mmo.mob.bestiary.BestiaryTuning;
+import org.example.mmo.arena.ArenaTuning;
 import org.example.mmo.player.data.PlayerDataUtils;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.player.teleport.TeleportUtils;
@@ -43,6 +44,7 @@ public class Main {
         AdminRegistry.load();
         CombatTuning.init();
         BestiaryTuning.init();
+        ArenaTuning.init();
 
         // Bootstrap the world instances and game systems
         InstanceRegistry instanceRegistry = new InstanceBootstrap().createRegistry();

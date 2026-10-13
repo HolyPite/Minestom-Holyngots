@@ -34,7 +34,7 @@ public final class HpRegenService {
 
     private static void tick() {
         long now = System.currentTimeMillis();
-        var instances = GameContext.get().instances().gameInstances();
+        var instances = GameContext.get().instances().gameplayInstances();
         for (var instance : instances) {
             for (var entity : instance.getEntities()) {
                 if (!(entity instanceof Player player)) continue;

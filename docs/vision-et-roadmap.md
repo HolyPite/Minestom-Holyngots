@@ -125,7 +125,7 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 - [x] 2 ou 3 nouveaux Cercles qui exploitent le Souffle : Pas-de-Vent, Contre-Taille, Rupture. *(à équilibrer dans l'arène)*
 - [x] **Garde** (ex-Stabilité) : lisible sans barre, Brèche qui immobilise et expose, barre de boss pour les Gardiens. Voir `design-garde.md`.
 - [x] Bestiaire v1 : **Grégane** (meute), **Sac-Vorbace** (point faible, fuite), **Rampant** (essaim).
-- [ ] Arène de test.
+- [x] Arène de test : la Fosse de la Guilde (`/arene`), vagues en boucle, voir `design-arene.md`.
 
 **Critère de fin :** 10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer.
 

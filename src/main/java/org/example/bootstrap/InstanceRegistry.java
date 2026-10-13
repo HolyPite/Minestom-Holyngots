@@ -4,13 +4,19 @@ import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.InstanceContainer;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Immutable registry describing the instances that make up the game worlds.
+ * Registry describing the instances that make up the game worlds.
+ *
+ * <p>Besides the persistent worlds, code-generated <b>gameplay instances</b> (the arena) can be
+ * registered at runtime: they receive gameplay events ({@link #isGameInstance}) and are part of
+ * {@link #gameplayInstances()}, but are never saved, never a login/last-position target and have no name.</p>
  */
 public final class InstanceRegistry {
 
@@ -27,6 +33,7 @@ public final class InstanceRegistry {
     private final Map<InstanceContainer, String> nameByInstance;
     private final Map<String, Set<Instance>> instanceTypeByName;
     private final Map<Set<Instance>, String> nameByInstanceType;
+    private final Set<Instance> extraGameplayInstances = ConcurrentHashMap.newKeySet();
 
     InstanceRegistry(InstanceContainer gameInstance1,
                      InstanceContainer gameInstance2,
@@ -164,6 +171,18 @@ public final class InstanceRegistry {
     }
 
     public boolean isGameInstance(Instance instance) {
-        return instance != null && gameInstances.contains(instance);
+        return instance != null && (gameInstances.contains(instance) || extraGameplayInstances.contains(instance));
+    }
+
+    /** Registers a code-generated instance (e.g. the arena) as gameplay: events fire, nothing is persisted. */
+    public void registerGameplayInstance(Instance instance) {
+        extraGameplayInstances.add(Objects.requireNonNull(instance, "instance"));
+    }
+
+    /** Every instance where gameplay runs: the persistent game worlds plus registered gameplay instances. */
+    public Set<Instance> gameplayInstances() {
+        Set<Instance> all = new HashSet<>(gameInstances);
+        all.addAll(extraGameplayInstances);
+        return all;
     }
 }

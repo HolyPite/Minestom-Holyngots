@@ -68,7 +68,7 @@ public final class DamageTracker {
             if (expired) {
                 // Find the entity across all game instances
                 Entity entity = null;
-                for (Instance instance : GameContext.get().instances().gameInstances()) {
+                for (Instance instance : GameContext.get().instances().gameplayInstances()) {
                     for (Entity entInInstance : instance.getEntities()) {
                         if (entInInstance.getUuid().equals(entry.getKey())) {
                             entity = entInInstance;

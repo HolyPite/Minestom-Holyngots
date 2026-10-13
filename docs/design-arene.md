@@ -1,6 +1,6 @@
 # L'Arène — fiche de design (jalon 1)
 
-> Statut : **PROPOSITION**, à valider avant de coder.
+> Statut : **VALIDÉ** le 2026-10-13, implémenté sur `jalon-1/combat`.
 > Critère de fin du jalon 1 : *« 10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer. »*
 
 ## Intention

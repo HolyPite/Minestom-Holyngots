@@ -64,7 +64,8 @@ public final class SacVorbaceMob {
     private static ChargeGoal.Settings chargeSettings() {
         BestiaryTuning.SacVorbace t = t();
         return new ChargeGoal.Settings(t.chargeMinRange, t.chargeMaxRange, t.chargeWindupTicks, t.chargeSpeed,
-                t.chargeTicks, t.chargeRecoverTicks, t.chargeCooldownMs, t.chargeDamageMultiplier, t.chargeKnockback);
+                t.chargeTicks, t.chargeRecoverTicks, t.chargeCooldownMs, t.chargeDamageMultiplier, t.chargeKnockback,
+                t.chargeWallBreach);
     }
 
     private SacVorbaceMob() {}

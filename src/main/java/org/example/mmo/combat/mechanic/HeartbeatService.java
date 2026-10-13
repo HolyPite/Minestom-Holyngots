@@ -41,7 +41,7 @@ public final class HeartbeatService {
     }
 
     private static void tick() {
-        var instances = GameContext.get().instances().gameInstances();
+        var instances = GameContext.get().instances().gameplayInstances();
         for (var instance : instances) {
             for (var entity : instance.getEntities()) {
                 if (!(entity instanceof Player player)) continue;

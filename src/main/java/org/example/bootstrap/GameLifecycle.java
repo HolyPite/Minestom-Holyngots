@@ -28,6 +28,7 @@ import org.example.mmo.item.power.PowerBootstrap;
 import org.example.mmo.npc.NpcBootstrap;
 import org.example.mmo.mob.MobAiService;
 import org.example.mmo.mob.MobBootstrap;
+import org.example.mmo.arena.ArenaService;
 import org.example.mmo.mob.MobSpawnService;
 import org.example.mmo.mob.zone.MobSpawningZoneService;
 import org.example.mmo.mob.zone.MobZoneBootstrap;
@@ -140,6 +141,7 @@ public final class GameLifecycle {
         QuestBootstrap.init();
         NpcBootstrap.init();
         MobBootstrap.init();
+        ArenaService.init(gameNode, instances);
         MobZoneBootstrap.init(instances, mobSpawningZoneService);
 
         QuestEntitySpawner.spawnPersistentEntities(instances);

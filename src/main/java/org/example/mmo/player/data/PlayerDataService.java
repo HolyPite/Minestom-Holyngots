@@ -205,10 +205,12 @@ public class PlayerDataService {
     }
 
     private void updatePosition(Player player, PlayerData data) {
+        // Generated instances (arena) have no name: keep the last persistent-world position instead.
+        if (!(player.getInstance() instanceof InstanceContainer container)) return;
+        String name = instances.nameOf(container);
+        if (name == null) return;
         data.position = player.getPosition();
-        if (player.getInstance() instanceof InstanceContainer container) {
-            data.lastInstance = instances.nameOf(container);
-        }
+        data.lastInstance = name;
     }
 
     private ItemData stackToItemData(ItemStack stack, int slot) {

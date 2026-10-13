@@ -28,6 +28,10 @@ import org.example.utils.TextStyles;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Consumer;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -62,6 +66,12 @@ public final class PlayerDeathService {
     /** Per-player snapshot of the locked position during the death sequence. */
     private static final Map<UUID, Pos> deathLocks = new ConcurrentHashMap<>();
 
+    /** Where a player respawns instead of their respawn stone (e.g. the arena gallery). */
+    public record RespawnTarget(Instance instance, Pos position) {}
+
+    private static final List<Consumer<Player>> DEATH_LISTENERS = new CopyOnWriteArrayList<>();
+    private static final List<Function<Player, RespawnTarget>> RESPAWN_OVERRIDES = new CopyOnWriteArrayList<>();
+
     private static InstanceRegistry instanceRegistry;
     private static PlayerDataService playerDataService;
 
@@ -71,6 +81,16 @@ public final class PlayerDeathService {
     /** True while the player is in the death-countdown sequence (locked + invisible). */
     public static boolean isDying(Player player) {
         return player != null && deathLocks.containsKey(player.getUuid());
+    }
+
+    /** Called when a player's death sequence starts. */
+    public static void addDeathListener(Consumer<Player> listener) {
+        DEATH_LISTENERS.add(listener);
+    }
+
+    /** First non-null target wins; null = default respawn-stone behaviour. */
+    public static void addRespawnOverride(Function<Player, RespawnTarget> override) {
+        RESPAWN_OVERRIDES.add(override);
     }
 
     public static void init(EventNode<Event> gameNode,
@@ -151,6 +171,7 @@ public final class PlayerDeathService {
     }
 
     private static void startDeathSequence(Player player, Damage cause) {
+        DEATH_LISTENERS.forEach(l -> l.accept(player));
         UUID uuid = player.getUuid();
         Pos lockPos = computeLockPosition(player);
         deathLocks.put(uuid, lockPos);
@@ -224,6 +245,13 @@ public final class PlayerDeathService {
     }
 
     private static void teleportToRespawn(Player player) {
+        for (Function<Player, RespawnTarget> override : RESPAWN_OVERRIDES) {
+            RespawnTarget target = override.apply(player);
+            if (target == null) continue;
+            if (player.getInstance() != target.instance()) player.setInstance(target.instance(), target.position());
+            else player.teleport(target.position());
+            return;
+        }
         if (playerDataService == null) return;
         PlayerData data = playerDataService.get(player);
 

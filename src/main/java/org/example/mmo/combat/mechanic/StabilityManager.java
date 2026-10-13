@@ -113,6 +113,16 @@ public final class StabilityManager {
         }
     }
 
+    /** Breaks the guard immediately (e.g. a charge into a wall). No-op without a Garde or during a Brèche. */
+    public static void forceBreach(LivingEntity victim) {
+        if (StatUtils.getTotal(victim, StatType.MAX_STABILITY) <= 0) return;
+        State s = STATES.computeIfAbsent(victim.getUuid(), k -> new State());
+        long now = System.currentTimeMillis();
+        if (now < s.breachUntilMs) return;
+        s.lastHitMs = now;
+        breach(victim, s, now);
+    }
+
     /** True while the entity's guard is broken: it must not move nor attack. */
     public static boolean isInBreach(LivingEntity entity) {
         State s = STATES.get(entity.getUuid());

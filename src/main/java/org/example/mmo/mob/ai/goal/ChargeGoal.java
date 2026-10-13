@@ -35,12 +35,14 @@ public class ChargeGoal extends GoalSelector {
 
     /** Tunable values, supplied fresh at each use (config-backed). */
     public record Settings(double minRange, double maxRange, int windupTicks, double speed, int chargeTicks,
-                           int recoverTicks, long cooldownMs, double damageMultiplier, double knockback) {}
+                           int recoverTicks, long cooldownMs, double damageMultiplier, double knockback,
+                           boolean wallBreach) {}
 
     private enum Phase { IDLE, WINDUP, CHARGE, RECOVER }
 
     private static final Sound WINDUP = Sound.sound(Key.key("entity.hoglin.angry"), Sound.Source.HOSTILE, 1.0f, 0.7f);
     private static final Sound IMPACT = Sound.sound(Key.key("entity.hoglin.attack"), Sound.Source.HOSTILE, 1.0f, 0.8f);
+    private static final Sound WALL = Sound.sound(Key.key("block.anvil.land"), Sound.Source.HOSTILE, 1.0f, 0.5f);
     private static final double HIT_RADIUS = 1.8;
 
     private final EntityCreature creature;
@@ -101,6 +103,14 @@ public class ChargeGoal extends GoalSelector {
                 }
             }
             case CHARGE -> {
+                if (ticks > 2 && s.wallBreach() && hitsWall(instance, pos)) {
+                    instance.playSound(WALL, pos.x(), pos.y(), pos.z());
+                    instance.sendGroupedPacket(new ParticlePacket(Particle.EXPLOSION,
+                            pos.x(), pos.y() + 1.0, pos.z(), 0.3f, 0.3f, 0.3f, 0f, 2));
+                    creature.setVelocity(direction.mul(-4).withY(3));
+                    StabilityManager.forceBreach(creature);   // shouldEnd → true, goal stops
+                    return;
+                }
                 creature.setVelocity(direction.mul(s.speed()));
                 creature.lookAt(pos.add(direction.mul(4)));
                 instance.sendGroupedPacket(new ParticlePacket(Particle.CLOUD,
@@ -121,6 +131,12 @@ public class ChargeGoal extends GoalSelector {
             }
             case IDLE -> { }
         }
+    }
+
+    /** A solid block right in front of the charge, at leg or body height. */
+    private boolean hitsWall(Instance instance, Pos pos) {
+        Pos ahead = pos.add(direction.mul(1.3));
+        return instance.getBlock(ahead.add(0, 0.5, 0)).solid() || instance.getBlock(ahead.add(0, 1.2, 0)).solid();
     }
 
     private void strike(Player victim, Settings s) {

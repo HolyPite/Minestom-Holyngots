@@ -97,6 +97,8 @@ public final class BestiaryTuning {
         @Comment("Charge : multiplicateur de dégâts et force de projection si elle touche.")
         public double chargeDamageMultiplier = 1.5;
         public double chargeKnockback = 12.0;
+        @Comment("Charge : s'il percute un mur ou un pilier pendant sa course, il se brise la garde (Brèche immédiate).")
+        public boolean chargeWallBreach = true;
         @Comment("Point faible : un coup venant de plus de cet angle par rapport à l'avant du mob touche la poche (degrés).")
         public double weakPointAngle = 110.0;
         @Comment("Point faible : bonus de dégâts sur la poche (0.75 = +75 %).")

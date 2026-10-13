@@ -25,6 +25,7 @@ Server listens on `0.0.0.0:25565`. Player data saved to `playerdata/`, worlds in
 | `admins.json5` | `AdminRegistry.FileFormat` | no — per deployment (git-ignored) |
 | `combat.json5` | `mmo/combat/CombatTuning` (`souffle.*`, `dodge.*`, `garde.*`) | yes — tuning is shared |
 | `bestiaire.json5` | `mmo/mob/bestiary/BestiaryTuning` (`gregane.*`, `sacVorbace.*`, `rampant.*`) | yes |
+| `arene.json5` | `mmo/arena/ArenaTuning` (waves, growth, pause, rewards) | yes |
 
 New tunable system → add a nested class to `CombatTuning` (or a new POJO + `ConfigService.register(...)` at boot) instead of hard-coded constants.
 
@@ -306,7 +307,7 @@ public final class MyMob {
 | `MobAi.ranged()` | `.projectile(EntityType)` `.aimTime(t)` `.attackDelay(t)` `.range(i)` `.desirableRange(i)` `.speed(d)` `.spread(d)` `.precision(0..1)` `.gravity(b)` `.shootWhileMoving(b)` | Archers, casters, anything firing projectiles. `precision(1)` = pinpoint, `precision(0)` = max scatter. Engagement range is auto-capped to the projectile's ballistic reach when `gravity` is on. By default the mob **stops to shoot** (`MobRangedAttackGoal` halts the navigator during the wind-up, fires, then resumes chasing during the cooldown) — `shootWhileMoving(true)` reverts to the classic kite-while-firing behaviour. `aimTime` controls how many ticks pass between the mob halting and the shot leaving the bow (default 20 = 1 s); `attackDelay` is the cooldown between two shots. |
 | `MobAi.telegraphed()` | `.range(d)` `.windup(t)` `.cooldown(t)` `.damageMultiplier(d)` `.detectionRange(f)` `.pathRefresh(d)` `.targets(Targets)` `.tracking(Tracking)` | Heavy hit-and-recover boss-style. `Targets`: `PLAYERS` / `ALL` / `HOSTILE` (no friendly fire on same archetype). `Tracking`: `LOCKED` / `WINDUP` (default) / `STRIKE` — controls how the strike direction follows the target during wind-up. |
 | `MobAi.passive()` | — | Standing sentries, doesn't engage |
-| `MobAi.custom(MobAiFactory)` | — | Build your own `EntityAIGroup`. Reusable goals in `mob/ai/goal/`: `FleeGoal(creature, predicate, distance)` (put first: interrupts attacks while the predicate holds), `ChargeGoal(creature, Supplier<Settings>)` (telegraphed straight charge + recovery). |
+| `MobAi.custom(MobAiFactory)` | — | Build your own `EntityAIGroup`. Reusable goals in `mob/ai/goal/`: `FleeGoal(creature, predicate, distance)` (put first: interrupts attacks while the predicate holds), `ChargeGoal(creature, Supplier<Settings>)` (telegraphed straight charge + recovery; with `wallBreach`, ramming a solid block calls `StabilityManager.forceBreach`). |
 
 **Stat flow into combat**
 
@@ -333,6 +334,8 @@ Quests are auto-registered by `QuestBootstrap`. Each quest is a `Quest` with `Qu
 3. `PlayerMoveEvent` is intercepted: rotation packets pass through (so the player can look around), but x/y/z is pinned to the lock — yaw/pitch is preserved when rewriting `newPosition` to avoid the rubber-band fight that pure cancellation produced.
 4. A bold red→dark-red title with a `Tué par <killer> — Respawn dans Ns` subtitle is refreshed 4×/s from a real-time deadline.
 5. After 5 s the player is healed, no-gravity is cleared, and they're teleported via `RespawnStoneService`'s respawn point.
+
+Hooks: `addDeathListener(Consumer<Player>)` (death sequence starts) and `addRespawnOverride(Function<Player, RespawnTarget>)` (first non-null wins over the respawn stone — used by the arena).
 
 Other systems must consult `PlayerDeathService.isDying(player)` before targeting / damaging / handing items to a player — the aggro selector, combat listeners, and pickup events already do so.
 
@@ -401,6 +404,10 @@ In-memory dev toggles, opened via the `admin_panel` player-menu entry. State is 
 
 Particles run on a 5-tick (~250 ms) shared scheduler in `AdminVisualizationTick`. Adding a new toggle: add a `Set<UUID>` + getter/setter in `AdminToggleService`, a slot in `AdminPanelGui`, and (if visualised) a branch in `AdminVisualizationTick.tick()`. The panel UI uses `TextStyles.actionInv` / `dangerInv` for the on/off colouring.
 
+### Arena (`mmo/arena/`) — la Fosse de la Guilde
+
+Design `docs/design-arene.md`. `ArenaWorld` generates the arena on boot in its own `InstanceContainer` (noop chunk loader, never saved): round pit r=20 at y=64, 4 pillars, 4 gates, gallery at y=70 with a bell. It is registered via `InstanceRegistry.registerGameplayInstance` — gameplay events fire there (`isGameInstance`), it is part of `gameplayInstances()` (used by HP regen / heartbeat / damage tracker), but it has no name, so `PlayerDataService` never saves a position inside it (the last persistent-world position is kept). `ArenaService` runs one shared session: `/arene` enters the gallery (return point remembered), the bell or `/arene start` drops everyone in the gallery into the pit; waves from `arene.json5` loop with `cycleGrowth` and `extraPlayerBonus`; spawned mobs path to the centre; a wave is cleared when no archetype mob is alive in the instance (includes corpse-spawned Rampants); between waves Souffle refill + partial heal + revive the fallen; every `rewardEveryWaves` a random Circle. A death in the pit respawns in the gallery (`PlayerDeathService.addRespawnOverride`) and is tracked via `addDeathListener`; the run ends when no fighter is left, with a chat recap and `PlayerData.arenaBestWave`.
+
 ### Projectiles (`mmo/projectile/`)
 
 `ProjectileLauncher` + `ProjectileLaunchConfig` provide a unified API to spawn projectiles with custom physics/damage. Used by ranged weapons and powers.
@@ -460,7 +467,7 @@ BlacksmithShop
 `gem_dash` *Cercle de Ruée* (actif/mobilité, Volonté 20 Souffle), `gem_ember` *Frappe de Feu* (actif/feu, Ancre), `gem_bulwark` *Pavois Arcanique* (actif/défense, Ancre), `gem_vigor` *Cercle de Vigueur* (passif PV+armure), `gem_predator` *Cercle du Prédateur* (passif crit+vol de vie+attaque), `gem_second_wind` *Cercle du Second Souffle* (passif déclenché — frénésie quand touché), `gem_pas_de_vent` *Cercle de Pas-de-Vent* (passif +30 Agilité +10 Souffle), `gem_contre_taille` *Cercle de Contre-Taille* (passif déclenché `PERFECT_DODGE` → `RiposteBuff`), `gem_rupture` *Cercle de Rupture* (actif, Volonté 35 — onde de choc `core:shockwave`)
 
 ### Commands (`mmo/commands/`)
-Public: `/quests`. Listed admins: `/admin on|off`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`, `/reloadconfig`.
+Public: `/quests`, `/arene [start|quitter]`. Listed admins: `/admin on|off`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`, `/reloadconfig`.
 
 ---
 
@@ -490,6 +497,7 @@ JSON-persisted at `playerdata/games/<uuid>.json` via GSON. Public fields:
 | `equippedGems` | `Map<Integer, String>` | Loadout slot (0–7) → gem id |
 | `unlockedGemSlots` | `int` | Unlocked gem slots (MVP 8; later rank-driven) |
 | `doubleTapDodge` | `DoubleTapDodge` | Option: double-tap dodge mode (default `OFF`) |
+| `arenaBestWave` | `int` | Best number of arena waves cleared |
 
 Helpers: `getQuestCounter`, `setQuestCounter`, `incrementQuestCounter`, `hasCompletedQuest`, `hasFailedQuest`, `hasReachedQuestStep`.
 

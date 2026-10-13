@@ -48,6 +48,8 @@ public class PlayerData {
     public int unlockedGemSlots = 8;
     /** Player option: dodge by double-tapping a movement key (see DodgeService). */
     public DoubleTapDodge doubleTapDodge = DoubleTapDodge.OFF;
+    /** Best number of arena waves cleared (Fosse de la Guilde). */
+    public int arenaBestWave = 0;
 
     public PlayerData() {}
 
