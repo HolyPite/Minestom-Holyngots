@@ -1,6 +1,5 @@
 package org.example.mmo.player.teleport;
 
-import java.util.Iterator;
 import java.util.Objects;
 import java.util.Set;
 import net.minestom.server.coordinate.Pos;
@@ -10,11 +9,15 @@ import net.minestom.server.instance.InstanceContainer;
 import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.player.data.PlayerDataUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Utilities to restore and move players within logical instance groups.
  */
 public final class TeleportUtils {
+
+    private static final Logger LOG = LoggerFactory.getLogger(TeleportUtils.class);
 
     private TeleportUtils() {
     }
@@ -33,14 +36,9 @@ public final class TeleportUtils {
         }
 
         if (target == null || !group.contains(target)) {
-            player.sendMessage("Aucune derni��re instance trouv��e dans �� " + GameContext.get().instances().nameOfGroup(group) + " ��.");
-            Iterator<Instance> it = group.iterator();
-            if (it.hasNext()) {
-                target = it.next();
-            }
-            if (target instanceof InstanceContainer container) {
-                player.sendMessage("Envoi vers le monde par d��faut : " + GameContext.get().instances().nameOf(container));
-            }
+            target = GameContext.get().instances().defaultInstance(group);
+            LOG.info("No last instance for {} in group {}, using default {}", player.getUsername(),
+                    GameContext.get().instances().nameOfGroup(group), target == null ? null : GameContext.get().instances().nameOf((InstanceContainer) target));
         }
 
         Pos pos = (data != null && data.position != null)

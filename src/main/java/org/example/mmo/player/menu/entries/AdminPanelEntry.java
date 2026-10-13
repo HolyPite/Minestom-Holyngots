@@ -8,6 +8,7 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import org.example.mmo.admin.AdminPanelGui;
+import org.example.mmo.admin.AdminRegistry;
 import org.example.mmo.player.menu.PlayerMenuEntry;
 import org.example.mmo.player.menu.PlayerMenuRegistry;
 import org.example.utils.TextStyles;
@@ -41,6 +42,11 @@ public final class AdminPanelEntry implements PlayerMenuEntry {
                         Component.text("▸ Cliquer pour ouvrir", NamedTextColor.YELLOW)
                                 .decoration(TextDecoration.ITALIC, false)
                 ));
+    }
+
+    @Override
+    public boolean visibleTo(Player player) {
+        return AdminRegistry.isAdmin(player);
     }
 
     @Override

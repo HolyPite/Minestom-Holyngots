@@ -14,6 +14,7 @@ import org.example.bootstrap.InstanceBootstrap;
 import org.example.bootstrap.InstanceRegistry;
 import org.example.bootstrap.InstancesSaving;
 import org.example.bootstrap.motd.MotdService;
+import org.example.mmo.admin.AdminRegistry;
 import org.example.mmo.player.data.PlayerDataUtils;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.player.teleport.TeleportUtils;
@@ -37,6 +38,8 @@ public class Main {
 
         GlobalEventHandler GLOBAL_EVENTS = MinecraftServer.getGlobalEventHandler();
 
+        AdminRegistry.load();
+
         // Bootstrap the world instances and game systems
         InstanceRegistry instanceRegistry = new InstanceBootstrap().createRegistry();
         GameLifecycle lifecycle = new GameLifecycle(instanceRegistry);
@@ -45,10 +48,7 @@ public class Main {
 
         // --- Phase 1: Player Configuration ---
         GLOBAL_EVENTS.addListener(AsyncPlayerConfigurationEvent.class, event -> {
-            Player player = event.getPlayer();
-            if (!instanceRegistry.gameInstances().isEmpty()) {
-                event.setSpawningInstance(instanceRegistry.gameInstances().iterator().next());
-            }
+            event.setSpawningInstance(instanceRegistry.defaultInstance(instanceRegistry.gameInstances()));
         });
 
         // --- Phase 2: Player Spawning ---
@@ -65,7 +65,11 @@ public class Main {
                 if (data == null) return;
 
                 TeleportUtils.Target target = TeleportUtils.lastPositionInInstanceGroup(player, instanceRegistry.gameInstances());
-                player.teleport(target.pos());
+                if (target.instance() != null && target.instance() != player.getInstance()) {
+                    player.setInstance(target.instance(), target.pos());
+                } else {
+                    player.teleport(target.pos());
+                }
 
                 Pos respawnPos = data.respawnPosition != null ? data.respawnPosition : target.pos();
                 player.setRespawnPoint(respawnPos);

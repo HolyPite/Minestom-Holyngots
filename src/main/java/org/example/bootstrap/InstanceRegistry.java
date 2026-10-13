@@ -156,6 +156,13 @@ public final class InstanceRegistry {
                 .orElse(null);
     }
 
+    /** Stable fallback world of a group (game1 / build1) — {@code Set.of} iteration order is not stable across runs. */
+    public InstanceContainer defaultInstance(Set<Instance> group) {
+        if (group == gameInstances) return gameInstance1;
+        if (group == buildInstances) return buildInstance1;
+        return null;
+    }
+
     public boolean isGameInstance(Instance instance) {
         return instance != null && gameInstances.contains(instance);
     }

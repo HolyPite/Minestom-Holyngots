@@ -20,4 +20,9 @@ public interface PlayerMenuEntry {
 
     /** Fired when the player clicks the entry in the recipe book. */
     void onClick(Player player);
+
+    /** Whether this entry appears in the player's book (and accepts their clicks). */
+    default boolean visibleTo(Player player) {
+        return true;
+    }
 }

@@ -1,6 +1,9 @@
 package org.example.mmo.commands;
 
 import net.minestom.server.MinecraftServer;
+import net.minestom.server.command.CommandManager;
+
+import static org.example.mmo.admin.AdminRegistry.adminOnly;
 
 public final class CommandRegister {
 
@@ -8,17 +11,20 @@ public final class CommandRegister {
     }
 
     public static void init() {
-        MinecraftServer.getCommandManager().register(new GiveItemCommand());
-        MinecraftServer.getCommandManager().register(new GamemodeCommand());
-        MinecraftServer.getCommandManager().register(new StopCommand());
-        MinecraftServer.getCommandManager().register(new TeleportCommand());
-        MinecraftServer.getCommandManager().register(new QuestsCommand());
-        MinecraftServer.getCommandManager().register(new SetQuestCommand());
-        MinecraftServer.getCommandManager().register(new RemoveQuestCommand());
-        MinecraftServer.getCommandManager().register(new AdvancementUiCommand());
-        MinecraftServer.getCommandManager().register(new SpawnMobCommand());
-        MinecraftServer.getCommandManager().register(new DebugCombatCommand());
-        MinecraftServer.getCommandManager().register(new CurrencyCommand());
-        MinecraftServer.getCommandManager().register(new DropItemCommand());
+        CommandManager commands = MinecraftServer.getCommandManager();
+
+        commands.register(new QuestsCommand());
+
+        commands.register(adminOnly(new GiveItemCommand()));
+        commands.register(adminOnly(new GamemodeCommand()));
+        commands.register(adminOnly(new StopCommand()));
+        commands.register(adminOnly(new TeleportCommand()));
+        commands.register(adminOnly(new SetQuestCommand()));
+        commands.register(adminOnly(new RemoveQuestCommand()));
+        commands.register(adminOnly(new AdvancementUiCommand()));
+        commands.register(adminOnly(new SpawnMobCommand()));
+        commands.register(adminOnly(new DebugCombatCommand()));
+        commands.register(adminOnly(new CurrencyCommand()));
+        commands.register(adminOnly(new DropItemCommand()));
     }
 }

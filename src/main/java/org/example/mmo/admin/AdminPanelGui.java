@@ -29,6 +29,7 @@ public final class AdminPanelGui {
     private AdminPanelGui() {}
 
     public static void open(Player player) {
+        if (!AdminRegistry.isAdmin(player)) return;
         Inventory inv = new Inventory(InventoryType.CHEST_1_ROW,
                 TextStyles.titleInv("Admin Panel"));
         refresh(inv, player);

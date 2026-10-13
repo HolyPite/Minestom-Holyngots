@@ -23,7 +23,7 @@ public final class PlayerMenuService {
     public static void registerRecipes() {
         RecipeManager recipeManager = MinecraftServer.getRecipeManager();
         for (PlayerMenuEntry entry : PlayerMenuRegistry.all()) {
-            recipeManager.addRecipe(new PlayerMenuRecipe(entry));
+            recipeManager.addRecipe(new PlayerMenuRecipe(entry), entry::visibleTo);
         }
         LOG.info("Registered {} player menu entries as recipe book entries.", PlayerMenuRegistry.all().size());
     }
@@ -54,6 +54,7 @@ public final class PlayerMenuService {
             if (entry == null) return;
 
             event.setCancelled(true);
+            if (!entry.visibleTo(event.getPlayer())) return;
             try {
                 entry.onClick(event.getPlayer());
             } catch (Exception e) {
