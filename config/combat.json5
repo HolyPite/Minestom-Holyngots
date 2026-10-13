@@ -50,5 +50,29 @@
     "endSpeedFactor": 0.35,
     // Bonus de vitesse pendant la ruée, qui élargit le champ de vision (0.6 = +60 %, 0 = désactivé).
     "fovBoost": 0.6
+  },
+
+  // === GARDE : la résistance des mobs aux coups lourds (voir docs/design-garde.md) ===
+  "garde": {
+    // Impact ajouté à chaque frappe au corps à corps du joueur, en plus de l'Impact de l'arme.
+    "baseImpact": 10.0,
+    // Multiplicateur d'Impact d'un coup faible (frappé avant la charge complète).
+    "weakImpactFactor": 0.5,
+    // Multiplicateur d'Impact d'un coup parfait (frappé au bon timing).
+    "perfectImpactFactor": 1.5,
+    // Part de Garde entamée qui déclenche les étincelles (0.5 = 50 %).
+    "sparkRatio": 0.5,
+    // Part de Garde entamée à partir de laquelle le mob titube (0.8 = 80 %).
+    "staggerRatio": 0.8,
+    // Durée de la Brèche une fois la garde brisée : le mob ne bouge et n'attaque plus (ms).
+    "breachMs": 2000,
+    // Bonus de dégâts subis pendant la Brèche (0.3 = +30 %).
+    "breachDamageBonus": 0.3,
+    // Temps sans prendre de coup avant que la Garde remonte (ms).
+    "regenDelayMs": 3000,
+    // Garde récupérée par seconde après ce délai.
+    "regenPerSecond": 40.0,
+    // Distance à laquelle la barre de Garde d'un boss s'affiche (blocs).
+    "bossBarRadius": 32.0
   }
 }

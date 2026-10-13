@@ -1,5 +1,6 @@
 package org.example.mmo.mob.ai.goal;
 
+import org.example.mmo.combat.mechanic.StabilityManager;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityCreature;
@@ -76,6 +77,11 @@ public class MobRangedAttackGoal extends GoalSelector {
         if (target == null) target = creature.getTarget();
         if (target == null) return;
         if (creature.isDead() || creature.isRemoved()) return;
+        if (StabilityManager.isInBreach(creature)) {   // guard broken: drop the shot in progress
+            firing = false;
+            windupTicks = 0;
+            return;
+        }
 
         double distSq = creature.getDistanceSquared(target);
 

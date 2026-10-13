@@ -153,7 +153,7 @@ public final class DodgeService {
 
     /** @param forcedDir dodge direction, or {@code null} to derive it from the current movement inputs */
     private static void tryDodge(Player player, Vec forcedDir) {
-        if (PlayerDeathService.isDying(player) || StabilityManager.isStunned(player)) return;
+        if (PlayerDeathService.isDying(player) || StabilityManager.isInBreach(player)) return;
         State s = STATES.computeIfAbsent(player.getUuid(), k -> new State());
         long now = System.currentTimeMillis();
         if (now - s.dodgeStartMs < t().minIntervalMs) return;

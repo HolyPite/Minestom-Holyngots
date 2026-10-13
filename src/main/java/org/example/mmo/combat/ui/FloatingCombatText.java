@@ -125,6 +125,15 @@ public final class FloatingCombatText {
         spawnStandalone(instance, victim, text, SCALE_FLOURISH, 0.45);
     }
 
+    /** Guard-break flourish ("BRÈCHE"), not stacked with damage numbers. */
+    public static void showBreach(@NotNull LivingEntity victim) {
+        Instance instance = victim.getInstance();
+        if (instance == null) return;
+        Component text = Component.text("BRÈCHE", NamedTextColor.GOLD)
+                .decorate(TextDecoration.BOLD);
+        spawnStandalone(instance, victim, text, SCALE_FLOURISH, 0.45);
+    }
+
     private static double scaleFor(HitQuality quality) {
         return switch (quality) {
             case WEAK -> SCALE_WEAK;

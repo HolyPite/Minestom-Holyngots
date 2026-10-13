@@ -21,6 +21,7 @@ public final class SunkenGuardianMob {
             .stat(StatType.ATTACK, 18)
             .stat(StatType.MAX_STABILITY, 200)
             .tag(MobTag.AGGRESSIVE)
+            .tag(MobTag.BOSS)
             .movementSpeed(0.15)
             .equip(EquipmentSlot.MAIN_HAND, "sunken_guardian_halberd")
             .equip(EquipmentSlot.CHESTPLATE, "sunken_guardian_plate")

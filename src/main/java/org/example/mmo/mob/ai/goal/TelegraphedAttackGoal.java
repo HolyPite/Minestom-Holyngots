@@ -88,7 +88,7 @@ public class TelegraphedAttackGoal extends GoalSelector {
             return;
         }
 
-        if (StabilityManager.isStunned(creature)) {
+        if (StabilityManager.isInBreach(creature)) {
             // Stun cancels the wind-up — forces recovery so the mob doesn't strike after recovering.
             if (phase == Phase.WINDUP) {
                 phase = Phase.RECOVER;

@@ -123,6 +123,7 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 - [x] **Souffle** : ressource, barre dédiée, esquive (dash court, i-frames brèves), coût des Cercles actifs (selon leur Source), paliers d'épuisement. *(à régler dans l'arène)*
 - [x] Cercles : renommage et lore des 6 gemmes existantes.
 - [x] 2 ou 3 nouveaux Cercles qui exploitent le Souffle : Pas-de-Vent, Contre-Taille, Rupture. *(à équilibrer dans l'arène)*
+- [x] **Garde** (ex-Stabilité) : lisible sans barre, Brèche qui immobilise et expose, barre de boss pour les Gardiens. Voir `design-garde.md`.
 - [ ] Bestiaire v1 : **Grégane** (meute), **Sac-Vorbace** (point faible, fuite), **Rampant** (essaim).
 - [ ] Arène de test.
 

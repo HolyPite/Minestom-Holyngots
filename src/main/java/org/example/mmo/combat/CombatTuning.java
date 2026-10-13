@@ -19,6 +19,8 @@ public final class CombatTuning {
     public Souffle souffle = new Souffle();
     @Comment("=== ESQUIVE : touche « Échanger les mains » (F) ou double-tap ===")
     public Dodge dodge = new Dodge();
+    @Comment("=== GARDE : la résistance des mobs aux coups lourds (voir docs/design-garde.md) ===")
+    public Garde garde = new Garde();
 
     public static final class Souffle {
         @Comment("Souffle maximum de base (la stat Souffle de l'équipement s'y ajoute).")
@@ -66,6 +68,29 @@ public final class CombatTuning {
         public double endSpeedFactor = 0.35;
         @Comment("Bonus de vitesse pendant la ruée, qui élargit le champ de vision (0.6 = +60 %, 0 = désactivé).")
         public double fovBoost = 0.6;
+    }
+
+    public static final class Garde {
+        @Comment("Impact ajouté à chaque frappe au corps à corps du joueur, en plus de l'Impact de l'arme.")
+        public double baseImpact = 10.0;
+        @Comment("Multiplicateur d'Impact d'un coup faible (frappé avant la charge complète).")
+        public double weakImpactFactor = 0.5;
+        @Comment("Multiplicateur d'Impact d'un coup parfait (frappé au bon timing).")
+        public double perfectImpactFactor = 1.5;
+        @Comment("Part de Garde entamée qui déclenche les étincelles (0.5 = 50 %).")
+        public double sparkRatio = 0.5;
+        @Comment("Part de Garde entamée à partir de laquelle le mob titube (0.8 = 80 %).")
+        public double staggerRatio = 0.8;
+        @Comment("Durée de la Brèche une fois la garde brisée : le mob ne bouge et n'attaque plus (ms).")
+        public long breachMs = 2_000;
+        @Comment("Bonus de dégâts subis pendant la Brèche (0.3 = +30 %).")
+        public double breachDamageBonus = 0.3;
+        @Comment("Temps sans prendre de coup avant que la Garde remonte (ms).")
+        public long regenDelayMs = 3_000;
+        @Comment("Garde récupérée par seconde après ce délai.")
+        public double regenPerSecond = 40.0;
+        @Comment("Distance à laquelle la barre de Garde d'un boss s'affiche (blocs).")
+        public double bossBarRadius = 32.0;
     }
 
     private static volatile CombatTuning current = new CombatTuning();

@@ -21,7 +21,7 @@ public enum StatType {
     ATTACK_RANGE("Portée", FLAT),
     ATTACK_ANGLE("Angle d'attaque", FLAT),
     
-    MAX_STABILITY("Stabilité Max", FLAT),
+    MAX_STABILITY("Garde", FLAT),
     STABILITY_BREAK("Impact", FLAT),
 
     /* -------- DEFENSE (FLAT) -------- */

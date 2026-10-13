@@ -5,6 +5,7 @@ import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.mechanic.DodgeService;
+import org.example.mmo.combat.mechanic.StabilityManager;
 import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
@@ -118,6 +119,12 @@ public final class CombatEngine {
         double kbFactor = (1 + kbBonus) * (1 - kbRes) * cdFactor;
         kbFactor = Math.max(0, kbFactor);
         
+        double breachMult = StabilityManager.breachDamageMultiplier(victim);
+        if (breachMult != 1.0) {
+            dmg *= breachMult;
+            logs.add(String.format("[BRECHE] x%.2f -> %.1f", breachMult, dmg));
+        }
+
         HitQuality quality = HitQuality.fromCharge(charge);
         logs.add(String.format("[FINAL] %.1f Dmg | KB: %.2f | Quality: %s", dmg, kbFactor, quality));
 
@@ -217,6 +224,7 @@ public final class CombatEngine {
         
         logs.add(String.format("[FINAL] %.1f Dmg", dmg));
 
+        dmg *= StabilityManager.breachDamageMultiplier(victim);
         return new CombatResult(dmg, true, isCrit, HitQuality.NORMAL, kbFactor, logs);
     }
 

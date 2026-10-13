@@ -77,6 +77,7 @@ public class CombatListener {
             if (damager instanceof Player) return;
 
             if (!(damager instanceof LivingEntity attacker) || !(target instanceof LivingEntity victim)) return;
+            if (StabilityManager.isInBreach(attacker)) return;   // guard broken: no attacks
 
             // Skip attacks fired in the same tick the attacker died — prevents post-mortem hits.
             if (attacker.isDead() || attacker.isRemoved()) return;
@@ -136,8 +137,10 @@ public class CombatListener {
             }
 
             if (attackerEntity instanceof LivingEntity attacker) {
-                // Stability Break
-                double stabilityBreak = StatUtils.getTotal(attacker, StatType.STABILITY_BREAK);
+                // Garde: player melee Impact is applied in performCleaveAttack (timing-scaled);
+                // here only mobs and projectiles.
+                boolean playerMelee = attacker instanceof Player && damage.getSource() == attacker;
+                double stabilityBreak = playerMelee ? 0 : StatUtils.getTotal(attacker, StatType.STABILITY_BREAK);
                 if (stabilityBreak > 0) {
                     StabilityManager.applyStabilityDamage(victim, stabilityBreak);
                 }
@@ -269,6 +272,7 @@ public class CombatListener {
                 KnockbackUtils.apply(attacker, victim, result.knockbackStrength());
             }
 
+            StabilityManager.applyStabilityDamage(victim, StabilityManager.meleeImpact(attacker, result.hitQuality()));
             double dealt = result.damage();
             if (riposte != null) {
                 dealt *= riposte.damageMultiplier();
