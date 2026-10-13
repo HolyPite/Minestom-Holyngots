@@ -367,7 +367,7 @@ Per-player sidebar (`Sidebar`) with switchable tabs. `ScoreboardTab` (enum): `QU
 
 ### Admin panel (`mmo/admin/`)
 
-**Who is admin** — `AdminRegistry` reads `config/admins.json` once at boot (`{"admins": ["<uuid>", "<username>"]}`; created empty on first run, git-ignored; the console is always admin). Dev commands are wrapped with `AdminRegistry.adminOnly(cmd)` in `CommandRegister` — the condition also hides them from non-admins' tab completion. The `admin_panel` menu entry overrides `PlayerMenuEntry.visibleTo` so it is only declared to admins (recipes are added with a per-player predicate). New dev command → register it through `adminOnly(...)`; only player-facing commands (`/quests`, the internal npc dialog routes) stay open.
+**Who is admin** — `AdminRegistry` reads `config/admins.json` once at boot (`{"admins": ["<uuid>", "<username>"]}`; created empty on first run, git-ignored; the console is always admin). Dev commands are wrapped with `AdminRegistry.adminOnly(cmd)` in `CommandRegister` — the condition also hides them from non-admins' tab completion. The `admin_panel` menu entry overrides `PlayerMenuEntry.visibleTo` so it is only declared to admins (recipes are added with a per-player predicate). New dev command → register it through `adminOnly(...)`; only player-facing commands (`/quests`, the internal npc dialog routes) stay open. `/admin off|on` lets a *listed* admin suspend their own rights in-memory (until `/admin on` or restart) to test as a normal player: it clears the panel toggles, drops creative/spectator to survival, and re-sends commands (`refreshCommands`) and the recipe book (`PlayerMenuService.refreshEntries`). Gate admin checks on `isAdmin` (respects suspension); `isListed` is only for `/admin` itself.
 
 In-memory dev toggles, opened via the `admin_panel` player-menu entry. State is per-player and reset on disconnect / server restart (nothing persists to `PlayerData`).
 
@@ -439,7 +439,7 @@ BlacksmithShop
 `gem_dash` (actif/mobilité), `gem_ember` (actif/feu), `gem_bulwark` (actif/défense), `gem_vigor` (passif PV+armure), `gem_predator` (passif crit+vol de vie+attaque), `gem_second_wind` (passif déclenché — frénésie quand touché)
 
 ### Commands (`mmo/commands/`)
-Public: `/quests`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`. Internal (dialog routing): `/npc_interact`, `/npcdialog`.
+Public: `/quests`. Listed admins: `/admin on|off`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`. Internal (dialog routing): `/npc_interact`, `/npcdialog`.
 
 ---
 

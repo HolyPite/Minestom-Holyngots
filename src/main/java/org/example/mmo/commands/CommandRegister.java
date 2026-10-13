@@ -14,6 +14,7 @@ public final class CommandRegister {
         CommandManager commands = MinecraftServer.getCommandManager();
 
         commands.register(new QuestsCommand());
+        commands.register(new AdminCommand());
 
         commands.register(adminOnly(new GiveItemCommand()));
         commands.register(adminOnly(new GamemodeCommand()));

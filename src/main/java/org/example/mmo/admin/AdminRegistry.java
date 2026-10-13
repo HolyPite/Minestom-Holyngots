@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -26,6 +27,9 @@ import java.util.stream.Collectors;
  * <pre>{ "admins": ["069a79f4-44e9-4726-a5be-fca90e38aaf5", "SomePlayerName"] }</pre>
  * Entries are UUIDs or usernames (the server runs in online mode, so both identify a real account;
  * prefer UUIDs since names can change). The console is always admin.
+ *
+ * <p>A listed admin can drop their rights with {@code /admin off} to play as a normal player;
+ * that suspension is in-memory and lasts until {@code /admin on} or a server restart.</p>
  */
 public final class AdminRegistry {
 
@@ -35,6 +39,7 @@ public final class AdminRegistry {
 
     private static Set<UUID> uuids = Set.of();
     private static Set<String> names = Set.of();
+    private static final Set<UUID> SUSPENDED = ConcurrentHashMap.newKeySet();
 
     private AdminRegistry() {}
 
@@ -76,8 +81,18 @@ public final class AdminRegistry {
     }
 
     public static boolean isAdmin(Player player) {
+        return isListed(player) && !SUSPENDED.contains(player.getUuid());
+    }
+
+    /** Listed in {@code admins.json}, whether or not rights are currently suspended. */
+    public static boolean isListed(Player player) {
         return uuids.contains(player.getUuid())
                 || names.contains(player.getUsername().toLowerCase(Locale.ROOT));
+    }
+
+    public static void setSuspended(Player player, boolean suspended) {
+        if (suspended) SUSPENDED.add(player.getUuid());
+        else SUSPENDED.remove(player.getUuid());
     }
 
     /** Restricts a command to admins; it is also hidden from non-admins' tab completion. */

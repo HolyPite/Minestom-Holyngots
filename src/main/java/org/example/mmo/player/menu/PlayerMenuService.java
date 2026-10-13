@@ -28,13 +28,17 @@ public final class PlayerMenuService {
         LOG.info("Registered {} player menu entries as recipe book entries.", PlayerMenuRegistry.all().size());
     }
 
+    /** Re-sends the player's recipe book so entries whose {@code visibleTo} changed appear / disappear. */
+    public static void refreshEntries(Player player) {
+        player.sendPacket(MinecraftServer.getRecipeManager().createRecipeBookResetPacket(player));
+    }
+
     public static void init(EventNode<Event> gameNode, EventNode<PlayerEvent> playerNode) {
         // Push the recipe book to the player on spawn so the entries appear in their book.
         playerNode.addListener(PlayerSpawnEvent.class, event -> {
             Player player = event.getPlayer();
-            RecipeManager rm = MinecraftServer.getRecipeManager();
-            player.sendPacket(rm.getDeclareRecipesPacket());
-            player.sendPacket(rm.createRecipeBookResetPacket(player));
+            player.sendPacket(MinecraftServer.getRecipeManager().getDeclareRecipesPacket());
+            refreshEntries(player);
         });
 
         // Intercept clicks on our menu entries before Minestom's default RecipeListener sends a ghost recipe.

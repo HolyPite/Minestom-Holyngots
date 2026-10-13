@@ -68,6 +68,14 @@ public final class AdminToggleService {
         SHOW_AI.clear();
     }
 
+    /** Turns every toggle off for this player (used when they drop admin rights). */
+    public static void clear(Player p) {
+        setGod(p, false);
+        setVanish(p, false);
+        setShowZones(p, false);
+        setShowAi(p, false);
+    }
+
     public static boolean isGod(Player p) { return GOD.contains(p.getUuid()); }
     public static boolean isVanished(Player p) { return VANISH.contains(p.getUuid()); }
     public static boolean isShowingZones(Player p) { return SHOW_ZONES.contains(p.getUuid()); }
