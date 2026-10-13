@@ -9,7 +9,7 @@ La Stabilité existait mais restait **invisible** : personne ne savait qu'elle �
 1. **Seuls les mobs ont une Garde** (stat `MAX_STABILITY`, affichée « Garde »). La défense du joueur reste l'esquive : pas de deuxième barre côté joueur.
 2. **L'Impact** (stat `STABILITY_BREAK`) use la Garde :
    - frappe au corps à corps : `(Impact de l'arme + Impact de base) × facteur de timing` ;
-   - facteur de timing : coup **faible ×0,5**, **normal ×1**, **parfait ×1,5** ;
+   - facteur de timing : coup **faible ×0** (le spam-clic n'entame jamais la Garde), **normal ×1**, **parfait ×1,5** ;
    - projectiles et attaques de mobs : l'Impact de l'attaquant, sans facteur ;
    - outils dédiés : *Cercle de Rupture* (onde de choc), *Cercle de Contre-Taille* (riposte).
 3. **Lecture sans barre** (mobs normaux) :
@@ -24,7 +24,7 @@ La Stabilité existait mais restait **invisible** : personne ne savait qu'elle �
 6. **Les boss** (`MobTag.BOSS`, futurs Gardiens de donjon) : là, une **vraie barre de Garde** s'affiche en barre de boss aux joueurs proches. Briser la garde d'un boss est le cœur du combat.
 
 ## Valeurs (`combat.json5` → `garde`)
-`baseImpact` 10 · `weakImpactFactor` 0,5 · `perfectImpactFactor` 1,5 · `sparkRatio` 0,5 · `staggerRatio` 0,8 · `breachMs` 2000 · `breachDamageBonus` 0,3 · `regenDelayMs` 3000 · `regenPerSecond` 40 · `bossBarRadius` 32.
+`baseImpact` 10 · `weakImpactFactor` 0 · `perfectImpactFactor` 1,5 · `sparkRatio` 0,5 · `staggerRatio` 0,8 · `breachMs` 2000 · `breachDamageBonus` 0,3 · `regenDelayMs` 3000 · `regenPerSecond` 40 · `bossBarRadius` 32.
 
 ## Plus tard (Parking)
 - Impact de base différent selon le type d'arme (dague, épée, masse) quand les armes auront un type.
