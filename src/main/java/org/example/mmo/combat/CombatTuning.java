@@ -1,50 +1,70 @@
 package org.example.mmo.combat;
 
+import org.example.config.Comment;
 import org.example.config.ConfigService;
 
 /**
- * Combat feel values, loaded from {@code config/combat.json} and reloadable with {@code /reloadconfig}.
- * Field initialisers are the defaults. Services read {@link #get()} at use time, so a reload applies
- * immediately. Design intent for each value: {@code docs/design-souffle-esquive.md}.
+ * Combat feel values, loaded from {@code config/combat.json5} and reloadable with {@code /reloadconfig}.
+ * Field initialisers are the defaults; {@link Comment}s become the descriptions in the file. Services
+ * read {@link #get()} at use time, so a reload applies immediately. Design intent:
+ * {@code docs/design-souffle-esquive.md}.
  */
+@Comment("""
+        Réglages du combat. Modifie une valeur, sauvegarde, puis /reloadconfig en jeu.
+        Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+        1 tick = 50 ms (20 ticks par seconde).""")
 public final class CombatTuning {
 
+    @Comment("=== SOUFFLE : la réserve d'énergie payée par l'esquive et les Cercles de Volonté ===")
     public Souffle souffle = new Souffle();
+    @Comment("=== ESQUIVE : touche « Échanger les mains » (F) ou double-tap ===")
     public Dodge dodge = new Dodge();
 
     public static final class Souffle {
+        @Comment("Souffle maximum de base (la stat Souffle de l'équipement s'y ajoute).")
         public double baseMax = 100.0;
+        @Comment("Plancher du maximum, même avec beaucoup d'équipement qui réduit le Souffle.")
         public double minMax = 10.0;
+        @Comment("Souffle regagné par seconde (la stat Récup. Souffle s'y ajoute).")
         public double regenPerSecond = 25.0;
+        @Comment("Temps sans dépenser avant que la régénération reprenne (ms).")
         public long regenDelayMs = 800;
-        /** At or below this ratio of max: HALETANT (panting sound). */
+        @Comment("Sous cette part du maximum, le joueur est « Haletant » : son d'essoufflement (0.25 = 25 %).")
         public double lowRatio = 0.25;
+        @Comment("Intervalle entre deux sons d'essoufflement quand on est Haletant (ms).")
         public long pantIntervalMs = 2_000;
+        @Comment("Épuisé (Souffle tombé à 0) : pause avant que la régénération reprenne (ms).")
         public long exhaustPauseMs = 1_500;
+        @Comment("Épuisé : multiplicateur de la régénération (0.5 = deux fois plus lente).")
         public double exhaustRegenFactor = 0.5;
-        /** EPUISE ends when Souffle climbs back to this ratio of max. */
+        @Comment("On sort de l'état Épuisé quand le Souffle remonte à cette part du maximum (0.4 = 40 %).")
         public double exhaustRecoverRatio = 0.40;
-        /** Movement-speed malus while exhausted (0.20 = -20 %). */
+        @Comment("Épuisé : ralentissement du déplacement (0.2 = -20 % de vitesse).")
         public double exhaustSlow = 0.20;
     }
 
     public static final class Dodge {
-        /** Cost before Agility: cost = baseCost × 100 / (100 + AGILITY). */
+        @Comment("Coût d'une esquive sans Agilité. Coût réel = baseCost × 100 / (100 + Agilité).")
         public double baseCost = 25.0;
+        @Comment("Durée d'invincibilité au début de l'esquive (ms). 300 ms = 6 ticks.")
         public long iframeMs = 300;
-        /** Hits absorbed within this window are perfect dodges. */
+        @Comment("Un coup esquivé dans cette fenêtre (ms, depuis le début) est une esquive parfaite.")
         public long perfectMs = 200;
+        @Comment("Délai minimum entre deux esquives, anti-spam (ms).")
         public long minIntervalMs = 500;
+        @Comment("Souffle rendu par une esquive parfaite.")
         public double perfectRefund = 15.0;
-        /** After a perfect dodge, the next swing within this window counts as PERFECT. */
+        @Comment("Après une esquive parfaite, la frappe lancée dans ce délai compte comme PARFAITE (ms).")
         public long riposteWindowMs = 1_000;
+        @Comment("Délai max entre les deux appuis d'un double-tap (ms). Plus grand = plus facile, mais plus d'esquives involontaires.")
         public long doubleTapMs = 250;
-        /** Dash velocity in blocks/s, re-applied every tick for {@link #dashTicks}. */
+        @Comment("Vitesse de la ruée, en blocs par seconde (20 = 1 bloc par tick).")
         public double dashSpeed = 20.0;
+        @Comment("Durée de la ruée en ticks. Distance ≈ dashSpeed / 20 × dashTicks.")
         public int dashTicks = 5;
-        /** Fraction of the dash velocity kept on release (short slide). */
+        @Comment("Part de la vitesse gardée à la fin de la ruée : 0 = arrêt sec, 1 = longue glissade.")
         public double endSpeedFactor = 0.35;
-        /** Movement-speed boost during the dash; the client widens the FOV with it (0 = off). */
+        @Comment("Bonus de vitesse pendant la ruée, qui élargit le champ de vision (0.6 = +60 %, 0 = désactivé).")
         public double fovBoost = 0.6;
     }
 
@@ -55,6 +75,6 @@ public final class CombatTuning {
     }
 
     public static void init() {
-        ConfigService.register("combat.json", CombatTuning.class, tuning -> current = tuning);
+        ConfigService.register("combat.json5", CombatTuning.class, tuning -> current = tuning);
     }
 }

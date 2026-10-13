@@ -1,0 +1,54 @@
+// Réglages du combat. Modifie une valeur, sauvegarde, puis /reloadconfig en jeu.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+// 1 tick = 50 ms (20 ticks par seconde).
+{
+  // === SOUFFLE : la réserve d'énergie payée par l'esquive et les Cercles de Volonté ===
+  "souffle": {
+    // Souffle maximum de base (la stat Souffle de l'équipement s'y ajoute).
+    "baseMax": 100.0,
+    // Plancher du maximum, même avec beaucoup d'équipement qui réduit le Souffle.
+    "minMax": 10.0,
+    // Souffle regagné par seconde (la stat Récup. Souffle s'y ajoute).
+    "regenPerSecond": 15.0,
+    // Temps sans dépenser avant que la régénération reprenne (ms).
+    "regenDelayMs": 800,
+    // Sous cette part du maximum, le joueur est « Haletant » : son d'essoufflement (0.25 = 25 %).
+    "lowRatio": 0.25,
+    // Intervalle entre deux sons d'essoufflement quand on est Haletant (ms).
+    "pantIntervalMs": 2000,
+    // Épuisé (Souffle tombé à 0) : pause avant que la régénération reprenne (ms).
+    "exhaustPauseMs": 1500,
+    // Épuisé : multiplicateur de la régénération (0.5 = deux fois plus lente).
+    "exhaustRegenFactor": 0.75,
+    // On sort de l'état Épuisé quand le Souffle remonte à cette part du maximum (0.4 = 40 %).
+    "exhaustRecoverRatio": 0.4,
+    // Épuisé : ralentissement du déplacement (0.2 = -20 % de vitesse).
+    "exhaustSlow": 0.2
+  },
+
+  // === ESQUIVE : touche « Échanger les mains » (F) ou double-tap ===
+  "dodge": {
+    // Coût d'une esquive sans Agilité. Coût réel = baseCost × 100 / (100 + Agilité).
+    "baseCost": 25.0,
+    // Durée d'invincibilité au début de l'esquive (ms). 300 ms = 6 ticks.
+    "iframeMs": 300,
+    // Un coup esquivé dans cette fenêtre (ms, depuis le début) est une esquive parfaite.
+    "perfectMs": 200,
+    // Délai minimum entre deux esquives, anti-spam (ms).
+    "minIntervalMs": 500,
+    // Souffle rendu par une esquive parfaite.
+    "perfectRefund": 15.0,
+    // Après une esquive parfaite, la frappe lancée dans ce délai compte comme PARFAITE (ms).
+    "riposteWindowMs": 1000,
+    // Délai max entre les deux appuis d'un double-tap (ms). Plus grand = plus facile, mais plus d'esquives involontaires.
+    "doubleTapMs": 250,
+    // Vitesse de la ruée, en blocs par seconde (20 = 1 bloc par tick).
+    "dashSpeed": 20.0,
+    // Durée de la ruée en ticks. Distance ≈ dashSpeed / 20 × dashTicks.
+    "dashTicks": 5,
+    // Part de la vitesse gardée à la fin de la ruée : 0 = arrêt sec, 1 = longue glissade.
+    "endSpeedFactor": 0.35,
+    // Bonus de vitesse pendant la ruée, qui élargit le champ de vision (0.6 = +60 %, 0 = désactivé).
+    "fovBoost": 0.6
+  }
+}

@@ -53,4 +53,5 @@ worlds/**/region/*.mca
 
 ### Server config ###
 # Who is admin is per deployment; tuning files (combat.json, ...) are versioned.
+config/admins.json5
 config/admins.json

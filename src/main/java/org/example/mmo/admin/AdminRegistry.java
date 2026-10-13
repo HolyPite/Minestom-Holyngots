@@ -4,6 +4,7 @@ import net.minestom.server.command.CommandSender;
 import net.minestom.server.command.ConsoleSender;
 import net.minestom.server.command.builder.Command;
 import net.minestom.server.entity.Player;
+import org.example.config.Comment;
 import org.example.config.ConfigService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
- * Who may use dev commands and the admin panel. Read once at boot from {@code config/admins.json}:
+ * Who may use dev commands and the admin panel. Read from {@code config/admins.json5} at boot and on {@code /reloadconfig}:
  * <pre>{ "admins": ["069a79f4-44e9-4726-a5be-fca90e38aaf5", "SomePlayerName"] }</pre>
  * Entries are UUIDs or usernames (the server runs in online mode, so both identify a real account;
  * prefer UUIDs since names can change). The console is always admin.
@@ -35,13 +36,15 @@ public final class AdminRegistry {
 
     private AdminRegistry() {}
 
+    @Comment("Admins du serveur. Recharger avec /reloadconfig.")
     private static final class FileFormat {
+        @Comment("UUID (recommandé : survit à un changement de pseudo) ou pseudo Minecraft.")
         List<String> admins = new ArrayList<>();
     }
 
-    /** Registers {@code config/admins.json} with {@link ConfigService} (loaded now, reloaded by {@code /reloadconfig}). */
+    /** Registers {@code config/admins.json5} with {@link ConfigService} (loaded now, reloaded by {@code /reloadconfig}). */
     public static void load() {
-        ConfigService.register("admins.json", FileFormat.class, AdminRegistry::apply);
+        ConfigService.register("admins.json5", FileFormat.class, AdminRegistry::apply);
     }
 
     private static void apply(FileFormat format) {
@@ -62,7 +65,7 @@ public final class AdminRegistry {
         return isListed(player) && !SUSPENDED.contains(player.getUuid());
     }
 
-    /** Listed in {@code admins.json}, whether or not rights are currently suspended. */
+    /** Listed in {@code admins.json5}, whether or not rights are currently suspended. */
     public static boolean isListed(Player player) {
         return uuids.contains(player.getUuid())
                 || names.contains(player.getUsername().toLowerCase(Locale.ROOT));

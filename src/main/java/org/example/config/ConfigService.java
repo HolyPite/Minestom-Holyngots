@@ -21,9 +21,13 @@ import java.util.function.Consumer;
  * JSON config files under {@code config/}, reloadable at runtime ({@code /reloadconfig}).
  *
  * <p>Each file maps to a POJO whose field initialisers are the defaults: a missing file is created
- * from them, and keys missing from an existing file keep their default (the file is then rewritten
- * so new keys show up). A file that fails to parse is left untouched and the previous values stay
- * active.</p>
+ * from them, and keys missing from an existing file keep their default. A file that fails to parse
+ * is left untouched and the previous values stay active.</p>
+ *
+ * <p>Files are parsed leniently ({@code //} comments allowed) and are <b>regenerated</b> from the POJO
+ * after each successful load: values are kept, while key order and the {@link Comment} descriptions
+ * follow the code. Use the {@code .json5} extension for commented files so editors accept comments.
+ * A {@code foo.json5} that doesn't exist yet is migrated from a legacy {@code foo.json}.</p>
  */
 public final class ConfigService {
 
@@ -67,20 +71,22 @@ public final class ConfigService {
         try {
             T defaults = newInstance(entry.type());
             T value;
+            Path legacy = legacyJson(file);
+            if (!Files.exists(file) && legacy != null && Files.exists(legacy)) {
+                Files.move(legacy, file);
+                LOG.info("Migrated {} to {}", legacy, file);
+            }
             if (Files.exists(file)) {
                 String raw = Files.readString(file);
                 JsonElement fromFile = JsonParser.parseString(raw);
                 value = GSON.fromJson(fromFile, entry.type());
                 if (value == null) value = defaults;
-                JsonElement merged = GSON.toJsonTree(value);
-                if (!merged.equals(fromFile)) {
-                    Files.writeString(file, GSON.toJson(merged));
-                    LOG.info("Added missing keys to {}", file);
-                }
+                String regenerated = CommentedJsonWriter.write(value, GSON);
+                if (!regenerated.equals(raw)) Files.writeString(file, regenerated);
             } else {
                 value = defaults;
                 Files.createDirectories(DIR);
-                Files.writeString(file, GSON.toJson(value));
+                Files.writeString(file, CommentedJsonWriter.write(value, GSON));
                 LOG.info("Created {} with default values", file);
             }
             entry.apply().accept(value);
@@ -88,6 +94,12 @@ public final class ConfigService {
         } catch (IOException | RuntimeException | ReflectiveOperationException e) {
             return entry.fileName() + " : " + e.getMessage();
         }
+    }
+
+    private static Path legacyJson(Path file) {
+        String name = file.getFileName().toString();
+        if (!name.endsWith(".json5")) return null;
+        return file.resolveSibling(name.substring(0, name.length() - 1));
     }
 
     private static <T> T newInstance(Class<T> type) throws ReflectiveOperationException {
