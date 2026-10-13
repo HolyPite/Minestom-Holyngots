@@ -4,6 +4,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.LivingEntity;
@@ -12,13 +13,18 @@ import net.minestom.server.entity.vehicle.PlayerInputs;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
+import net.minestom.server.event.player.PlayerPacketEvent;
 import net.minestom.server.event.player.PlayerSwapItemEvent;
 import net.minestom.server.event.player.PlayerTickEvent;
+import net.minestom.server.network.packet.client.play.ClientInputPacket;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
+import org.example.bootstrap.GameContext;
+import org.example.data.data_class.PlayerData;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.player.death.PlayerDeathService;
+import org.example.mmo.player.settings.DoubleTapDodge;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +37,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>I-frames are honoured by {@code CombatEngine} via {@link #absorbs(LivingEntity)}, so they
  * cover melee, telegraphed strikes and projectiles, not DOTs / environmental damage. A hit absorbed
  * in the first ticks is a <b>perfect dodge</b>: Souffle refund + the next swing counts as PERFECT.</p>
+ *
+ * <p>Opt-in alternative ({@link DoubleTapDodge}, player options): double-tapping a movement key
+ * dodges in that key's direction. Detected from {@link ClientInputPacket} rising edges.</p>
  */
 public final class DodgeService {
 
@@ -40,6 +49,8 @@ public final class DodgeService {
     private static final long MIN_INTERVAL_MS = 500;    // 10 ticks
     private static final double PERFECT_REFUND = 15.0;
     private static final long RIPOSTE_WINDOW_MS = 1_000;
+    private static final long DOUBLE_TAP_MS = 250;
+    private static final int FORWARD = 0, BACKWARD = 1, LEFT = 2, RIGHT = 3;
 
     private static final double HORIZONTAL_SPEED = 9.0; // blocks/s, ~4 blocks
     private static final double VERTICAL_SPEED = 2.5;   // small hop so ground friction doesn't eat the dash
@@ -53,6 +64,8 @@ public final class DodgeService {
         boolean perfectUsed;
         boolean airDodgeUsed;
         long riposteUntilMs;
+        boolean[] held = new boolean[4];
+        long[] lastPressMs = new long[4];
     }
 
     private static final Map<UUID, State> STATES = new ConcurrentHashMap<>();
@@ -62,7 +75,11 @@ public final class DodgeService {
     public static void init(EventNode<Event> node) {
         node.addListener(PlayerSwapItemEvent.class, event -> {
             event.setCancelled(true);
-            tryDodge(event.getPlayer());
+            tryDodge(event.getPlayer(), null);
+        });
+        // Packet events only reach the global handler.
+        MinecraftServer.getGlobalEventHandler().addListener(PlayerPacketEvent.class, event -> {
+            if (event.getPacket() instanceof ClientInputPacket input) onInput(event.getPlayer(), input);
         });
         node.addListener(PlayerTickEvent.class, event -> {
             State s = STATES.get(event.getPlayer().getUuid());
@@ -101,7 +118,39 @@ public final class DodgeService {
         return true;
     }
 
-    private static void tryDodge(Player player) {
+    private static void onInput(Player player, ClientInputPacket input) {
+        State s = STATES.computeIfAbsent(player.getUuid(), k -> new State());
+        boolean[] now = {input.forward(), input.backward(), input.left(), input.right()};
+        long time = System.currentTimeMillis();
+        int tapped = -1;
+        for (int key = 0; key < 4; key++) {
+            if (now[key] && !s.held[key]) {
+                if (time - s.lastPressMs[key] <= DOUBLE_TAP_MS) tapped = key;
+                s.lastPressMs[key] = tapped == key ? 0 : time;   // a third tap starts a new pair
+            }
+            s.held[key] = now[key];
+        }
+        if (tapped < 0) return;
+
+        PlayerData data = GameContext.get().playerDataService().get(player);
+        DoubleTapDodge mode = data == null ? DoubleTapDodge.OFF : data.doubleTapDodge;
+        if (mode == DoubleTapDodge.OFF) return;
+        if (tapped == FORWARD && mode != DoubleTapDodge.ALL_DIRECTIONS) return;
+
+        double yaw = Math.toRadians(player.getPosition().yaw());
+        Vec f = new Vec(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vec l = new Vec(Math.cos(yaw), 0, Math.sin(yaw));
+        Vec dir = switch (tapped) {
+            case FORWARD -> f;
+            case BACKWARD -> f.neg();
+            case LEFT -> l;
+            default -> l.neg();
+        };
+        tryDodge(player, dir);
+    }
+
+    /** @param forcedDir dodge direction, or {@code null} to derive it from the current movement inputs */
+    private static void tryDodge(Player player, Vec forcedDir) {
         if (PlayerDeathService.isDying(player) || StabilityManager.isStunned(player)) return;
         State s = STATES.computeIfAbsent(player.getUuid(), k -> new State());
         long now = System.currentTimeMillis();
@@ -119,7 +168,7 @@ public final class DodgeService {
         s.perfectUsed = false;
         if (airborne) s.airDodgeUsed = true;
 
-        Vec dir = inputDirection(player);
+        Vec dir = forcedDir != null ? forcedDir : inputDirection(player);
         player.setVelocity(new Vec(dir.x() * HORIZONTAL_SPEED, VERTICAL_SPEED, dir.z() * HORIZONTAL_SPEED));
         if (player.getInstance() != null) {
             Pos p = player.getPosition();

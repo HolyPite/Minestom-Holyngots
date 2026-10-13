@@ -1,5 +1,6 @@
 package org.example.data.data_class;
 
+import org.example.mmo.player.settings.DoubleTapDodge;
 import net.minestom.server.coordinate.Pos;
 import org.example.mmo.quest.structure.QuestProgress;
 
@@ -45,6 +46,8 @@ public class PlayerData {
     public Map<Integer, String> equippedGems = new HashMap<>();
     /** Number of unlocked gem slots. MVP: all 8 open; later driven by rank/ritual progression. */
     public int unlockedGemSlots = 8;
+    /** Player option: dodge by double-tapping a movement key (see DodgeService). */
+    public DoubleTapDodge doubleTapDodge = DoubleTapDodge.OFF;
 
     public PlayerData() {}
 
