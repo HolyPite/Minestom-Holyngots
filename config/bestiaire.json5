@@ -1,0 +1,111 @@
+// Bestiaire v1 : Grégane, Sac-Vorbace, Rampant. Modifie, sauvegarde, puis /reloadconfig.
+// Les stats (section "stats") s'appliquent aux mobs qui apparaissent APRÈS le rechargement.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // === GRÉGANE : la meute qui agrippe ===
+  "gregane": {
+    "stats": {
+      // Points de vie.
+      "health": 25.0,
+      // Attaque (dégâts de base).
+      "attack": 4.0,
+      // Armure.
+      "armor": 0.0,
+      // Garde : résistance aux coups lourds avant la Brèche (0 = pas de Garde).
+      "garde": 30.0,
+      // Vitesse de déplacement (0.2 ≈ 4 blocs/s, le joueur sprinte à ~5.6).
+      "speed": 0.27
+    },
+    // Portée de l'attaque au corps à corps (blocs).
+    "attackRange": 1.8,
+    // Délai entre deux attaques (ticks, 20 = 1 s).
+    "attackDelayTicks": 15,
+    // Rayon dans lequel un Grégane compte ses congénères (blocs).
+    "packRadius": 8.0,
+    // Nombre de Gréganes (lui compris) à partir duquel la meute attaque. En dessous, il fuit.
+    "packMin": 3,
+    // Agrippe : ralentissement par Grégane accroché (0.15 = -15 % de vitesse).
+    "grabSlowPerStack": 0.15,
+    // Agrippe : nombre maximum d'accroches cumulées.
+    "grabMaxStacks": 4,
+    // Agrippe : durée d'une accroche, relancée à chaque coup (ms). Une esquive libère de tout.
+    "grabDurationMs": 2000
+  },
+
+  // === SAC-VORBACE : le tank à la poche fragile ===
+  "sacVorbace": {
+    "stats": {
+      // Points de vie.
+      "health": 120.0,
+      // Attaque (dégâts de base).
+      "attack": 14.0,
+      // Armure.
+      "armor": 20.0,
+      // Garde : résistance aux coups lourds avant la Brèche (0 = pas de Garde).
+      "garde": 150.0,
+      // Vitesse de déplacement (0.2 ≈ 4 blocs/s, le joueur sprinte à ~5.6).
+      "speed": 0.2
+    },
+    // Morsure : portée (blocs), préparation et récupération (ticks), multiplicateur de dégâts.
+    "biteRange": 2.8,
+    "biteWindupTicks": 25,
+    "biteCooldownTicks": 40,
+    "biteDamageMultiplier": 1.6,
+    // Charge : distance minimale et maximale de la cible pour la déclencher (blocs).
+    "chargeMinRange": 5.0,
+    "chargeMaxRange": 14.0,
+    // Charge : préparation, avec raclement de sabot et fumée (ticks). C'est le moment d'esquiver.
+    "chargeWindupTicks": 25,
+    // Charge : vitesse (blocs/s) et durée (ticks) de la course en ligne droite.
+    "chargeSpeed": 16.0,
+    "chargeTicks": 14,
+    // Charge : temps immobile après la course, dos exposé (ticks).
+    "chargeRecoverTicks": 30,
+    // Charge : délai entre deux charges (ms).
+    "chargeCooldownMs": 7000,
+    // Charge : multiplicateur de dégâts et force de projection si elle touche.
+    "chargeDamageMultiplier": 1.5,
+    "chargeKnockback": 12.0,
+    // Point faible : un coup venant de plus de cet angle par rapport à l'avant du mob touche la poche (degrés).
+    "weakPointAngle": 110.0,
+    // Point faible : bonus de dégâts sur la poche (0.75 = +75 %).
+    "weakPointDamageBonus": 0.75,
+    // Point faible : Impact supplémentaire, en multiple de l'Impact normal du coup (1 = Impact doublé).
+    "weakPointExtraImpact": 1.0,
+    // Dégâts à infliger à la poche pour la percer.
+    "pocketHealth": 40.0,
+    // Poche percée : perte d'armure (0.5 = -50 %) et ralentissement (0.25 = -25 %).
+    "burstArmorMalus": 0.5,
+    "burstSlow": 0.25,
+    // Fuite : sous cette part de PV, poche intacte, il s'enfuit (0.35 = 35 %).
+    "fleeHealthRatio": 0.35,
+    // Fuite : il disparaît avec son butin s'il s'éloigne de plus de tant de blocs, ou fuit plus de tant de ms.
+    "fleeMaxDistance": 30.0,
+    "fleeMaxMs": 15000
+  },
+
+  // === RAMPANT : l'essaim de chitine ===
+  "rampant": {
+    "stats": {
+      // Points de vie.
+      "health": 6.0,
+      // Attaque (dégâts de base).
+      "attack": 3.0,
+      // Armure.
+      "armor": 0.0,
+      // Garde : résistance aux coups lourds avant la Brèche (0 = pas de Garde).
+      "garde": 0.0,
+      // Vitesse de déplacement (0.2 ≈ 4 blocs/s, le joueur sprinte à ~5.6).
+      "speed": 0.32
+    },
+    // Portée de la morsure (blocs) et délai entre deux morsures (ticks).
+    "attackRange": 1.4,
+    "attackDelayTicks": 12,
+    // Cadavres : quand un mob meurt à moins de tant de blocs d'un Rampant, des Rampants surgissent du corps.
+    "corpseRadius": 10.0,
+    // Cadavres : nombre de Rampants qui surgissent d'un corps.
+    "corpseSpawnCount": 2,
+    // Cadavres : plafond de Rampants autour du corps au-delà duquel plus rien ne surgit.
+    "maxNearby": 20
+  }
+}

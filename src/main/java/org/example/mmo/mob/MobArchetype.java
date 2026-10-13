@@ -8,6 +8,8 @@ import net.minestom.server.entity.EquipmentSlot;
 import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.attribute.Attribute;
 import net.minestom.server.entity.damage.Damage;
+import org.example.mmo.combat.mechanic.damage.DamageElement;
+import org.example.mmo.combat.mechanic.damage.DamageType;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.item.skill.Power;
@@ -34,7 +36,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Immutable definition of a mob archetype (stats, equipment, behaviours, loot).
@@ -56,6 +60,10 @@ public final class MobArchetype {
     private final MobAiFactory aiFactory;
     private final MobEntityFactory entityFactory;
     private final double lootContributionThreshold;
+    private final Supplier<Map<StatType, Double>> statsSupplier;
+    private final DamageType meleeDamageType;
+    private final DamageElement meleeElement;
+    private final BiConsumer<LivingEntity, LivingEntity> onMeleeHit;
 
     private MobArchetype(Builder builder) {
         this.id = builder.id;
@@ -71,6 +79,10 @@ public final class MobArchetype {
         this.aiFactory = builder.aiFactory;
         this.entityFactory = builder.entityFactory;
         this.lootContributionThreshold = clampThreshold(builder.lootContributionThreshold);
+        this.statsSupplier = builder.statsSupplier;
+        this.meleeDamageType = builder.meleeDamageType;
+        this.meleeElement = builder.meleeElement;
+        this.onMeleeHit = builder.onMeleeHit;
     }
 
     public String id() {
@@ -91,6 +103,29 @@ public final class MobArchetype {
 
     public Map<StatType, Double> stats() {
         return stats;
+    }
+
+    /** Stats to apply at spawn: the static map, overridden by the tuned supplier (config) when set. */
+    public Map<StatType, Double> resolvedStats() {
+        if (statsSupplier == null) return stats;
+        Map<StatType, Double> merged = new EnumMap<>(StatType.class);
+        merged.putAll(stats);
+        merged.putAll(statsSupplier.get());
+        return merged;
+    }
+
+    /** Damage type of this mob's basic melee hits (default PHYSICAL). */
+    public DamageType meleeDamageType() {
+        return meleeDamageType;
+    }
+
+    public DamageElement meleeElement() {
+        return meleeElement;
+    }
+
+    /** Called after one of this mob's basic melee hits lands: (attacker, victim). */
+    public Optional<BiConsumer<LivingEntity, LivingEntity>> onMeleeHit() {
+        return Optional.ofNullable(onMeleeHit);
     }
 
     public MobEquipment equipment() {
@@ -161,6 +196,10 @@ public final class MobArchetype {
         private MobEntityFactory entityFactory;
         private double lootContributionThreshold = 0.1d;
         private boolean movementSpeedSet;
+        private Supplier<Map<StatType, Double>> statsSupplier;
+        private DamageType meleeDamageType = DamageType.PHYSICAL;
+        private DamageElement meleeElement = DamageElement.NEUTRAL;
+        private BiConsumer<LivingEntity, LivingEntity> onMeleeHit;
 
         private Builder(String id, String name, EntityType entityType) {
             this.name = Objects.requireNonNull(name, "name");
@@ -230,6 +269,34 @@ public final class MobArchetype {
         public Builder movementSpeed(double value) {
             this.movementSpeedSet = true;
             return attribute(Attribute.MOVEMENT_SPEED, value);
+        }
+
+        /** Movement speed read at each spawn (e.g. from a config file). */
+        public Builder movementSpeed(DoubleSupplier value) {
+            this.movementSpeedSet = true;
+            return onSpawn(entity -> {
+                var inst = entity.getAttribute(Attribute.MOVEMENT_SPEED);
+                if (inst != null) inst.setBaseValue(value.getAsDouble());
+            });
+        }
+
+        /** Stats read at each spawn (e.g. from a config file), overriding {@link #stat}. */
+        public Builder tunedStats(Supplier<Map<StatType, Double>> supplier) {
+            this.statsSupplier = supplier;
+            return this;
+        }
+
+        /** Damage type/element of the mob's basic melee hits (default PHYSICAL / NEUTRAL). */
+        public Builder meleeDamage(DamageType type, DamageElement element) {
+            this.meleeDamageType = type;
+            this.meleeElement = element;
+            return this;
+        }
+
+        /** Hook run after each landed basic melee hit: (this mob, victim). */
+        public Builder onMeleeHit(BiConsumer<LivingEntity, LivingEntity> action) {
+            this.onMeleeHit = action;
+            return this;
         }
 
         public Builder attribute(Attribute attribute, double value) {

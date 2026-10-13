@@ -1,4 +1,4 @@
-package org.example.mmo.mob.archetype.archetypes;
+package org.example.mmo.mob.archetype.archetypes.legacy;
 
 import net.minestom.server.entity.EntityType;
 import org.example.mmo.item.datas.StatType;

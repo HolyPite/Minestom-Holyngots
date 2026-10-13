@@ -66,7 +66,7 @@ public final class MobSpawnService {
     }
 
     private void applyStats(MobArchetype archetype, LivingEntity entity) {
-        Map<StatType, Double> stats = archetype.stats();
+        Map<StatType, Double> stats = archetype.resolvedStats();
         if (stats.isEmpty()) return;
 
         entity.setTag(MobMetadataKeys.MOB_STATS, new EnumMap<>(stats));

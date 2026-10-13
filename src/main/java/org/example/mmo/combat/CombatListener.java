@@ -31,6 +31,9 @@ import org.example.mmo.combat.util.HealthUtils;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
+import org.example.mmo.mob.MobRegistry;
+import org.example.mmo.mob.MobMetadataKeys;
+import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.combat.util.KnockbackUtils;
 import org.example.mmo.combat.mechanic.StabilityManager;
 import org.example.mmo.commands.DebugCombatCommand;
@@ -90,9 +93,10 @@ public class CombatListener {
 
             if (victim.isInvulnerable()) return;
 
-            // For mobs, we assume Physical/Neutral for now unless they have a GameItem equipped or custom AI logic
-            // Ideally, MobArchetype should define this. For now: Default.
-            CombatResult result = CombatEngine.calculateDamage(attacker, victim, DamageType.PHYSICAL, DamageElement.NEUTRAL);
+            MobArchetype archetype = MobRegistry.get(attacker.getTag(MobMetadataKeys.ARCHETYPE_ID));
+            DamageType meleeType = archetype != null ? archetype.meleeDamageType() : DamageType.PHYSICAL;
+            DamageElement meleeElement = archetype != null ? archetype.meleeElement() : DamageElement.NEUTRAL;
+            CombatResult result = CombatEngine.calculateDamage(attacker, victim, meleeType, meleeElement);
             
             if (!result.isHit()) {
                 CombatFeedback.showDodge(victim);
@@ -109,14 +113,14 @@ public class CombatListener {
 
             Damage damage = Damage.fromEntity(attacker, (float) result.damage());
 
-            // Mob attacks are assumed PHYSICAL/NEUTRAL (see calculateDamage call above) and surface
-            // NORMAL timing — the mob's attack-speed cycle doesn't reflect player skill.
+            // Mob attacks surface NORMAL timing — the mob's attack-speed cycle doesn't reflect player skill.
             FloatingCombatText.showDamage(victim, (float) result.damage(),
-                    DamageType.PHYSICAL, DamageElement.NEUTRAL, HitQuality.NORMAL, result.isCrit());
+                    meleeType, meleeElement, HitQuality.NORMAL, result.isCrit());
             CombatFx.playImpact(victim.getInstance(), victim.getPosition(),
-                    DamageType.PHYSICAL, DamageElement.NEUTRAL, result.isCrit());
+                    meleeType, meleeElement, result.isCrit());
 
             victim.damage(damage);
+            if (archetype != null) archetype.onMeleeHit().ifPresent(hook -> hook.accept(attacker, victim));
         });
 
         // --- 3. Damage Application & Feedback ---

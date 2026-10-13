@@ -26,8 +26,8 @@ public final class MobRegistry {
         MobLootBundles.ensureRegistered(archetype);
     }
 
-    public static @Nullable MobArchetype get(String id) {
-        return ARCHETYPES.get(id);
+    public static @Nullable MobArchetype get(@Nullable String id) {
+        return id == null ? null : ARCHETYPES.get(id);
     }
 
     public static Collection<MobArchetype> values() {

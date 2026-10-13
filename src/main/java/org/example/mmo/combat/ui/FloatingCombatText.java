@@ -127,10 +127,13 @@ public final class FloatingCombatText {
 
     /** Guard-break flourish ("BRÈCHE"), not stacked with damage numbers. */
     public static void showBreach(@NotNull LivingEntity victim) {
+        showLabel(victim, Component.text("BRÈCHE", NamedTextColor.GOLD).decorate(TextDecoration.BOLD));
+    }
+
+    /** Standalone event flourish above an entity (not stacked with damage numbers). */
+    public static void showLabel(@NotNull LivingEntity victim, @NotNull Component text) {
         Instance instance = victim.getInstance();
         if (instance == null) return;
-        Component text = Component.text("BRÈCHE", NamedTextColor.GOLD)
-                .decorate(TextDecoration.BOLD);
         spawnStandalone(instance, victim, text, SCALE_FLOURISH, 0.45);
     }
 

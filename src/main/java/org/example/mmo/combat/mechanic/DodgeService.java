@@ -33,8 +33,11 @@ import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.settings.DoubleTapDodge;
 
 import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /**
  * Active dodge on the swap-hands key (F): a short dash in the movement-input direction (backwards
@@ -67,6 +70,7 @@ public final class DodgeService {
     }
 
     private static final Map<UUID, State> STATES = new ConcurrentHashMap<>();
+    private static final List<Consumer<Player>> DODGE_LISTENERS = new CopyOnWriteArrayList<>();
 
     private DodgeService() {}
 
@@ -88,6 +92,11 @@ public final class DodgeService {
 
     private static CombatTuning.Dodge t() {
         return CombatTuning.get().dodge;
+    }
+
+    /** Called after every successful dodge (e.g. Grégane grabs are released). */
+    public static void addDodgeListener(Consumer<Player> listener) {
+        DODGE_LISTENERS.add(listener);
     }
 
     public static double cost(Player player) {
@@ -176,6 +185,7 @@ public final class DodgeService {
             player.getInstance().playSound(WHOOSH, p.x(), p.y(), p.z());
         }
         dash(player, dir);
+        DODGE_LISTENERS.forEach(l -> l.accept(player));
     }
 
     /*

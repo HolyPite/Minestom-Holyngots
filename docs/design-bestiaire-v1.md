@@ -1,6 +1,6 @@
 # Bestiaire v1 — fiche de design (jalon 1)
 
-> Statut : **PROPOSITION**, à valider avant de coder. Lore : `Aetheidos/World building/docs/Bestiaire/`.
+> Statut : **VALIDÉ** le 2026-10-13, implémenté sur `jalon-1/combat`. Lore : `Aetheidos/World building/docs/Bestiaire/`.
 
 ## Intention
 Trois créatures de donjon, chacune pensée pour **faire travailler un outil différent** du combat qu'on vient de construire. Le joueur ne doit pas affronter « un mob avec plus de PV », mais un **problème** qui a sa solution.
@@ -35,7 +35,8 @@ Lore : quadrupède trapu et huileux, avec une énorme poche dorsale de mucus. Ag
   - une **morsure broyeuse** au corps à corps, lente et forte.
 - **Point faible, la poche** : un coup porté **par derrière** (à plus de 110° de l'avant du mob) touche la poche.
   - **+75 % de dégâts** et **Impact ×2** ;
-  - la poche a sa propre jauge, invisible. Une fois **percée**, il entre en **choc** : armure -50 %, plus lent, il lâche sa « cargaison » (butin bonus au sol), et le mot flottant « POCHE PERCÉE » apparaît.
+  - la poche a sa propre jauge, invisible. Une fois **percée**, il entre en **choc** : il **se transforme en hoglin zombifié** (changement d'apparence, idée de HolyPite), armure -50 %, plus lent ; il lâche sa « cargaison » (os et pièces au sol), et le mot flottant « POCHE PERCÉE » apparaît.
+  - s'il meurt la poche intacte, la cargaison tombe aussi ; seule la **fuite** la fait perdre.
   - Après la charge, il est dos à toi : c'est le moment de frapper la poche.
 - **Fuite** : sous **35 % de PV**, poche intacte, il **fuit** pour retourner au donjon avec son butin. S'il s'éloigne de plus de 30 blocs ou fuit plus de 15 s, il **disparaît, et le butin avec lui**. Le joueur choisit : percer la poche (butin garanti) ou le finir vite.
 - **Seul**, parfois accompagné de Gréganes.

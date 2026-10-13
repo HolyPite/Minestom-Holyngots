@@ -24,6 +24,7 @@ Server listens on `0.0.0.0:25565`. Player data saved to `playerdata/`, worlds in
 |---|---|---|
 | `admins.json5` | `AdminRegistry.FileFormat` | no — per deployment (git-ignored) |
 | `combat.json5` | `mmo/combat/CombatTuning` (`souffle.*`, `dodge.*`, `garde.*`) | yes — tuning is shared |
+| `bestiaire.json5` | `mmo/mob/bestiary/BestiaryTuning` (`gregane.*`, `sacVorbace.*`, `rampant.*`) | yes |
 
 New tunable system → add a nested class to `CombatTuning` (or a new POJO + `ConfigService.register(...)` at boot) instead of hard-coded constants.
 
@@ -290,7 +291,9 @@ public final class MyMob {
 | Equipment | `.equip(slot, itemId)` *(GameItem id)* |
 | Skills (powers) | `.skill(SkillDefinition)` — see `MobSkills` for helpers |
 | Loot | `.loot(MobLootTable)`, `.questLoot(MobQuestLootTable)`, `.lootContributionThreshold(d)` |
-| Lifecycle hooks | `.onSpawn(Consumer<LivingEntity>)`, `.onDamaged(BiConsumer<LivingEntity,Damage>)`, `.onDeath(BiConsumer<LivingEntity,Entity>)` |
+| Lifecycle hooks | `.onSpawn(Consumer<LivingEntity>)`, `.onDamaged(BiConsumer<LivingEntity,Damage>)`, `.onDeath(BiConsumer<LivingEntity,Entity>)`, `.onMeleeHit(BiConsumer<mob,victim>)` (after each landed basic melee hit) |
+| Config-driven | `.tunedStats(Supplier<Map<StatType,Double>>)` (merged over `.stat`, read at each spawn via `resolvedStats()`), `.movementSpeed(DoubleSupplier)` — use them with a config POJO (e.g. `BestiaryTuning`) so `/reloadconfig` affects new spawns |
+| Melee damage | `.meleeDamage(DamageType, DamageElement)` — type of the basic melee hit (default PHYSICAL/NEUTRAL), read by `CombatListener` |
 | One-shot reaction | `.onLowHealth(ratio, Consumer<LivingEntity>)` — fires once at HP threshold |
 | Escape hatches | `.behaviour(Function<LivingEntity, MobBehaviour>)`, `.entityFactory(MobEntityFactory)` |
 | Terminal | `.build()` — returns archetype; `.register()` — build + register |
@@ -303,7 +306,7 @@ public final class MyMob {
 | `MobAi.ranged()` | `.projectile(EntityType)` `.aimTime(t)` `.attackDelay(t)` `.range(i)` `.desirableRange(i)` `.speed(d)` `.spread(d)` `.precision(0..1)` `.gravity(b)` `.shootWhileMoving(b)` | Archers, casters, anything firing projectiles. `precision(1)` = pinpoint, `precision(0)` = max scatter. Engagement range is auto-capped to the projectile's ballistic reach when `gravity` is on. By default the mob **stops to shoot** (`MobRangedAttackGoal` halts the navigator during the wind-up, fires, then resumes chasing during the cooldown) — `shootWhileMoving(true)` reverts to the classic kite-while-firing behaviour. `aimTime` controls how many ticks pass between the mob halting and the shot leaving the bow (default 20 = 1 s); `attackDelay` is the cooldown between two shots. |
 | `MobAi.telegraphed()` | `.range(d)` `.windup(t)` `.cooldown(t)` `.damageMultiplier(d)` `.detectionRange(f)` `.pathRefresh(d)` `.targets(Targets)` `.tracking(Tracking)` | Heavy hit-and-recover boss-style. `Targets`: `PLAYERS` / `ALL` / `HOSTILE` (no friendly fire on same archetype). `Tracking`: `LOCKED` / `WINDUP` (default) / `STRIKE` — controls how the strike direction follows the target during wind-up. |
 | `MobAi.passive()` | — | Standing sentries, doesn't engage |
-| `MobAi.custom(MobAiFactory)` | — | Build your own `EntityAIGroup` |
+| `MobAi.custom(MobAiFactory)` | — | Build your own `EntityAIGroup`. Reusable goals in `mob/ai/goal/`: `FleeGoal(creature, predicate, distance)` (put first: interrupts attacks while the predicate holds), `ChargeGoal(creature, Supplier<Settings>)` (telegraphed straight charge + recovery). |
 
 **Stat flow into combat**
 
@@ -439,7 +442,8 @@ Particles run on a 5-tick (~250 ms) shared scheduler in `AdminVisualizationTick`
 `DEV` (4): BlinkRune, EmberTotem, StormrunnerSigil, WindstepCharm
 
 ### Mobs (`mmo/mob/archetype/archetypes/`)
-BanditArcher, BanditSkirmisher, BanditSlinger, CultPyromancer, ForestWolf, KnightZombie, SunkenGuardian (tagged `BOSS` for now to test the Garde bar), TidalTrident
+**Bestiaire v1** (design `docs/design-bestiaire-v1.md`, values `config/bestiaire.json5` → `mob/bestiary/BestiaryTuning`): `gregane` *Grégane* (baby zombie — pack courage via `PackCourage` + `FleeGoal`, grab slow via `GrabService`, released by any dodge), `sac_vorbace` *Sac-Vorbace* (hoglin — `ChargeGoal` + telegraphed bite; pocket weak point / burst → zoglin / escape with cargo in `SacVorbaceService`), `rampant` *Rampant* (silverfish — TRUE_DAMAGE bite, more spawn from nearby corpses via `SwarmService`).
+**Legacy** (`archetypes/legacy/`, still registered and `/spawnmob`-able, kept as reference): BanditArcher, BanditSkirmisher, BanditSlinger, CultPyromancer, ForestWolf, KnightZombie, SunkenGuardian (tagged `BOSS` for now to test the Garde bar), TidalTrident
 
 ### NPCs (`mmo/npc/npcs/`)
 Blacksmith (has shop), Guide, Hunter, Priest, Wizard
