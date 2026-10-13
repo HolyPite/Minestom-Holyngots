@@ -1,11 +1,14 @@
 package org.example.mmo.npc.dialog;
 
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.EventNode;
+import net.minestom.server.event.player.PlayerCustomClickEvent;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.event.trait.PlayerEvent;
 import net.minestom.server.dialog.Dialog;
@@ -60,6 +63,9 @@ public final class NpcDialogService {
     private static final Style MUTED_STYLE = Style.style(NamedTextColor.WHITE);
 
     private static final int DIALOGUE_WIDTH = 400;
+
+    /** Dialog buttons send a custom click (no chat command) carrying {session, action}. */
+    private static final Key BUTTON_KEY = Key.key("holyngots", "npc_dialog");
 
     private static final class UiText {
         private static final Component TO_MENU_TOOLTIP =
@@ -152,6 +158,12 @@ public final class NpcDialogService {
             if (sessionId != null) {
                 SESSIONS.remove(sessionId);
             }
+        });
+
+        playerEvents.addListener(PlayerCustomClickEvent.class, event -> {
+            if (!event.getKey().equals(BUTTON_KEY)) return;
+            if (!(event.getPayload() instanceof CompoundBinaryTag payload)) return;
+            executeAction(event.getPlayer(), payload.getLong("session"), payload.getString("action"));
         });
     }
 
@@ -260,7 +272,7 @@ public final class NpcDialogService {
     }
 
     /**
-     * Delegated from {@code /npcdialog <session> <action>} buttons.
+     * Fired by a dialog button's custom click ({@link #BUTTON_KEY}).
      */
     public static void executeAction(Player player, long sessionId, String actionKey) {
         Session session = SESSIONS.get(sessionId);
@@ -333,12 +345,15 @@ public final class NpcDialogService {
                                                    Component tooltip,
                                                    Consumer<SessionContext> action) {
         String key = context.session.registerAction(action);
-        String command = "/npcdialog " + context.session.id + " " + key;
+        CompoundBinaryTag payload = CompoundBinaryTag.builder()
+                .putLong("session", context.session.id)
+                .putString("action", key)
+                .build();
         return new DialogActionButton(
                 label,
                 tooltip,
                 DialogActionButton.DEFAULT_WIDTH,
-                new DialogAction.RunCommand(command)
+                new DialogAction.Custom(BUTTON_KEY, payload)
         );
     }
 

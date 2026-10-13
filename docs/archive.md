@@ -23,6 +23,7 @@ git checkout -b exploration archive/pre-jalon-0
 | `MobRiderConfig` + `MobArchetype.Builder.rider(...)` | Une config « mob chevauchant un autre mob » | Stockée par le builder mais jamais lue : les montures n'ont jamais été implémentées. |
 | Quêtes `Try`, `SpeedTrial`, `TheGrandTour` | Quêtes de test (tutoriel, course chronométrée, tour des PNJ qui donnait l'arme admin) | Contenu de test. `RitualQuest` dépendait de `speed_trial` : ce prérequis a été retiré. |
 | Zone `projectile_range` | Le « champ de tir du culte » (bandit_slinger, cult_pyromancer, tidal_trident) | Zone de test des IA à distance. Ces mobs restent invocables avec `/spawnmob`. |
+| Commandes `/npcdialog`, `/npc_interact` | Routes internes des boutons de dialogue PNJ (`run_command`) | Visibles dans l'autocomplétion des joueurs. Les boutons envoient maintenant un clic custom (`DialogAction.Custom` → `PlayerCustomClickEvent`). `/npc_interact` n'était plus appelée nulle part. |
 | `combat/util/CombatTags`, `utils/Explosion/Explosions`, `utils/Tables`, `utils/List` | Des utilitaires | Jamais référencés. |
 
 ### Reporté (pas supprimé)

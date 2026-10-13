@@ -10,7 +10,7 @@ Minestom-Holyngots est un serveur d'action-RPG construit sur le framework [Mines
 - **PNJ interactifs et interface livre** : `NpcBootstrap` instancie les PNJ tandis que `NpcDialogService` (API de dialogues native) gere les dialogues contextuels et la lecture des quetes.
 - **Objets et inventaires personnalises** : bibliotheque d'objets (`ItemRegistry`, `GameItem`) avec raretes, categories, statistiques et comportements specifiques via `ItemEventsGlobal`/`ItemEventsCustom`.
 - **Boucle de combat avancee** : gestion des historiques de degats, vitesse d'attaque, recul et feedback visuel via le module `org.example.mmo.combat`. Les evenements sont isoles dans des noeuds dedies pour ne declencher la logique que dans les instances de jeu.
-- **Commandes utilitaires** : commandes Minestom pour teleporter les joueurs, gerer les quetes, distribuer des objets, stopper le serveur ou tester les interactions PNJ (`/tpworld`, `/quests`, `/setquest`, `/removequest`, `/giveitem`, `/npc_interact`, `/npcdialog`, `/stop`, etc.).
+- **Commandes utilitaires** : commandes Minestom pour teleporter les joueurs, gerer les quetes, distribuer des objets, stopper le serveur ou tester les interactions PNJ (`/tpworld`, `/quests`, `/setquest`, `/removequest`, `/giveitem`, `/stop`, etc.).
 
 ## Structure du projet
 

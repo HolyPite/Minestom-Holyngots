@@ -1,7 +1,6 @@
 package org.example.bootstrap;
 
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.command.CommandManager;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventFilter;
@@ -13,8 +12,6 @@ import net.minestom.server.event.trait.PlayerEvent;
 import net.minestom.server.instance.Instance;
 import org.example.mmo.admin.AdminToggleService;
 import org.example.mmo.commands.CommandRegister;
-import org.example.mmo.commands.NpcDialogCommand;
-import org.example.mmo.commands.NpcInteractionCommand;
 import org.example.mmo.player.data.JsonPlayerDataRepository;
 import org.example.mmo.player.data.PlayerDataService;
 import org.example.mmo.combat.CombatListener;
@@ -125,9 +122,6 @@ public final class GameLifecycle {
         FireDecayService.init();
 
         CommandRegister.init();
-        CommandManager commandManager = MinecraftServer.getCommandManager();
-        commandManager.register(new NpcInteractionCommand());
-        commandManager.register(new NpcDialogCommand());
 
         ItemBootstrap.init();
         GemBootstrap.init();
