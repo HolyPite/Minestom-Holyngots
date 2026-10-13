@@ -51,5 +51,6 @@ playerdata/
 # subsequent edits during playtests should not pollute git status)
 worlds/**/region/*.mca
 
-### Server config (per deployment) ###
-config/
+### Server config ###
+# Who is admin is per deployment; tuning files (combat.json, ...) are versioned.
+config/admins.json

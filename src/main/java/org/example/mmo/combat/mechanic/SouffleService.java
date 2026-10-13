@@ -16,6 +16,7 @@ import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.event.player.PlayerTickEvent;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
+import org.example.mmo.combat.CombatTuning;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 
@@ -33,19 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class SouffleService {
 
-    private static final double BASE_MAX = 100.0;
-    private static final double MIN_MAX = 10.0;
-    private static final double BASE_REGEN = 25.0;          // per second
-    private static final long REGEN_DELAY_MS = 800;
-    private static final double LOW_RATIO = 0.25;
+    private static final Key EXHAUST_SLOW = Key.key("holyngots", "souffle_exhausted");
 
-    private static final long EXHAUST_PAUSE_MS = 1_500;
-    private static final double EXHAUST_REGEN_FACTOR = 0.5;
-    private static final double EXHAUST_RECOVER_RATIO = 0.40;
-    private static final AttributeModifier EXHAUST_SLOW = new AttributeModifier(
-            Key.key("holyngots", "souffle_exhausted"), -0.20, AttributeOperation.ADD_MULTIPLIED_TOTAL);
-
-    private static final long PANT_INTERVAL_MS = 2_000;
     private static final Sound PANT = Sound.sound(Key.key("entity.wolf.pant"), Sound.Source.PLAYER, 0.35f, 1.4f);
     private static final Sound EXHAUST = Sound.sound(Key.key("entity.player.hurt_drown"), Sound.Source.PLAYER, 0.6f, 0.8f);
 
@@ -101,18 +91,23 @@ public final class SouffleService {
     }
 
     public static double max(Player player) {
-        return Math.max(MIN_MAX, BASE_MAX + StatUtils.getTotal(player, StatType.STAMINA));
+        CombatTuning.Souffle t = tuning();
+        return Math.max(t.minMax, t.baseMax + StatUtils.getTotal(player, StatType.STAMINA));
     }
 
     public static SouffleState stateOf(Player player) {
         State s = state(player);
         if (s.exhausted) return SouffleState.EPUISE;
-        return s.current <= max(player) * LOW_RATIO ? SouffleState.HALETANT : SouffleState.FRAIS;
+        return s.current <= max(player) * tuning().lowRatio ? SouffleState.HALETANT : SouffleState.FRAIS;
     }
 
     /* ------------------------------------------------------------------ */
     /* internals                                                          */
     /* ------------------------------------------------------------------ */
+
+    private static CombatTuning.Souffle tuning() {
+        return CombatTuning.get().souffle;
+    }
 
     private static State state(Player player) {
         State s = STATES.computeIfAbsent(player.getUuid(), k -> new State());
@@ -121,24 +116,25 @@ public final class SouffleService {
     }
 
     private static void tick(Player player) {
+        CombatTuning.Souffle t = tuning();
         State s = state(player);
         double max = max(player);
         long now = System.currentTimeMillis();
 
-        long delay = s.exhausted ? EXHAUST_PAUSE_MS : REGEN_DELAY_MS;
+        long delay = s.exhausted ? t.exhaustPauseMs : t.regenDelayMs;
         if (s.current < max && now - s.lastSpendMs >= delay) {
-            double rate = Math.max(0, BASE_REGEN + StatUtils.getTotal(player, StatType.STAMINA_REGEN));
-            if (s.exhausted) rate *= EXHAUST_REGEN_FACTOR;
+            double rate = Math.max(0, t.regenPerSecond + StatUtils.getTotal(player, StatType.STAMINA_REGEN));
+            if (s.exhausted) rate *= t.exhaustRegenFactor;
             s.current = Math.min(max, s.current + rate / 20.0);
         }
         if (s.current > max) s.current = max;
 
-        if (s.exhausted && s.current >= max * EXHAUST_RECOVER_RATIO) {
+        if (s.exhausted && s.current >= max * t.exhaustRecoverRatio) {
             s.exhausted = false;
             player.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(EXHAUST_SLOW);
         }
 
-        if (!s.exhausted && s.current <= max * LOW_RATIO && now - s.lastPantMs >= PANT_INTERVAL_MS) {
+        if (!s.exhausted && s.current <= max * t.lowRatio && now - s.lastPantMs >= t.pantIntervalMs) {
             s.lastPantMs = now;
             player.playSound(PANT, Sound.Emitter.self());
         }
@@ -149,7 +145,8 @@ public final class SouffleService {
     private static void exhaust(Player player, State s) {
         if (s.exhausted) return;
         s.exhausted = true;
-        player.getAttribute(Attribute.MOVEMENT_SPEED).addModifier(EXHAUST_SLOW);
+        player.getAttribute(Attribute.MOVEMENT_SPEED).addModifier(new AttributeModifier(
+                EXHAUST_SLOW, -tuning().exhaustSlow, AttributeOperation.ADD_MULTIPLIED_TOTAL));
         player.showTitle(Title.title(Component.empty(),
                 Component.text("Épuisé", NamedTextColor.GRAY),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(800), Duration.ofMillis(300))));

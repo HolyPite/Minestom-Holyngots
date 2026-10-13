@@ -26,5 +26,6 @@ public final class CommandRegister {
         commands.register(adminOnly(new DebugCombatCommand()));
         commands.register(adminOnly(new CurrencyCommand()));
         commands.register(adminOnly(new DropItemCommand()));
+        commands.register(adminOnly(new ReloadConfigCommand()));
     }
 }

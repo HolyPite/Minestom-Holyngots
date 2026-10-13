@@ -1,19 +1,13 @@
 package org.example.mmo.admin;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import net.minestom.server.command.CommandSender;
 import net.minestom.server.command.ConsoleSender;
 import net.minestom.server.command.builder.Command;
 import net.minestom.server.entity.Player;
+import org.example.config.ConfigService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -34,8 +28,6 @@ import java.util.stream.Collectors;
 public final class AdminRegistry {
 
     private static final Logger LOG = LoggerFactory.getLogger(AdminRegistry.class);
-    private static final Path FILE = Path.of("config", "admins.json");
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static Set<UUID> uuids = Set.of();
     private static Set<String> names = Set.of();
@@ -47,30 +39,16 @@ public final class AdminRegistry {
         List<String> admins = new ArrayList<>();
     }
 
+    /** Registers {@code config/admins.json} with {@link ConfigService} (loaded now, reloaded by {@code /reloadconfig}). */
     public static void load() {
-        FileFormat format = new FileFormat();
-        if (Files.exists(FILE)) {
-            try (Reader reader = Files.newBufferedReader(FILE)) {
-                FileFormat read = GSON.fromJson(reader, FileFormat.class);
-                if (read != null && read.admins != null) format = read;
-            } catch (IOException | RuntimeException e) {
-                LOG.error("Could not read {} - nobody is admin except the console", FILE, e);
-            }
-        } else {
-            try {
-                Files.createDirectories(FILE.getParent());
-                try (Writer writer = Files.newBufferedWriter(FILE)) {
-                    GSON.toJson(format, writer);
-                }
-                LOG.warn("Created empty {} - add your UUID or username to get admin rights", FILE);
-            } catch (IOException e) {
-                LOG.error("Could not create {}", FILE, e);
-            }
-        }
+        ConfigService.register("admins.json", FileFormat.class, AdminRegistry::apply);
+    }
 
-        uuids = format.admins.stream().map(AdminRegistry::parseUuid)
+    private static void apply(FileFormat format) {
+        List<String> entries = format.admins == null ? List.of() : format.admins;
+        uuids = entries.stream().map(AdminRegistry::parseUuid)
                 .filter(u -> u != null).collect(Collectors.toUnmodifiableSet());
-        names = format.admins.stream().filter(s -> parseUuid(s) == null)
+        names = entries.stream().filter(s -> parseUuid(s) == null)
                 .map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
         LOG.info("Loaded {} admin entries", uuids.size() + names.size());
     }

@@ -25,6 +25,7 @@ import net.minestom.server.particle.Particle;
 import net.minestom.server.timer.TaskSchedule;
 import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
+import org.example.mmo.combat.CombatTuning;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 import org.example.mmo.player.death.PlayerDeathService;
@@ -47,26 +48,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class DodgeService {
 
-    private static final double BASE_COST = 25.0;
-    private static final long IFRAME_MS = 300;          // 6 ticks
-    private static final long PERFECT_MS = 200;         // 4 ticks
-    private static final long MIN_INTERVAL_MS = 500;    // 10 ticks
-    private static final double PERFECT_REFUND = 15.0;
-    private static final long RIPOSTE_WINDOW_MS = 1_000;
-    private static final long DOUBLE_TAP_MS = 250;
     private static final int FORWARD = 0, BACKWARD = 1, LEFT = 2, RIGHT = 3;
-
-    /*
-     * The dash is *sustained*: velocity is re-applied every tick for DASH_TICKS. A single impulse is
-     * eaten by vanilla ground friction (~45 % kept per tick) and only travels ~1 block.
-     * Distance ~= DASH_SPEED / 20 * DASH_TICKS + a short slide after release.
-     */
-    private static final double DASH_SPEED = 20.0;      // blocks/s → 1 block per tick
-    private static final int DASH_TICKS = 5;            // ~5 blocks + ~1 block of slide
-    private static final double END_SPEED_FACTOR = 0.35; // velocity kept on release: crisp stop, short slide
     /** Movement-speed boost during the dash: the client widens the FOV with it, which sells the speed. */
-    private static final AttributeModifier FOV_KICK = new AttributeModifier(
-            Key.key("holyngots", "dodge_fov"), 0.6, AttributeOperation.ADD_MULTIPLIED_TOTAL);
+    private static final Key FOV_KICK = Key.key("holyngots", "dodge_fov");
 
     private static final Sound WHOOSH = Sound.sound(Key.key("entity.breeze.wind_burst"), Sound.Source.PLAYER, 0.7f, 1.5f);
     private static final Sound PERFECT = Sound.sound(Key.key("block.amethyst_block.chime"), Sound.Source.PLAYER, 1.0f, 1.8f);
@@ -101,9 +85,13 @@ public final class DodgeService {
         node.addListener(PlayerDisconnectEvent.class, event -> STATES.remove(event.getPlayer().getUuid()));
     }
 
+    private static CombatTuning.Dodge t() {
+        return CombatTuning.get().dodge;
+    }
+
     public static double cost(Player player) {
         double agility = Math.max(-90, StatUtils.getTotal(player, StatType.AGILITY));
-        return BASE_COST * 100.0 / (100.0 + agility);
+        return t().baseCost * 100.0 / (100.0 + agility);
     }
 
     /**
@@ -115,8 +103,8 @@ public final class DodgeService {
         State s = STATES.get(player.getUuid());
         if (s == null) return false;
         long elapsed = System.currentTimeMillis() - s.dodgeStartMs;
-        if (elapsed >= IFRAME_MS) return false;
-        if (elapsed < PERFECT_MS && !s.perfectUsed) {
+        if (elapsed >= t().iframeMs) return false;
+        if (elapsed < t().perfectMs && !s.perfectUsed) {
             s.perfectUsed = true;
             perfectDodge(player, s);
         }
@@ -138,7 +126,7 @@ public final class DodgeService {
         int tapped = -1;
         for (int key = 0; key < 4; key++) {
             if (now[key] && !s.held[key]) {
-                if (time - s.lastPressMs[key] <= DOUBLE_TAP_MS) tapped = key;
+                if (time - s.lastPressMs[key] <= t().doubleTapMs) tapped = key;
                 s.lastPressMs[key] = tapped == key ? 0 : time;   // a third tap starts a new pair
             }
             s.held[key] = now[key];
@@ -167,7 +155,7 @@ public final class DodgeService {
         if (PlayerDeathService.isDying(player) || StabilityManager.isStunned(player)) return;
         State s = STATES.computeIfAbsent(player.getUuid(), k -> new State());
         long now = System.currentTimeMillis();
-        if (now - s.dodgeStartMs < MIN_INTERVAL_MS) return;
+        if (now - s.dodgeStartMs < t().minIntervalMs) return;
         boolean airborne = !player.isOnGround();
         if (airborne && s.airDodgeUsed) return;
 
@@ -189,15 +177,24 @@ public final class DodgeService {
         dash(player, dir);
     }
 
+    /*
+     * The dash is *sustained*: velocity is re-applied every tick for dashTicks. A single impulse is
+     * eaten by vanilla ground friction (~45 % kept per tick) and only travels ~1 block.
+     * Distance ~= dashSpeed / 20 * dashTicks + a short slide after release.
+     */
     private static void dash(Player player, Vec dir) {
-        Vec velocity = dir.mul(DASH_SPEED);   // y = 0: flat dash, also a short air-dash when airborne
+        Vec velocity = dir.mul(t().dashSpeed);   // y = 0: flat dash, also a short air-dash when airborne
+        int dashTicks = t().dashTicks;
+        double endFactor = t().endSpeedFactor;
         var speed = player.getAttribute(Attribute.MOVEMENT_SPEED);
         speed.removeModifier(FOV_KICK);
-        speed.addModifier(FOV_KICK);
+        if (t().fovBoost > 0) {
+            speed.addModifier(new AttributeModifier(FOV_KICK, t().fovBoost, AttributeOperation.ADD_MULTIPLIED_TOTAL));
+        }
         int[] tick = {0};
         player.scheduler().submitTask(() -> {
-            if (tick[0] >= DASH_TICKS || player.isRemoved() || PlayerDeathService.isDying(player)) {
-                if (!player.isRemoved()) player.setVelocity(velocity.mul(END_SPEED_FACTOR));
+            if (tick[0] >= dashTicks || player.isRemoved() || PlayerDeathService.isDying(player)) {
+                if (!player.isRemoved()) player.setVelocity(velocity.mul(endFactor));
                 speed.removeModifier(FOV_KICK);
                 return TaskSchedule.stop();
             }
@@ -225,8 +222,8 @@ public final class DodgeService {
     }
 
     private static void perfectDodge(Player player, State s) {
-        SouffleService.refund(player, PERFECT_REFUND);
-        s.riposteUntilMs = System.currentTimeMillis() + RIPOSTE_WINDOW_MS;
+        SouffleService.refund(player, t().perfectRefund);
+        s.riposteUntilMs = System.currentTimeMillis() + t().riposteWindowMs;
         player.sendActionBar(Component.text("Esquive parfaite !", NamedTextColor.LIGHT_PURPLE));
         if (player.getInstance() != null) {
             Pos p = player.getPosition();

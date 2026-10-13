@@ -1,6 +1,6 @@
 # Souffle & esquive — fiche de design (jalon 1)
 
-> Statut : **VALIDÉ** le 2026-10-13, implémenté sur `jalon-1/combat`. Les chiffres sont des valeurs de départ, on les règle dans l'arène.
+> Statut : **VALIDÉ** le 2026-10-13, implémenté sur `jalon-1/combat`. Les chiffres sont des valeurs de départ, on les règle dans l'arène via `config/combat.json` + `/reloadconfig`.
 
 ## Intention
 Le combat actuel se joue sur le **timing de la frappe** (charge, `HitQuality`). Il manque l'autre moitié : **la défense active**. Le Souffle est la ressource qui la porte. Il oblige à choisir à chaque instant : *j'esquive maintenant, je garde de quoi lancer un Cercle, ou je reprends mon souffle ?*

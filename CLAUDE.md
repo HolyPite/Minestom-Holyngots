@@ -16,6 +16,17 @@ java -jar build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar
 
 Server listens on `0.0.0.0:25565`. Player data saved to `playerdata/`, worlds in `worlds/`.
 
+### Config files (`config/`)
+
+`org.example.config.ConfigService` maps each `config/<name>.json` to a POJO whose **field initialisers are the defaults**: a missing file is created from them, missing keys are filled in (file rewritten), and a file that fails to parse is left alone with the previous values kept. `/reloadconfig` (admin) reloads every registered file live and re-sends command trees / menu entries. Services must read the POJO **at use time** (not copy it into `static final` constants) so reloads apply.
+
+| File | POJO | Versioned? |
+|---|---|---|
+| `admins.json` | `AdminRegistry.FileFormat` | no — per deployment (git-ignored) |
+| `combat.json` | `mmo/combat/CombatTuning` (`souffle.*`, `dodge.*`) | yes — tuning is shared |
+
+New tunable system → add a nested class to `CombatTuning` (or a new POJO + `ConfigService.register(...)` at boot) instead of hard-coded constants.
+
 ---
 
 ## Minestom MCP server
@@ -111,7 +122,8 @@ The central gameplay system. **The `Combat-engine-modif` branch is the active wo
 | `CombatProjectileListener` | Projectile hits → `CombatEngine`. |
 | `CombatResult` | DTO: final damage, crit flag, mitigated amount, log lines. |
 | `mechanic/AttackSpeedManager` | Per-entity charge value (0..1) that scales damage; rebuilds via attack-speed stat. |
-| `mechanic/SouffleService` | The **Souffle** (design: `docs/design-souffle-esquive.md`). Per-player pool `100 + STAMINA` (min 10), regen `25/s + STAMINA_REGEN` after 0.8 s without spending. Shown on the XP bar (ratio) + level number (value). `trySpend` succeeds while any Souffle remains — overspending drops to 0 and **exhausts** (`SouffleState.EPUISE`: -20 % speed modifier `holyngots:souffle_exhausted`, no spending, 1.5 s regen pause then half regen, recovers at 40 %). `HALETANT` (≤ 25 %) only plays a panting sound. Attacks and sprint are free. |
+| `CombatTuning` | Souffle + dodge values from `config/combat.json` (see *Config files*). `SouffleService` / `DodgeService` read `CombatTuning.get()` on every use. |
+| `mechanic/SouffleService` | The **Souffle** (design: `docs/design-souffle-esquive.md`; numbers below are the `combat.json` defaults). Per-player pool `100 + STAMINA` (min 10), regen `25/s + STAMINA_REGEN` after 0.8 s without spending. Shown on the XP bar (ratio) + level number (value). `trySpend` succeeds while any Souffle remains — overspending drops to 0 and **exhausts** (`SouffleState.EPUISE`: -20 % speed modifier `holyngots:souffle_exhausted`, no spending, 1.5 s regen pause then half regen, recovers at 40 %). `HALETANT` (≤ 25 %) only plays a panting sound. Attacks and sprint are free. |
 | `mechanic/DodgeService` | Active dodge on the **swap-hands key (F)** — the swap is cancelled. **Sustained** dash along WASD input (`player.inputs()`), backwards when idle: velocity 20 b/s re-applied every tick for 5 ticks (a one-shot impulse is eaten by ground friction), then 35 % kept for a short slide — ~6 blocks; a temporary `MOVEMENT_SPEED` modifier (`holyngots:dodge_fov`) widens the client FOV for the speed feel, cloud trail + `entity.breeze.wind_burst`; one air dodge per jump; 10-tick min interval; blocked when dying / stunned / exhausted. Cost `25 × 100 / (100 + AGILITY)`. I-frames 300 ms are honoured by `CombatEngine` through `DodgeService.absorbs(victim)` (melee, telegraphed, projectiles — not DOT/environment). A hit absorbed in the first 200 ms is a **perfect dodge**: +15 Souffle, chime + particles, and `consumeRiposte` makes the next swing within 1 s count as `PERFECT` charge (`CombatListener`). The old random `DODGE` stat is gone — `AGILITY` replaces it. Opt-in **double-tap** (player option `DoubleTapDodge`: `OFF` / `SIDES_AND_BACK` / `ALL_DIRECTIONS` — forward is separate because double-tap forward is also vanilla sprint): rising edges of `ClientInputPacket` (global `PlayerPacketEvent`) within 250 ms dodge in that key's direction. |
 | `mechanic/StabilityManager` | Poise system: stability damage accumulates per `LivingEntity`; overflow → 2s stun (movement-speed modifier). Regen after 3s without hits. |
 | `mechanic/HpRegenService` | Passive out-of-combat HP regen for players. Ticks once per second; heals `1 + HP_REGEN` HP if the player took no damage in the last 8 s (`DamageTracker.getLastDamageTimestamp`). Skips dying / creative / spectator. Mobs are intentionally excluded — zone leashing already restores them on aggro loss. Late-game scaling lives entirely in the `HP_REGEN` stat (item bonuses / level rewards). |
@@ -368,7 +380,7 @@ Per-player sidebar (`Sidebar`) with switchable tabs. `ScoreboardTab` (enum): `QU
 
 ### Admin panel (`mmo/admin/`)
 
-**Who is admin** — `AdminRegistry` reads `config/admins.json` once at boot (`{"admins": ["<uuid>", "<username>"]}`; created empty on first run, git-ignored; the console is always admin). Dev commands are wrapped with `AdminRegistry.adminOnly(cmd)` in `CommandRegister` — the condition also hides them from non-admins' tab completion. The `admin_panel` menu entry overrides `PlayerMenuEntry.visibleTo` so it is only declared to admins (recipes are added with a per-player predicate). New dev command → register it through `adminOnly(...)`; only player-facing commands (`/quests`) stay open. `/admin off|on` lets a *listed* admin suspend their own rights in-memory (until `/admin on` or restart) to test as a normal player: it clears the panel toggles, drops creative/spectator to survival, and re-sends commands (`refreshCommands`) and the recipe book (`PlayerMenuService.refreshEntries`). Gate admin checks on `isAdmin` (respects suspension); `isListed` is only for `/admin` itself.
+**Who is admin** — `AdminRegistry` reads `config/admins.json` through `ConfigService` (at boot and on `/reloadconfig`) (`{"admins": ["<uuid>", "<username>"]}`; created empty on first run, git-ignored; the console is always admin). Dev commands are wrapped with `AdminRegistry.adminOnly(cmd)` in `CommandRegister` — the condition also hides them from non-admins' tab completion. The `admin_panel` menu entry overrides `PlayerMenuEntry.visibleTo` so it is only declared to admins (recipes are added with a per-player predicate). New dev command → register it through `adminOnly(...)`; only player-facing commands (`/quests`) stay open. `/admin off|on` lets a *listed* admin suspend their own rights in-memory (until `/admin on` or restart) to test as a normal player: it clears the panel toggles, drops creative/spectator to survival, and re-sends commands (`refreshCommands`) and the recipe book (`PlayerMenuService.refreshEntries`). Gate admin checks on `isAdmin` (respects suspension); `isListed` is only for `/admin` itself.
 
 In-memory dev toggles, opened via the `admin_panel` player-menu entry. State is per-player and reset on disconnect / server restart (nothing persists to `PlayerData`).
 
@@ -440,7 +452,7 @@ BlacksmithShop
 `gem_dash` (actif/mobilité, Volonté 20 Souffle), `gem_ember` (actif/feu), `gem_bulwark` (actif/défense), `gem_vigor` (passif PV+armure), `gem_predator` (passif crit+vol de vie+attaque), `gem_second_wind` (passif déclenché — frénésie quand touché)
 
 ### Commands (`mmo/commands/`)
-Public: `/quests`. Listed admins: `/admin on|off`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`.
+Public: `/quests`. Listed admins: `/admin on|off`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`, `/reloadconfig`.
 
 ---
 
