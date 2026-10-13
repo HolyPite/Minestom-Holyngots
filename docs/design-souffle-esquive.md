@@ -7,8 +7,9 @@ Le combat actuel se joue sur le **timing de la frappe** (charge, `HitQuality`). 
 
 Trois règles :
 1. **Frapper est gratuit.** L'attaque de base reste réglée par la charge, pas par le Souffle. On ne punit pas le joueur qui tape.
-2. **Esquiver et lancer un Cercle actif coûtent du Souffle.** Ils piochent dans la même réserve, c'est ça qui crée les choix.
+2. **Le Souffle sert d'abord à esquiver.** Les Cercles actifs peuvent en coûter, **Cercle par Cercle** : surtout ceux de mobilité, qui font concurrence à l'esquive. Les autres sont limités par leur recharge.
 3. **Vider sa barre se paie.** L'épuisement est un vrai état, lisible, dont on sort en reculant.
+4. **L'équipement façonne le Souffle** : réserve, récupération et coût d'esquive sont des stats. Un build agile esquive souvent, un build lourd encaisse.
 
 ---
 
@@ -26,7 +27,7 @@ Trois règles :
 | Paramètre | Valeur | Notes |
 |---|---|---|
 | Touche | **F** (échanger les mains) | Touche dédiée, sans usage dans le jeu. L'échange de mains est annulé. Voir §6. |
-| Coût | **25** | 4 esquives avec une barre pleine. |
+| Coût | **25 × 100 / (100 + Agilité)** | 4 esquives avec une barre pleine sans équipement. Voir §2 bis. |
 | Direction | Selon les touches de déplacement (ZQSD) | Lue via `player.inputs()`. **Sans touche enfoncée → vers l'arrière.** |
 | Distance | ~**4 blocs**, à plat | Une impulsion de vitesse, pas une téléportation : les murs l'arrêtent. |
 | I-frames | **6 ticks (0,3 s)** dès le départ | Pendant ce temps, les coups au corps à corps et les projectiles sont annulés, avec « Esquivé ! » via `CombatFeedback.showDodge`. |
@@ -42,16 +43,32 @@ Si un coup **aurait touché** pendant les **4 premiers ticks** des i-frames, l'e
 
 Ça récompense **la lecture des mobs** : les attaques téléphonées (`MobAi.telegraphed`) deviennent des occasions de contre-attaque, plus seulement des dangers.
 
+## 2 bis. L'équipement et le Souffle
+
+| Stat | Effet | Existe déjà ? |
+|---|---|---|
+| `STAMINA` → « Souffle » | +X à la réserve max (peut être **négative** : une armure lourde réduit le Souffle) | oui |
+| `STAMINA_REGEN` → « Récup. Souffle » | +X par seconde (négatif possible aussi) | oui |
+| **`AGILITY` → « Agilité »** (nouvelle) | Réduit le coût de l'esquive : `25 × 100 / (100 + Agilité)`. 50 d'Agilité → 16,7 ; 100 → 12,5. Une Agilité **négative** (armure lourde) l'augmente : -30 → 35,7. | non |
+
+Pourquoi l'Agilité ne s'appuie pas sur la **vitesse de déplacement** : la vitesse change sans cesse (frénésie, ralentissement, palier Épuisé). Un coût d'esquive qui bougerait avec elle serait illisible. L'Agilité ne vient que de l'équipement et des Cercles, donc on peut la lire dans la fiche de stats.
+
+La formule en `100 / (100 + x)` donne des rendements décroissants : le coût **ne tombe jamais à zéro**, même avec beaucoup d'Agilité.
+
+**La stat `DODGE` actuelle** (une chance aléatoire d'éviter un coup) entre en conflit avec l'esquive active : du hasard là où on veut de l'adresse. Aucun objet ni mob ne l'utilise, je propose de **la retirer** au profit de l'Agilité.
+
 ## 3. Les Cercles actifs
-Chaque Cercle actif reçoit un **coût en Souffle** en plus de son temps de recharge.
+Le coût en Souffle est un **paramètre de chaque Cercle** (`souffleCost` dans sa définition), à **0 par défaut**. Chaque Cercle choisit s'il en coûte, en plus de sa recharge.
+
+Ligne directrice : **les Cercles de mobilité coûtent du Souffle** (ils remplacent une esquive), les autres non ou peu.
 
 | Cercle (gemme actuelle) | Coût proposé |
 |---|---|
-| Ruée (`gem_dash`) | 20 |
-| Braise (`gem_ember`) | 30 |
-| Rempart (`gem_bulwark`) | 35 |
+| Ruée (`gem_dash`) | 20 (c'est une super-esquive) |
+| Braise (`gem_ember`) | 0 |
+| Rempart (`gem_bulwark`) | 0 |
 
-Si le Souffle manque, le sort **n'est pas lancé** : message dans la barre d'action, son sourd, et **pas de recharge consommée**. Les Cercles passifs, y compris les déclenchés, ne coûtent rien.
+Si le Souffle manque, le sort **n'est pas lancé** : message dans la barre d'action, son sourd, et **pas de recharge consommée**. Les Cercles passifs, y compris les déclenchés, ne coûtent rien. Ils peuvent en revanche **donner** du Souffle ou de l'Agilité via leurs stats, comme l'équipement.
 
 ## 4. Les paliers d'épuisement
 
@@ -66,8 +83,8 @@ L'idée : vider sa barre n'est jamais interdit, mais ça ouvre une fenêtre de v
 ## 5. Côté technique (aperçu)
 - `StaminaManager` → **`SouffleService`** (même package `combat/mechanic`) : réserve, délai de régénération, paliers. API : `trySpend(player, amount)`, `refund`, `state(player)`.
 - **`DodgeService`** : `PlayerSwapItemEvent` (annulé) → impulsion + tag i-frames. Un listener `EntityDamageEvent` en priorité haute annule les dégâts pendant les i-frames et détecte l'esquive parfaite.
-- `GemDefinition` gagne un champ `souffleCost`, vérifié par `GemLoadoutService` avant l'exécution.
-- Renommage UI : `STAMINA` → « Souffle », `STAMINA_REGEN` → « Récup. Souffle ». Les noms Java restent.
+- `GemDefinition` gagne un champ `souffleCost` (0 par défaut), vérifié par `GemLoadoutService` avant l'exécution.
+- `StatType` : ajout de `AGILITY`, retrait de `DODGE` (et du jet d'esquive dans `CombatEngine`). Renommage UI : `STAMINA` → « Souffle », `STAMINA_REGEN` → « Récup. Souffle ». Les noms Java restent.
 - Mise à jour de CLAUDE.md et de la DA (sons, palier « Épuisé »).
 
 ## 6. Points à valider
