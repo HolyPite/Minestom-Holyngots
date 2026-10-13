@@ -30,10 +30,10 @@ public final class GemsEntry implements PlayerMenuEntry {
     @Override
     public ItemStack icon() {
         return ItemStack.of(Material.AMETHYST_CLUSTER)
-                .withCustomName(TextStyles.primary("Joyaux")
+                .withCustomName(TextStyles.primary("Cercles")
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
-                        Component.text("Équipe et gère tes joyaux de compétences.", NamedTextColor.GRAY)
+                        Component.text("Équipe et gère tes Cercles gravés.", NamedTextColor.GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
                         Component.empty(),
                         Component.text("▸ Cliquer pour ouvrir", NamedTextColor.YELLOW)

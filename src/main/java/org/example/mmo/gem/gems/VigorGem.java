@@ -18,14 +18,14 @@ public final class VigorGem {
     public static final String ID;
     static {
         ID = "gem_vigor";
-        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Joyau de Vigueur", NamedTextColor.WHITE))
+        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Cercle de Vigueur", NamedTextColor.WHITE))
                 .material(Material.GHAST_TEAR)
                 .category(Category.GEM)
                 .rarity(Rarity.UNCOMMON)
                 .stat(StatType.HEALTH, 20)
                 .stat(StatType.ARMOR, 5)
-                .story("Une pierre tiède qui raffermit le corps.")
-                .effect("Passif — bonus actif tant que le joyau est équipé.")
+                .story("La Lumière intriquée dans la Terre donne la Vie : le corps se raffermit.")
+                .effect("Passif — actif tant que le Cercle est équipé.")
                 .build());
         GemRegistry.register(GemDefinition.builder(ID, GemType.PASSIF)
                 .family("vigor")

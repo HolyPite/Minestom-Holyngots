@@ -24,11 +24,11 @@ public final class BulwarkGem {
         int armorBonus = 30;
         int durationSec = 5;
         int cooldownSec = 12;
-        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Joyau de Rempart", NamedTextColor.AQUA))
+        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Pavois Arcanique", NamedTextColor.AQUA))
                 .material(Material.IRON_NUGGET)
                 .category(Category.GEM)
                 .rarity(Rarity.RARE)
-                .story("Un fragment de muraille, condensé en une pierre.")
+                .story("Le disque bleu des conscrits : un carré de Terre qui fait bouclier.")
                 .effect(
                         "Actif — +" + armorBonus + " armure pendant " + durationSec + " s",
                         "Recharge : " + cooldownSec + " s",

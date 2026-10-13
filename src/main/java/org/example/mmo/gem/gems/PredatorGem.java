@@ -21,15 +21,15 @@ public final class PredatorGem {
     public static final String ID;
     static {
         ID = "gem_predator";
-        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Joyau du Prédateur", NamedTextColor.DARK_RED))
+        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Cercle du Prédateur", NamedTextColor.DARK_RED))
                 .material(Material.REDSTONE)
                 .category(Category.GEM)
                 .rarity(Rarity.RARE)
                 .stat(StatType.ATTACK, 5)
                 .stat(StatType.CRIT_CHANCE, 10)
                 .stat(StatType.LIFESTEAL, 5)
-                .story("Le cœur séché d'une bête, encore avide.")
-                .effect("Passif — bonus actif tant que le joyau est équipé.")
+                .story("Ténèbre et Eau entrelacées, un pacte de sang : chaque coup nourrit le porteur.")
+                .effect("Passif — actif tant que le Cercle est équipé.")
                 .build());
         GemRegistry.register(GemDefinition.builder(ID, GemType.PASSIF)
                 .family("predator")

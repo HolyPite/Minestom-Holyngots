@@ -33,7 +33,7 @@ import java.util.Map;
  * <pre>
  *  row1 (0-8)   : type headers  🟥🟥 🟦🟦 🟨🟨🟨🟨  + title
  *  row2 (9-16)  : the 8 equip slots (loadout 0-7)     + help
- *  row3 (18-26) : separator                            "Tes joyaux"
+ *  row3 (18-26) : separator                            "Tes Cercles"
  *  row4-5 (27-44): gems available in the inventory (clic = équiper)
  * </pre>
  *
@@ -51,7 +51,7 @@ public final class GemEquipGui {
     private GemEquipGui() {}
 
     public static void open(Player player) {
-        Inventory inv = new Inventory(InventoryType.CHEST_5_ROW, TextStyles.titleInv("Joyaux équipés"));
+        Inventory inv = new Inventory(InventoryType.CHEST_5_ROW, TextStyles.titleInv("Cercles équipés"));
         Map<Integer, String> listing = new HashMap<>();
         refresh(inv, player, listing);
 
@@ -106,7 +106,7 @@ public final class GemEquipGui {
         inv.setItemStack(17, helpItem());
 
         // Row 3 — separator + label
-        inv.setItemStack(22, label("Tes joyaux"));
+        inv.setItemStack(22, label("Tes Cercles"));
 
         // Rows 4-5 — gems in inventory
         PlayerInventory playerInv = player.getInventory();
@@ -169,7 +169,7 @@ public final class GemEquipGui {
 
     private static ItemStack titleItem() {
         return ItemStack.of(Material.AMETHYST_CLUSTER)
-                .withCustomName(TextStyles.titleInv("Joyaux").decoration(TextDecoration.ITALIC, false));
+                .withCustomName(TextStyles.titleInv("Cercles").decoration(TextDecoration.ITALIC, false));
     }
 
     private static ItemStack helpItem() {
@@ -177,9 +177,9 @@ public final class GemEquipGui {
                 .withCustomName(Component.text("Aide", NamedTextColor.YELLOW)
                         .decoration(TextDecoration.ITALIC, false))
                 .with(DataComponents.LORE, List.of(
-                        Component.text("Clic sur un joyau ci-dessous → équiper.", NamedTextColor.GRAY)
+                        Component.text("Clic sur un Cercle ci-dessous → équiper.", NamedTextColor.GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
-                        Component.text("Clic sur un joyau équipé → retirer.", NamedTextColor.GRAY)
+                        Component.text("Clic sur un Cercle équipé → retirer.", NamedTextColor.GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
                         Component.empty(),
                         Component.text("Actifs : les touches de droite de ta hotbar", NamedTextColor.GRAY)

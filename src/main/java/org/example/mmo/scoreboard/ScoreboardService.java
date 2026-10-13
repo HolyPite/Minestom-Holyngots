@@ -15,8 +15,6 @@ import org.example.data.data_class.PlayerData;
 import org.example.mmo.gem.GemDefinition;
 import org.example.mmo.gem.GemLoadoutService;
 import org.example.mmo.gem.GemRegistry;
-import org.example.mmo.item.GameItem;
-import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.npc.NPC;
 import org.example.mmo.npc.NpcRegistry;
 import org.example.mmo.quest.api.IQuestObjective;
@@ -155,8 +153,7 @@ public final class ScoreboardService {
             String gemId = GemLoadoutService.equippedGemId(player, slot);
             if (gemId == null) continue;
             GemDefinition def = GemRegistry.byId(gemId);
-            GameItem gi = ItemRegistry.byId(gemId);
-            String name = gi != null ? TKit.extractPlainText(gi.displayName) : gemId;
+            String name = GemRegistry.shortName(gemId);
 
             Component prefix = Component.text("• " + name + " ", NamedTextColor.WHITE);
             if (def != null && def.isActive()) {
@@ -177,8 +174,8 @@ public final class ScoreboardService {
             }
         }
         if (lines.isEmpty()) {
-            lines.add(Component.text("Aucun joyau équipé", NamedTextColor.GRAY));
-            lines.add(Component.text("Menu joueur → Joyaux", NamedTextColor.DARK_GRAY));
+            lines.add(Component.text("Aucun Cercle équipé", NamedTextColor.GRAY));
+            lines.add(Component.text("Menu joueur → Cercles", NamedTextColor.DARK_GRAY));
         }
         return lines;
     }

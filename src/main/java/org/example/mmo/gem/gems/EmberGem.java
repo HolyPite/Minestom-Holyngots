@@ -26,11 +26,11 @@ public final class EmberGem {
         int igniteSeconds = 4;
         int patchSeconds = 8;
         int cooldownSec = 6;
-        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Joyau de Braise", NamedTextColor.GOLD))
+        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Frappe de Feu", NamedTextColor.GOLD))
                 .material(Material.BLAZE_POWDER)
                 .category(Category.GEM)
                 .rarity(Rarity.RARE)
-                .story("La chaleur contenue d'un brasier, prête à jaillir.")
+                .story("Le disque rouge des Forges Militaires : un triangle de Feu qui embrase le sol.")
                 .effect(
                         "Actif — embrase le sol (rayon " + radius + " blocs, dure " + patchSeconds + " s)",
                         "Brûle les ennemis : " + (int) tickDamage + " dégâts/s pendant " + igniteSeconds + " s",

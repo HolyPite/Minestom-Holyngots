@@ -30,11 +30,11 @@ public final class SecondWindGem {
         int speedPct = 20;
         int buffSeconds = 5;
         int internalCdSec = 20;
-        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Joyau du Second Souffle", NamedTextColor.LIGHT_PURPLE))
+        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Cercle du Second Souffle", NamedTextColor.LIGHT_PURPLE))
                 .material(Material.PHANTOM_MEMBRANE)
                 .category(Category.GEM)
                 .rarity(Rarity.EPIC)
-                .story("Quand le danger frappe, le souffle revient.")
+                .story("Gravé pour les dernières lignes : quand le corps flanche, le Souffle revient.")
                 .effect(
                         "Passif déclenché — quand tu es touché sous " + thresholdPct + "% PV :",
                         "+" + attackBonus + " attaque et +" + speedPct + "% vitesse pendant " + buffSeconds + " s",

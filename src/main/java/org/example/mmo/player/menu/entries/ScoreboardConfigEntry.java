@@ -35,7 +35,7 @@ public final class ScoreboardConfigEntry implements PlayerMenuEntry {
                 .with(DataComponents.LORE, List.of(
                         Component.text("Choisis l'onglet du scoreboard latéral :", NamedTextColor.GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
-                        Component.text("Quêtes / Joyaux / Masqué", NamedTextColor.DARK_GRAY)
+                        Component.text("Quêtes / Cercles / Masqué", NamedTextColor.DARK_GRAY)
                                 .decoration(TextDecoration.ITALIC, false),
                         Component.empty(),
                         Component.text("▸ Cliquer pour ouvrir le panneau", NamedTextColor.YELLOW)

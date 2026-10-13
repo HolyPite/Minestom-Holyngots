@@ -33,7 +33,7 @@ Cinq règles qui tranchent en cas de conflit :
 | Règle | Détail |
 |---|---|
 | **Langue** | Français, partout. Aucun texte joueur en anglais (les ids techniques restent en anglais). |
-| **Adresse** | Tutoiement systématique (« Tes joyaux », « Tu ne peux pas… »). Jamais de vouvoiement. |
+| **Adresse** | Tutoiement systématique (« Tes Cercles », « Tu ne peux pas… »). Jamais de vouvoiement. |
 | **Registre** | **Aventure héroïque** : chaleureux, encourageant, épique mais accessible. Le serveur accompagne le joueur, il ne le sermonne pas. |
 | **Personne** | Le jeu s'adresse au joueur (« tu »). Les PNJ parlent à la 1ʳᵉ personne, avec leur propre voix. |
 
@@ -43,7 +43,7 @@ Cinq règles qui tranchent en cas de conflit :
   - ✅ « Reprends ton souffle avant de rééquiper (8 s après un combat). »
   - ❌ « Action interdite : vous êtes en combat. »
 - **Donne de la couleur sans noyer l'info.** Une phrase peut être imagée *et* claire.
-  - ✅ « La forge t'attend, aventurier. » · ✅ « Joyau scellé dans son écrin. »
+  - ✅ « La forge t'attend, aventurier. » · ✅ « Cercle scellé dans son écrin. »
   - ❌ « Item équipé avec succès dans le slot 3. »
 - **Reste bref.** Le flavor sert le rythme du jeu d'action, il ne le ralentit pas. Une notice = une ligne.
 - **Les PNJ ont une voix.** Le Forgeron est bourru, le Prêtre solennel, le Guide bienveillant. Cohérence

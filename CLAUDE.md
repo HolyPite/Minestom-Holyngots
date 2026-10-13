@@ -194,7 +194,9 @@ public final class MyPower implements Power {
 
 `SkillTriggerData` is a **sealed interface** — adding a new trigger requires updating the `permits` clause.
 
-### Skill Gems (`mmo/gem/`)
+### Skill Gems (`mmo/gem/`) — « Cercles » in game
+
+> **Terminology**: code says *gem*, players see **Cercle** (Aetheidos: engraved disks of the Science des Cercles). Never show "joyau"/"gemme" in player-facing text. Names follow the lore (`Cercle de …`, or lore names like *Frappe de Feu*, *Pavois Arcanique*); `GemRegistry.shortName(id)` strips the `Cercle de/du/d'` prefix for compact HUDs (spell bar, sidebar).
 
 Equippable, fusable ability gems — the planned replacement for fixed classes (full design in `docs/skill-gem-reputation-system.md`). **Phases 1–4 are implemented (equip + effects + activation); fusion, drops and rank-gated slot unlocks are not yet built.**
 
@@ -449,7 +451,7 @@ BlacksmithShop
 > Gem actives use **stat-based** powers, not vanilla potion effects: the custom combat engine reads `StatType` via `StatUtils`, so RESISTANCE/STRENGTH/SPEED potions are inert. Temporary buffs apply refresh-safe `AttributeModifier`s through `GemBuffs` (`mmo/gem/`).
 
 ### Gems (`mmo/gem/gems/`)
-`gem_dash` (actif/mobilité, Volonté 20 Souffle), `gem_ember` (actif/feu), `gem_bulwark` (actif/défense), `gem_vigor` (passif PV+armure), `gem_predator` (passif crit+vol de vie+attaque), `gem_second_wind` (passif déclenché — frénésie quand touché)
+`gem_dash` *Cercle de Ruée* (actif/mobilité, Volonté 20 Souffle), `gem_ember` *Frappe de Feu* (actif/feu, Ancre), `gem_bulwark` *Pavois Arcanique* (actif/défense, Ancre), `gem_vigor` *Cercle de Vigueur* (passif PV+armure), `gem_predator` *Cercle du Prédateur* (passif crit+vol de vie+attaque), `gem_second_wind` *Cercle du Second Souffle* (passif déclenché — frénésie quand touché)
 
 ### Commands (`mmo/commands/`)
 Public: `/quests`. Listed admins: `/admin on|off`. Admin-only: `/giveitem`, `/gamemode`, `/stop`, `/tpworld`, `/setquest`, `/removequest`, `/spawnmob`, `/debugcombat`, `/currency`, `/dropitem`, `/reloadconfig`.

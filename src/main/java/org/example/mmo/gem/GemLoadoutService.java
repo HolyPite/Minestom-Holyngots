@@ -128,12 +128,12 @@ public final class GemLoadoutService {
         GemDefinition def = GemRegistry.byId(gemId);
         if (def == null) return false;
         if (isCombatLocked(player)) {
-            notice(player, "Impossible de changer de joyau en combat (8s).");
+            notice(player, "Impossible de changer de Cercle en combat (8s).");
             return false;
         }
         int slot = findFreeSlot(data, def.type());
         if (slot < 0) {
-            notice(player, "Aucun slot libre pour ce type de joyau.");
+            notice(player, "Aucun emplacement libre pour ce type de Cercle.");
             return false;
         }
         if (!removeOneGem(player, gemId)) return false;
@@ -148,14 +148,14 @@ public final class GemLoadoutService {
         PlayerData data = data(player);
         if (data == null) return false;
         if (isCombatLocked(player)) {
-            notice(player, "Impossible de changer de joyau en combat (8s).");
+            notice(player, "Impossible de changer de Cercle en combat (8s).");
             return false;
         }
         String gemId = data.equippedGems.get(slot);
         if (gemId == null) return false;
         GameItem gi = ItemRegistry.byId(gemId);
         if (gi != null && !player.getInventory().addItemStack(gi.toItemStack())) {
-            notice(player, "Inventaire plein — impossible de retirer le joyau.");
+            notice(player, "Inventaire plein — impossible de retirer le Cercle.");
             return false;
         }
         data.equippedGems.remove(slot);
@@ -316,7 +316,7 @@ public final class GemLoadoutService {
             int key = 10 - n + i;   // the n rightmost keys
             boolean ready = now >= COOLDOWNS.getOrDefault(player.getUuid() + ":" + def.id(), 0L);
             NamedTextColor color = ready ? NamedTextColor.AQUA : NamedTextColor.DARK_GRAY;
-            bar = bar.append(Component.text("[" + key + "]" + niceName(def.id()) + " ", color));
+            bar = bar.append(Component.text("[" + key + "]" + GemRegistry.shortName(def.id()) + " ", color));
         }
         player.sendActionBar(bar);
     }
@@ -345,7 +345,7 @@ public final class GemLoadoutService {
         if (now < until) {
             if (def.isActive()) {
                 double seconds = (until - now) / 1000.0;
-                notice(player, "[" + niceName(def.id()) + "] Recharge "
+                notice(player, "[" + GemRegistry.shortName(def.id()) + "] Recharge "
                         + String.format(Locale.US, "%.1f", seconds) + "s");
             }
             return;
@@ -353,7 +353,7 @@ public final class GemLoadoutService {
 
         double souffle = def.effectiveSouffleCost();
         if (souffle > 0 && !SouffleService.trySpend(player, souffle)) {
-            notice(player, "[" + niceName(def.id()) + "] Trop essoufflé");
+            notice(player, "[" + GemRegistry.shortName(def.id()) + "] Trop essoufflé");
             return;
         }
 
@@ -388,12 +388,5 @@ public final class GemLoadoutService {
 
     private static void notice(Player player, String message) {
         player.sendActionBar(Component.text(message, NamedTextColor.GRAY));
-    }
-
-    private static String niceName(String id) {
-        int colon = id.indexOf(':');
-        String tail = colon >= 0 ? id.substring(colon + 1) : id;
-        tail = tail.replace('_', ' ');
-        return tail.isEmpty() ? "Joyau" : Character.toUpperCase(tail.charAt(0)) + tail.substring(1);
     }
 }

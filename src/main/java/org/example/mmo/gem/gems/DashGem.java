@@ -24,13 +24,13 @@ public final class DashGem {
         double speed = 12.0;
         int cooldownSec = 1;
         double souffle = 20;
-        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Joyau d'Élan", NamedTextColor.GREEN))
+        ItemRegistry.register(new GameItem.Builder(ID, Component.text("Cercle de Ruée", NamedTextColor.GREEN))
                 .material(Material.PRISMARINE_CRYSTALS)
                 .category(Category.GEM)
                 .rarity(Rarity.UNCOMMON)
-                .story("Un éclat qui propulse son porteur d'un bond.")
+                .story("Un losange d'Air relié à la Main : le disque projette son porteur.")
                 .effect(
-                        "Actif — bond rapide vers l'avant (~6 blocs)",
+                        "Actif — ruée vers l'avant (~6 blocs)",
                         "Recharge : " + cooldownSec + " s",
                         CircleSource.VOLONTE.loreLine(souffle))
                 .build());
