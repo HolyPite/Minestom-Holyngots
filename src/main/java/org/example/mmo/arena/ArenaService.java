@@ -40,6 +40,8 @@ import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobMetadataKeys;
 import org.example.mmo.mob.MobRegistry;
+import org.example.mmo.loot.LootRoller;
+import org.example.mmo.loot.LootTuning;
 import org.example.mmo.player.data.PendingItemService;
 import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.teleport.TeleportUtils;
@@ -63,7 +65,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code /arene start}; whoever is in the gallery drops into the pit. A death sends you back to the
  * gallery until the next wave; the run ends when nobody is left in the pit.
  *
- * <p>Loot (money, Circles, items rolled from {@code arene.json5 -> loot.tables}) goes into a per-player pot, lost if the run ends before it is cashed out. On cash-out
+ * <p>Loot (money, Circles, items rolled by {@link LootRoller} from {@code butin.json5 -> arene}) goes into a per-player pot, lost if the run ends before it is cashed out. On cash-out
  * waves ({@code arene.json5 -> loot}) every fighter with a pot gets a choice dialog: cash out and
  * leave the pit, or keep going.</p>
  */
@@ -281,11 +283,11 @@ public final class ArenaService {
             p.sendActionBar(Component.text("Tu redescends dans la fosse !", NamedTextColor.GOLD));
         }
 
-        ArenaTuning.LootTable table = t.loot.isRewardWave(wave) ? tableFor(wave) : null;
+        boolean reward = t.loot.isRewardWave(wave);
         for (Player p : online(fighters)) {
             SouffleService.refund(p, SouffleService.max(p));
             HealthUtils.heal(p, HealthUtils.resolveMaxHealth(p) * t.pauseHealRatio);
-            if (table != null) addToPot(p, table);
+            if (reward) addToPot(p);
         }
 
         boolean cashOutWave = t.loot.isCashOutWave(wave);
@@ -300,21 +302,15 @@ public final class ArenaService {
     /* loot: pot, cash-out                                                */
     /* ------------------------------------------------------------------ */
 
-    private static int cycleOf(int n) {
-        return (n - 1) / Math.max(1, ArenaTuning.get().waves.size());
+    /** 0 for the first reward wave of the run, 1 for the next one… */
+    private static int rewardTier(int n) {
+        int tier = 0;
+        for (int w = 1; w < n; w++) if (ArenaTuning.get().loot.isRewardWave(w)) tier++;
+        return tier;
     }
 
-    private static ArenaTuning.LootTable tableFor(int n) {
-        ArenaTuning t = ArenaTuning.get();
-        ArenaTuning.Wave base = t.waves.isEmpty() ? null : t.waves.get((n - 1) % t.waves.size());
-        String name = base != null && base.lootTable != null ? base.lootTable : t.loot.defaultTable;
-        ArenaTuning.LootTable table = t.loot.tables.get(name);
-        if (table == null) LOG.warn("Arena wave {}: unknown loot table '{}'", n, name);
-        return table;
-    }
-
-    private static void addToPot(Player player, ArenaTuning.LootTable table) {
-        ArenaPot won = ArenaPot.roll(table, cycleOf(wave), ArenaTuning.get().loot.moneyGrowthPerCycle);
+    private static void addToPot(Player player) {
+        ArenaPot won = ArenaPot.of(LootRoller.roll(LootTuning.get().arene, rewardTier(wave)));
         if (won.isEmpty()) return;
         ArenaPot pot = pots.computeIfAbsent(player.getUuid(), u -> new ArenaPot());
         pot.add(won);
