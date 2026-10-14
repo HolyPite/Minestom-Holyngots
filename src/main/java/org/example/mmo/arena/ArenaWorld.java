@@ -1,68 +1,98 @@
 package org.example.mmo.arena;
 
+import net.kyori.adventure.key.Key;
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.coordinate.Pos;
+import net.minestom.server.instance.Chunk;
+import net.minestom.server.instance.ChunkLoader;
+import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.instance.LightingChunk;
+import net.minestom.server.instance.anvil.AnvilLoader;
 import net.minestom.server.instance.block.Block;
-import net.minestom.server.instance.ChunkLoader;
 import net.minestom.server.instance.generator.GenerationUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
- * Builds the Fosse de la Guilde procedurally: a round pit with 4 pillars, a wall pierced by 4 gates,
- * and a gallery all around. Generated on boot in its own instance, never saved.
+ * Creates the arena instance: the hand-built map named by {@code arene.json5 → place.world}
+ * (loaded read-only from {@code worlds/}), or, when none is set or found, a procedural fallback —
+ * a round pit with 4 pillars, a wall pierced by 4 gates and a gallery all around. Never saved.
+ * The positions players and mobs use come from {@code place.*}, whose defaults match the fallback.
  *
  * <pre>
  *  y=70  gallery (players arrive here)        parapet  ▏  outer wall
  *  y=64  pit floor (combat)   pillars at r=10    wall r∈(20,22], gates at 0/90/180/270°
  * </pre>
  */
-public final class ArenaWorld {
+final class ArenaWorld {
 
-    static final int R = 20;                 // pit radius
-    static final int FLOOR_Y = 64;           // y players stand on in the pit
-    static final int GALLERY_Y = 70;         // y players stand on in the gallery
+    private static final Logger LOG = LoggerFactory.getLogger(ArenaWorld.class);
+
+    private static final int R = 20;                 // pit radius
+    private static final int FLOOR_Y = 64;           // y players stand on in the pit
+    private static final int GALLERY_Y = 70;         // y players stand on in the gallery
     private static final int WALL_OUT = R + 2;
     private static final int GALLERY_OUT = R + 6;
     private static final int OUTER_WALL = R + 7;
     private static final double PILLAR_RING = R / 2.0;
     private static final double PILLAR_RADIUS = 1.6;
     private static final double[] GATE_ANGLES = {0, 90, 180, 270};
-
-    static final Pos CENTER = new Pos(0.5, FLOOR_Y, 0.5);
-    static final Pos GALLERY_SPAWN = new Pos(0.5, GALLERY_Y, -(R + 4) + 0.5, 0, 10);
-    static final int BELL_X = 2, BELL_Z = -(R + 4);
-    /** The arena is kept at dusk: {@code ArenaService} resets the clock periodically. */
-    static final long DUSK = 12_500;
+    private static final int BELL_X = 2, BELL_Z = -(R + 4);
 
     private ArenaWorld() {}
 
-    static InstanceContainer create() {
+    /** @return the instance and whether it is the hand-built map */
+    static Result create(ArenaTuning.Place place) {
         InstanceContainer instance = MinecraftServer.getInstanceManager().createInstanceContainer();
-        instance.setChunkLoader(ChunkLoader.noop());
         instance.setChunkSupplier(LightingChunk::new);
-        instance.setGenerator(ArenaWorld::generate);
-        instance.setTime(DUSK);
-        for (int cx = -3; cx <= 2; cx++) {
-            for (int cz = -3; cz <= 2; cz++) instance.loadChunk(cx, cz).join();
+        ChunkLoader map = place.world == null || place.world.isBlank() ? null : readOnlyMap(place.world.trim());
+        if (map != null) {
+            instance.setChunkLoader(map);
+        } else {
+            instance.setChunkLoader(ChunkLoader.noop());
+            instance.setGenerator(ArenaWorld::generate);
         }
-        return instance;
+        instance.enableAutoChunkLoad(true);
+        return new Result(instance, map != null);
     }
 
-    /** Player drop points in the pit, spread around the centre. */
-    static List<Pos> pitSpawns() {
-        return List.of(new Pos(0.5, FLOOR_Y, -5.5, 0, 0), new Pos(3.5, FLOOR_Y, -4.5, 20, 0),
-                new Pos(-2.5, FLOOR_Y, -4.5, -20, 0), new Pos(0.5, FLOOR_Y, -8.5, 0, 0));
-    }
+    record Result(InstanceContainer instance, boolean handBuilt) {}
 
-    /** Mob spawn points, one in each gate alcove. */
-    static List<Pos> gates() {
-        return java.util.Arrays.stream(GATE_ANGLES).mapToObj(deg -> {
-            double a = Math.toRadians(deg);
-            return new Pos(Math.cos(a) * (R + 0.8) + 0.5, FLOOR_Y, Math.sin(a) * (R + 0.8) + 0.5);
-        }).toList();
+    /** Anvil loader for {@code worlds/<name>} (legacy {@code region/} or 26.x {@code dimensions/} layout) that never writes. */
+    private static ChunkLoader readOnlyMap(String name) {
+        Path folder = Path.of("worlds", name);
+        AnvilLoader anvil;
+        if (Files.isDirectory(folder.resolve("region"))) {
+            anvil = new AnvilLoader(folder);
+        } else if (Files.isDirectory(folder.resolve("dimensions/minecraft/overworld/region"))) {
+            anvil = new AnvilLoader(folder, Key.key("minecraft", "overworld"));
+        } else {
+            LOG.warn("Arena map '{}' not found (no region folder in {}) - falling back to the generated arena", name, folder.toAbsolutePath());
+            return null;
+        }
+        return new ChunkLoader() {
+            @Override
+            public Chunk loadChunk(Instance instance, int chunkX, int chunkZ) {
+                return anvil.loadChunk(instance, chunkX, chunkZ);
+            }
+
+            @Override
+            public void loadInstance(Instance instance) {
+                anvil.loadInstance(instance);
+            }
+
+            @Override
+            public void saveChunk(Chunk chunk) {
+                // read-only: blocks broken during a fight come back on restart
+            }
+
+            @Override
+            public void saveInstance(Instance instance) {
+            }
+        };
     }
 
     private static void generate(GenerationUnit unit) {
@@ -100,7 +130,7 @@ public final class ArenaWorld {
             }
             if (r <= R + 1) {
                 mod.setBlock(x, GALLERY_Y, z, Block.POLISHED_DEEPSLATE);   // parapet
-                if (onAngle(cx, cz, 30, 2.5) && !inGate(cx, cz)) mod.setBlock(x, GALLERY_Y + 1, z, Block.LANTERN);
+                if (onAngle(cx, cz, 30, 2.5) && !inGate(cx, cz)) mod.setBlock(x, GALLERY_Y + 1, z, Block.CANDLE.withProperty("candles", "4"));
             }
             return;
         }
@@ -117,7 +147,7 @@ public final class ArenaWorld {
     }
 
     private static Block floorBlock(int x, int z, double r, double cx, double cz) {
-        if (r > R - 1.5 && onAngle(cx, cz, 30, 1.5)) return Block.SEA_LANTERN;
+        if (r > R - 1.5 && onAngle(cx, cz, 30, 1.5)) return Block.REDSTONE_LAMP;
         if (r < 2.5) return Block.CHISELED_STONE_BRICKS;
         int h = (x * 73856093) ^ (z * 19349663);
         return switch (Math.floorMod(h, 10)) {

@@ -67,13 +67,13 @@ public final class ArenaService {
 
     private static InstanceContainer arena;
     private static InstanceRegistry registry;
+    private static ArenaDayCycle dayCycle;
 
     private static State state = State.IDLE;
     private static int wave;
     private static long runStartMs;
     private static long nextWaveAtMs;
     private static int lastAnnouncedSecond = -1;
-    private static long clockTicks;
     private static final Set<UUID> roster = ConcurrentHashMap.newKeySet();    // everyone in the current run
     private static final Set<UUID> fighters = ConcurrentHashMap.newKeySet();  // alive in the pit
     private static final Map<String, Integer> kills = new LinkedHashMap<>();
@@ -83,8 +83,12 @@ public final class ArenaService {
 
     public static void init(EventNode<Event> gameNode, InstanceRegistry instances) {
         registry = instances;
-        arena = ArenaWorld.create();
+        ArenaTuning.Place place = ArenaTuning.get().place;
+        ArenaWorld.Result world = ArenaWorld.create(place);
+        arena = world.instance();
         instances.registerGameplayInstance(arena);
+        dayCycle = new ArenaDayCycle(arena, place.centre(), Math.max(0, place.scanRadiusChunks));
+        dayCycle.set(ArenaTuning.get().dayCycle.idlePhase, false);
 
         gameNode.addListener(PlayerBlockInteractEvent.class, e -> {
             if (e.getInstance() == arena && e.getBlock().compare(Block.BELL)) start(e.getPlayer());
@@ -99,11 +103,12 @@ public final class ArenaService {
         });
         PlayerDeathService.addDeathListener(ArenaService::onPlayerDeath);
         PlayerDeathService.addRespawnOverride(p -> p.getInstance() == arena
-                ? new PlayerDeathService.RespawnTarget(arena, ArenaWorld.GALLERY_SPAWN) : null);
+                ? new PlayerDeathService.RespawnTarget(arena, place().gallery()) : null);
 
         MinecraftServer.getSchedulerManager().buildTask(ArenaService::tick)
                 .repeat(TaskSchedule.tick(5)).schedule();
-        LOG.info("Arena generated and registered as a gameplay instance");
+        LOG.info("Arena ready ({}), {} switchable lights found", world.handBuilt()
+                ? "hand-built map worlds/" + place.world.trim() : "generated", dayCycle.lightCount());
     }
 
     /* ------------------------------------------------------------------ */
@@ -112,12 +117,12 @@ public final class ArenaService {
 
     public static void enter(Player player) {
         if (player.getInstance() == arena) {
-            player.teleport(ArenaWorld.GALLERY_SPAWN);
+            player.teleport(place().gallery());
             return;
         }
         GameContext.get().playerDataService().savePlayer(player);
         returns.put(player.getUuid(), new ReturnPoint(player.getInstance(), player.getPosition()));
-        player.setInstance(arena, ArenaWorld.GALLERY_SPAWN);
+        player.setInstance(arena, place().gallery());
         player.sendMessage(Component.text("Bienvenue dans la Fosse de la Guilde. ", NamedTextColor.GOLD)
                 .append(Component.text("Sonne la cloche (ou /arene start) pour lâcher les monstres, /arene quitter pour partir.",
                         NamedTextColor.GRAY)));
@@ -149,7 +154,7 @@ public final class ArenaService {
         roster.clear();
         fighters.clear();
         kills.clear();
-        List<Pos> drops = ArenaWorld.pitSpawns();
+        List<Pos> drops = place().pitDrops();
         for (int i = 0; i < players.size(); i++) {
             Player p = players.get(i);
             roster.add(p.getUuid());
@@ -161,6 +166,7 @@ public final class ArenaService {
         nextWaveAtMs = runStartMs + ArenaTuning.get().firstWaveDelaySeconds * 1000L;
         lastAnnouncedSecond = -1;
         state = State.PAUSE;
+        dayCycle.set(ArenaTuning.get().dayCycle.firstPhase.resolve(), true);
         showTitle(Component.text("La Fosse s'ouvre", NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
                 Component.text("Tenez bon, aventuriers.", NamedTextColor.GRAY));
     }
@@ -170,7 +176,6 @@ public final class ArenaService {
     /* ------------------------------------------------------------------ */
 
     private static void tick() {
-        if (++clockTicks % 120 == 0) arena.setTime(ArenaWorld.DUSK);   // every ~30 s: keep it dusk
         if (state == State.PAUSE) {
             long remainingMs = nextWaveAtMs - System.currentTimeMillis();
             int seconds = (int) Math.ceil(remainingMs / 1000.0);
@@ -194,7 +199,8 @@ public final class ArenaService {
         int cycle = (n - 1) / t.waves.size();
         double factor = (1 + t.cycleGrowth * cycle) * (1 + t.extraPlayerBonus * Math.max(0, fighters.size() - 1));
 
-        List<Pos> gates = ArenaWorld.gates();
+        List<Pos> gates = place().gatePoints();
+        Pos center = place().centre();
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         int spawned = 0;
         for (ArenaTuning.Spawn spawn : base.spawns) {
@@ -208,19 +214,21 @@ public final class ArenaService {
                 Pos at = gates.get(spawned++ % gates.size()).add(rnd.nextDouble(-0.8, 0.8), 0, rnd.nextDouble(-0.8, 0.8));
                 var mob = GameContext.get().mobSpawnService().spawn(archetype, arena, at);
                 mob.resolveEntity().ifPresent(e -> {
-                    if (e instanceof EntityCreature c) c.getNavigator().setPathTo(ArenaWorld.CENTER);
+                    if (e instanceof EntityCreature c) c.getNavigator().setPathTo(center);
                 });
             }
         }
         state = State.WAVE;
-        arena.playSound(WAVE_HORN, ArenaWorld.CENTER.x(), ArenaWorld.CENTER.y(), ArenaWorld.CENTER.z());
-        showTitle(Component.text("Vague " + n, NamedTextColor.RED).decorate(TextDecoration.BOLD),
+        arena.playSound(WAVE_HORN, center.x(), center.y(), center.z());
+        showTitle(Component.text("Vague " + n, NamedTextColor.RED).decorate(TextDecoration.BOLD)
+                        .append(Component.text(" — " + dayCycle.phase().label, NamedTextColor.GOLD)),
                 Component.text(spawned + " monstres", NamedTextColor.GRAY));
     }
 
     private static void waveCleared() {
         ArenaTuning t = ArenaTuning.get();
-        arena.playSound(CLEARED, ArenaWorld.CENTER.x(), ArenaWorld.CENTER.y(), ArenaWorld.CENTER.z());
+        Pos center = place().centre();
+        arena.playSound(CLEARED, center.x(), center.y(), center.z());
         actionBar(Component.text("Vague " + wave + " repoussée !", NamedTextColor.GREEN));
 
         boolean reward = t.rewardEveryWaves > 0 && wave % t.rewardEveryWaves == 0;
@@ -230,7 +238,7 @@ public final class ArenaService {
             if (reward) giveRandomCircle(p);
         }
         // The fallen come back down for the next wave.
-        List<Pos> drops = ArenaWorld.pitSpawns();
+        List<Pos> drops = place().pitDrops();
         int i = 0;
         for (Player p : online(roster)) {
             if (fighters.contains(p.getUuid()) || p.getInstance() != arena || PlayerDeathService.isDying(p)) continue;
@@ -241,6 +249,7 @@ public final class ArenaService {
         nextWaveAtMs = System.currentTimeMillis() + t.pauseSeconds * 1000L;
         lastAnnouncedSecond = -1;
         state = State.PAUSE;
+        dayCycle.set(dayCycle.phase().next(), true);
     }
 
     private static void onPlayerDeath(Player player) {
@@ -259,6 +268,7 @@ public final class ArenaService {
     private static void endRun() {
         int cleared = state == State.PAUSE ? wave : Math.max(0, wave - 1);
         state = State.IDLE;
+        dayCycle.set(ArenaTuning.get().dayCycle.idlePhase, true);
         for (LivingEntity mob : aliveMobs()) {
             GameContext.get().mobSpawnService().remove(mob.getUuid());
             mob.remove();
@@ -286,6 +296,10 @@ public final class ArenaService {
     /* ------------------------------------------------------------------ */
     /* helpers                                                            */
     /* ------------------------------------------------------------------ */
+
+    private static ArenaTuning.Place place() {
+        return ArenaTuning.get().place;
+    }
 
     private static List<LivingEntity> aliveMobs() {
         List<LivingEntity> mobs = new ArrayList<>();
