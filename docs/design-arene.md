@@ -72,8 +72,35 @@ Le reste est libre. La **cloche** marche n'importe où dans ce monde, et les pil
 - **Toutes les 3 vagues**, chaque joueur encore vivant reçoit **un Cercle au hasard**. C'est la première vraie source de Cercles en jeu, et elle sert à **tester les builds**.
 - Les pièces et la cargaison des Sac-Vorbaces tombent normalement.
 
+## 4 bis. Encaisser ou continuer — PROPOSITION (2026-10-14), à valider avant de coder
+> Remplace la récompense directe du §4. Les pièces et la cargaison des Vorbaces restent ramassées normalement : elles sont acquises tout de suite.
+
+**Intention** : chaque pause devient une décision. Partir maintenant avec ce qu'on a, ou tenir une vague de plus pour gagner plus, au risque de tout perdre.
+
+- **Le butin de la Fosse** : les Cercles gagnés toutes les 3 vagues ne vont plus dans l'inventaire. Ils s'accumulent dans un butin personnel, qui n'existe que pendant la partie.
+  - Le butin grossit plus vite quand on tient : 1 Cercle par palier au premier cycle de vagues, 2 au deuxième, 3 au troisième (réglable).
+  - Le butin est affiché pendant les pauses dans la barre d'action : *« Butin : 3 Cercles — accroupis-toi 2 s pour encaisser »*.
+- **Encaisser** : pendant une pause seulement, et vivant dans la fosse.
+  - **On reste accroupi 2 s**, avec une jauge dans la barre d'action. Pas de menu qui coupe l'action, et ça ne gêne pas le combat puisque c'est hors vague. `/arene encaisser` fait la même chose.
+  - Le butin passe dans l'inventaire, puis on remonte dans la galerie. **On est sorti de la partie** et on regarde les autres. Le record compte les vagues tenues jusque-là.
+  - **Inventaire plein** : l'encaissement est refusé avec *« Libère N emplacements »*. Rien n'est jamais jeté au sol.
+- **Tout perdre** : le butin de ceux qui n'ont pas encaissé disparaît quand la partie s'arrête. Ça arrive quand :
+  - tout le monde est mort pendant la même vague ;
+  - on part avec `/arene quitter` ;
+  - on se déconnecte.
+
+  Le récap le dit clairement : *« Butin perdu : 3 Cercles »*.
+- **Mourir seul ne fait pas perdre le butin** : tu reviens à la pause suivante si ton groupe tient. C'est du jeu à deux, ton pote peut te « porter ». Le risque, c'est la défaite de tout le groupe, pas une erreur isolée.
+
+## Gestion de l'inventaire (corrigé le 2026-10-14)
+- Avant la correction, l'arène n'appartenait à aucun groupe de mondes. En entrant, les données du joueur étaient déchargées, et en sortant l'inventaire était **rechargé depuis le disque**. Résultat : les Cercles gagnés étaient perdus, les objets consommés revenaient, et le record n'était jamais enregistré.
+- Maintenant, l'arène fait partie du **groupe de jeu**. Les données et l'inventaire restent chargés pendant tout l'aller-retour, sans aucun rechargement, donc rien n'est perdu ni dupliqué.
+- On ne peut plus **jeter d'objet** dans l'arène, car il resterait au sol en partant.
+- Se déconnecter dans l'arène sauvegarde l'inventaire tel quel. La position gardée est la dernière du monde normal.
+
 ## 5. Points à valider
 1. ~~**Une arène générée par le code**~~ → build à la main, la version générée reste en secours (révision du 2026-10-14).
 2. **Le Vorbace qui se brise la garde contre un pilier.**
 3. **La mort** : retour en galerie, puis on revient à la vague suivante.
-4. **Un Cercle au hasard toutes les 3 vagues.**
+4. **Un Cercle au hasard toutes les 3 vagues.** → mis dans le butin, voir §4 bis.
+5. **Encaisser ou continuer (§4 bis)** : accroupi 2 s pendant la pause ; le butin est perdu quand la partie s'arrête sans qu'on ait encaissé ; mourir seul ne fait pas perdre ; le butin grossit à chaque cycle.
