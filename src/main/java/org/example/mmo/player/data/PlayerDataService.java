@@ -64,10 +64,7 @@ public class PlayerDataService {
                 return;
             }
 
-            Set<Instance> newGroup = instances.allInstanceGroups().stream()
-                    .filter(g -> g.contains(event.getInstance()))
-                    .findFirst()
-                    .orElse(null);
+            Set<Instance> newGroup = instances.groupFor(event.getInstance());
 
             Set<Instance> oldGroup = currentGroup.get(player.getUuid());
 

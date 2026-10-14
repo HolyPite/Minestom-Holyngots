@@ -16,6 +16,7 @@ import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.EntityDeathEvent;
 import net.minestom.server.event.instance.RemoveEntityFromInstanceEvent;
+import net.minestom.server.event.item.ItemDropEvent;
 import net.minestom.server.event.player.PlayerBlockInteractEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.InstanceContainer;
@@ -92,6 +93,12 @@ public final class ArenaService {
 
         gameNode.addListener(PlayerBlockInteractEvent.class, e -> {
             if (e.getInstance() == arena && e.getBlock().compare(Block.BELL)) start(e.getPlayer());
+        });
+        // Anything left on the arena floor would be gone once the player leaves: no throwing items here.
+        gameNode.addListener(ItemDropEvent.class, e -> {
+            if (e.getPlayer().getInstance() != arena) return;
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Impossible de jeter un objet dans la Fosse", NamedTextColor.GRAY));
         });
         gameNode.addListener(EntityDeathEvent.class, e -> {
             if (state == State.IDLE || e.getEntity().getInstance() != arena) return;

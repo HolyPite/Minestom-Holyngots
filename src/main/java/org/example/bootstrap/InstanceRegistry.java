@@ -15,8 +15,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Registry describing the instances that make up the game worlds.
  *
  * <p>Besides the persistent worlds, code-generated <b>gameplay instances</b> (the arena) can be
- * registered at runtime: they receive gameplay events ({@link #isGameInstance}) and are part of
- * {@link #gameplayInstances()}, but are never saved, never a login/last-position target and have no name.</p>
+ * registered at runtime: they receive gameplay events ({@link #isGameInstance}), are part of
+ * {@link #gameplayInstances()} and belong to the game group for player data ({@link #groupFor}), but
+ * are never saved, never a login/last-position target and have no name.</p>
  */
 public final class InstanceRegistry {
 
@@ -145,6 +146,10 @@ public final class InstanceRegistry {
         return nameByInstanceType.get(group);
     }
 
+    /**
+     * Group an instance belongs to. Registered gameplay instances (the arena) count as part of the
+     * game group: the player keeps the same {@code PlayerData} and inventory while visiting them.
+     */
     public Set<Instance> groupFor(Instance instance) {
         if (instance == null) {
             return null;
@@ -154,7 +159,7 @@ public final class InstanceRegistry {
                 return group;
             }
         }
-        return null;
+        return extraGameplayInstances.contains(instance) ? gameInstances : null;
     }
 
     public String groupNameFor(Instance instance) {
