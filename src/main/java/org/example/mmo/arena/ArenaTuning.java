@@ -7,7 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -35,10 +37,12 @@ public final class ArenaTuning {
 
     public static final class Wave {
         public List<Spawn> spawns = new ArrayList<>();
+        public String lootTable;
 
         public Wave() {}
 
-        Wave(Spawn... spawns) {
+        Wave(String lootTable, Spawn... spawns) {
+            this.lootTable = lootTable;
             this.spawns = new ArrayList<>(List.of(spawns));
         }
     }
@@ -51,13 +55,15 @@ public final class ArenaTuning {
     @Comment("L'heure de l'arène : figée pendant une vague, elle avance d'un moment à chaque vague.")
     public DayCycle dayCycle = new DayCycle();
 
-    @Comment("Les vagues de base, jouées dans l'ordre puis en boucle (\"mob\" = id d'archétype, comme pour /spawnmob).")
+    @Comment("""
+            Les vagues de base, jouées dans l'ordre puis en boucle ("mob" = id d'archétype, comme pour /spawnmob).
+            "lootTable" (facultatif) = table tirée si cette vague tombe sur une récompense ; sinon loot.defaultTable.""")
     public List<Wave> waves = new ArrayList<>(List.of(
-            new Wave(new Spawn("gregane", 4)),
-            new Wave(new Spawn("rampant", 10)),
-            new Wave(new Spawn("sac_vorbace", 1)),
-            new Wave(new Spawn("gregane", 6), new Spawn("rampant", 6)),
-            new Wave(new Spawn("sac_vorbace", 1), new Spawn("gregane", 4))));
+            new Wave(null, new Spawn("gregane", 4)),
+            new Wave(null, new Spawn("rampant", 10)),
+            new Wave("grosse", new Spawn("sac_vorbace", 1)),
+            new Wave("moyenne", new Spawn("gregane", 6), new Spawn("rampant", 6)),
+            new Wave("grosse", new Spawn("sac_vorbace", 1), new Spawn("gregane", 4))));
     @Comment("Monstres en plus à chaque nouveau cycle de vagues (0.3 = +30 %).")
     public double cycleGrowth = 0.3;
     @Comment("Monstres en plus par joueur supplémentaire dans la fosse (0.5 = +50 % par joueur).")
@@ -70,25 +76,32 @@ public final class ArenaTuning {
     public double pauseHealRatio = 0.25;
 
     @Comment("""
-            Le butin et l'encaissement. Les Cercles gagnés vont dans un butin, perdu si la partie s'arrête avant
-            qu'on encaisse. Calendrier d'une étape : première vague, puis toutes les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).""")
+            Le butin et l'encaissement. Argent, Cercles et objets gagnés vont dans un butin que le joueur ne touche pas avant
+            d'encaisser, et qui est perdu si la partie s'arrête avant. Calendrier d'une étape : première vague, puis toutes
+            les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).""")
     public Loot loot = new Loot();
 
     public static final class Loot {
-        @Comment("Première vague qui ajoute des Cercles au butin (0 = jamais).")
+        @Comment("Première vague qui remplit le butin (0 = jamais).")
         public int rewardFirstWave = 3;
         @Comment("Puis toutes les N vagues (0 = seulement la première).")
         public int rewardEveryWaves = 3;
-        @Comment("Cercles ajoutés au butin à chaque récompense, au premier cycle de vagues.")
-        public int circlesPerReward = 1;
-        @Comment("Cercles en plus par récompense à chaque nouveau cycle de vagues (1 → 1, puis 2, puis 3...).")
-        public int extraCirclesPerCycle = 1;
+        @Comment("Table tirée par une vague de récompense qui n'a pas de \"lootTable\".")
+        public String defaultTable = "petite";
+        @Comment("Argent en plus à chaque nouveau cycle de vagues (0.5 = +50 %, puis +100 %...).")
+        public double moneyGrowthPerCycle = 0.5;
         @Comment("Première vague après laquelle on propose d'encaisser (0 = jamais).")
         public int cashOutFirstWave = 3;
         @Comment("Puis toutes les N vagues (0 = seulement la première).")
         public int cashOutEveryWaves = 3;
         @Comment("Pause après une vague d'encaissement (secondes) : le temps de lire et de choisir.")
         public int cashOutPauseSeconds = 20;
+        @Comment("""
+                Les tables de butin. Chaque ligne est tirée séparément avec sa chance (0 à 1) :
+                  ARGENT : entre min et max pièces de cuivre (100 PC = 1 PA, 10 000 PC = 1 PO) ;
+                  CERCLE : entre min et max Cercles au hasard ;
+                  OBJET  : entre min et max exemplaires de l'objet "item" (id, comme pour /giveitem).""")
+        public Map<String, LootTable> tables = defaultTables();
 
         boolean isRewardWave(int wave) {
             return hits(wave, rewardFirstWave, rewardEveryWaves);
@@ -110,6 +123,49 @@ public final class ArenaTuning {
             if (first <= 0 || wave < first) return false;
             return every <= 0 ? wave == first : (wave - first) % every == 0;
         }
+    }
+
+    public static final class LootTable {
+        public List<LootLine> lines = new ArrayList<>();
+
+        public LootTable() {}
+
+        LootTable(LootLine... lines) {
+            this.lines = new ArrayList<>(List.of(lines));
+        }
+    }
+
+    public static final class LootLine {
+        public ArenaLootKind kind = ArenaLootKind.ARGENT;
+        public double chance = 1;
+        public long min = 1;
+        public long max = 1;
+        public String item;
+
+        public LootLine() {}
+
+        LootLine(ArenaLootKind kind, double chance, long min, long max, String item) {
+            this.kind = kind;
+            this.chance = chance;
+            this.min = min;
+            this.max = max;
+            this.item = item;
+        }
+    }
+
+    private static Map<String, LootTable> defaultTables() {
+        Map<String, LootTable> t = new LinkedHashMap<>();
+        t.put("petite", new LootTable(
+                new LootLine(ArenaLootKind.ARGENT, 1, 2_000, 4_000, null),
+                new LootLine(ArenaLootKind.OBJET, 0.5, 1, 3, "bone"),
+                new LootLine(ArenaLootKind.CERCLE, 0.1, 1, 1, null)));
+        t.put("moyenne", new LootTable(
+                new LootLine(ArenaLootKind.ARGENT, 1, 5_000, 9_000, null),
+                new LootLine(ArenaLootKind.CERCLE, 0.25, 1, 1, null)));
+        t.put("grosse", new LootTable(
+                new LootLine(ArenaLootKind.ARGENT, 1, 10_000, 20_000, null),
+                new LootLine(ArenaLootKind.CERCLE, 0.5, 1, 1, null)));
+        return t;
     }
 
     public static final class Place {
@@ -222,6 +278,14 @@ public final class ArenaTuning {
     }
 
     private static void validate(ArenaTuning t) {
+        for (Wave w : t.waves) {
+            if (w != null && w.lootTable != null && !t.loot.tables.containsKey(w.lootTable)) {
+                LOG.warn("arene.json5: table de butin inconnue \"{}\" dans une vague", w.lootTable);
+            }
+        }
+        if (!t.loot.tables.containsKey(t.loot.defaultTable)) {
+            LOG.warn("arene.json5: loot.defaultTable \"{}\" n'existe pas", t.loot.defaultTable);
+        }
         List<String> all = new ArrayList<>(List.of(t.place.gallerySpawn, t.place.center));
         all.addAll(t.place.pitSpawns);
         all.addAll(t.place.gates);

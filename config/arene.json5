@@ -66,6 +66,7 @@
     ]
   },
   // Les vagues de base, jouées dans l'ordre puis en boucle ("mob" = id d'archétype, comme pour /spawnmob).
+  // "lootTable" (facultatif) = table tirée si cette vague tombe sur une récompense ; sinon loot.defaultTable.
   "waves": [
     {
       "spawns": [
@@ -89,7 +90,8 @@
           "mob": "sac_vorbace",
           "count": 1
         }
-      ]
+      ],
+      "lootTable": "grosse"
     },
     {
       "spawns": [
@@ -101,7 +103,8 @@
           "mob": "rampant",
           "count": 6
         }
-      ]
+      ],
+      "lootTable": "moyenne"
     },
     {
       "spawns": [
@@ -113,7 +116,8 @@
           "mob": "gregane",
           "count": 4
         }
-      ]
+      ],
+      "lootTable": "grosse"
     }
   ],
   // Monstres en plus à chaque nouveau cycle de vagues (0.3 = +30 %).
@@ -127,22 +131,84 @@
   // Part des PV max rendue à chaque survivant entre deux vagues (0.25 = 25 %).
   "pauseHealRatio": 0.25,
 
-  // Le butin et l'encaissement. Les Cercles gagnés vont dans un butin, perdu si la partie s'arrête avant
-  // qu'on encaisse. Calendrier d'une étape : première vague, puis toutes les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).
+  // Le butin et l'encaissement. Argent, Cercles et objets gagnés vont dans un butin que le joueur ne touche pas avant
+  // d'encaisser, et qui est perdu si la partie s'arrête avant. Calendrier d'une étape : première vague, puis toutes
+  // les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).
   "loot": {
-    // Première vague qui ajoute des Cercles au butin (0 = jamais).
+    // Première vague qui remplit le butin (0 = jamais).
     "rewardFirstWave": 3,
     // Puis toutes les N vagues (0 = seulement la première).
     "rewardEveryWaves": 3,
-    // Cercles ajoutés au butin à chaque récompense, au premier cycle de vagues.
-    "circlesPerReward": 1,
-    // Cercles en plus par récompense à chaque nouveau cycle de vagues (1 → 1, puis 2, puis 3...).
-    "extraCirclesPerCycle": 1,
+    // Table tirée par une vague de récompense qui n'a pas de "lootTable".
+    "defaultTable": "petite",
+    // Argent en plus à chaque nouveau cycle de vagues (0.5 = +50 %, puis +100 %...).
+    "moneyGrowthPerCycle": 0.5,
     // Première vague après laquelle on propose d'encaisser (0 = jamais).
     "cashOutFirstWave": 3,
     // Puis toutes les N vagues (0 = seulement la première).
     "cashOutEveryWaves": 3,
     // Pause après une vague d'encaissement (secondes) : le temps de lire et de choisir.
-    "cashOutPauseSeconds": 20
+    "cashOutPauseSeconds": 20,
+    // Les tables de butin. Chaque ligne est tirée séparément avec sa chance (0 à 1) :
+    //   ARGENT : entre min et max pièces de cuivre (100 PC = 1 PA, 10 000 PC = 1 PO) ;
+    //   CERCLE : entre min et max Cercles au hasard ;
+    //   OBJET  : entre min et max exemplaires de l'objet "item" (id, comme pour /giveitem).
+    "tables": {
+      "petite": {
+        "lines": [
+          {
+            "kind": "ARGENT",
+            "chance": 1.0,
+            "min": 2000,
+            "max": 4000
+          },
+          {
+            "kind": "OBJET",
+            "chance": 0.5,
+            "min": 1,
+            "max": 3,
+            "item": "bone"
+          },
+          {
+            "kind": "CERCLE",
+            "chance": 0.1,
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      "moyenne": {
+        "lines": [
+          {
+            "kind": "ARGENT",
+            "chance": 1.0,
+            "min": 5000,
+            "max": 9000
+          },
+          {
+            "kind": "CERCLE",
+            "chance": 0.25,
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      "grosse": {
+        "lines": [
+          {
+            "kind": "ARGENT",
+            "chance": 1.0,
+            "min": 10000,
+            "max": 20000
+          },
+          {
+            "kind": "CERCLE",
+            "chance": 0.5,
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    }
   }
 }

@@ -102,6 +102,29 @@ Le reste est libre. La **cloche** marche n'importe où dans ce monde, et les pil
   Le récap le dit clairement : *« Butin perdu : 3 Cercles »*.
 - **Mourir seul ne fait pas perdre le butin** : tu reviens à la pause suivante si ton groupe tient. Si tu es mort au moment d'un palier, tu redescends **avant** que le choix s'affiche, et tu peux donc encaisser. C'est du jeu à deux, ton pote peut te « porter ». Le risque, c'est la défaite de tout le groupe, pas une erreur isolée.
 
+## 4 ter. Les tables de butin — VALIDÉ le 2026-10-14, implémenté
+- **Rien n'est donné pendant les vagues.** Argent, Cercles et objets vont dans le **butin**, que le joueur ne touche pas avant d'encaisser. Le message du chat annonce *« Mis dans ton butin : … »* et rappelle le total en jeu.
+- **Des tables nommées** dans `arene.json5 → loot.tables`. Chaque ligne est tirée séparément avec sa chance, et a un type :
+
+| Type | Ce que ça ajoute au butin |
+|---|---|
+| `ARGENT` | Entre `min` et `max` pièces de cuivre |
+| `CERCLE` | Entre `min` et `max` Cercles au hasard |
+| `OBJET` | Entre `min` et `max` exemplaires de l'objet `item` |
+
+- **Quelle table** : chaque vague de récompense tire dans `loot.defaultTable`, sauf si la vague de base précise sa `lootTable`.
+- **Valeurs de départ** :
+
+| Table | Argent | Autres lignes | Utilisée par |
+|---|---|---|---|
+| `petite` | 20–40 PA | Os ×1–3 (50 %), Cercle (10 %) | Par défaut |
+| `moyenne` | 50–90 PA | Cercle (25 %) | Mélange Gréganes + Rampants |
+| `grosse` | 1–2 PO | Cercle (50 %) | Les vagues du Sac-Vorbace |
+
+- **L'argent grossit** de `moneyGrowthPerCycle` (+50 %) à chaque nouveau cycle de vagues.
+- **Encaisser** verse l'argent directement dans le porte-monnaie, sans pièces dans l'inventaire. Les objets passent par l'inventaire, et le surplus est mis de côté s'il est plein.
+- **La fenêtre de choix et les récaps** affichent le butin en entier : *« 1 PO 20 PA, Cercle de Ruée, Os ×2 »*.
+
 ## Gestion de l'inventaire (corrigé le 2026-10-14)
 - Avant la correction, l'arène n'appartenait à aucun groupe de mondes. En entrant, les données du joueur étaient déchargées, et en sortant l'inventaire était **rechargé depuis le disque**. Résultat : les Cercles gagnés étaient perdus, les objets consommés revenaient, et le record n'était jamais enregistré.
 - Maintenant, l'arène fait partie du **groupe de jeu**. Les données et l'inventaire restent chargés pendant tout l'aller-retour, sans aucun rechargement, donc rien n'est perdu ni dupliqué.
