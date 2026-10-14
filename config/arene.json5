@@ -126,6 +126,23 @@
   "pauseSeconds": 10,
   // Part des PV max rendue à chaque survivant entre deux vagues (0.25 = 25 %).
   "pauseHealRatio": 0.25,
-  // Toutes les N vagues repoussées, chaque survivant reçoit un Cercle au hasard (0 = jamais).
-  "rewardEveryWaves": 3
+
+  // Le butin et l'encaissement. Les Cercles gagnés vont dans un butin, perdu si la partie s'arrête avant
+  // qu'on encaisse. Calendrier d'une étape : première vague, puis toutes les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).
+  "loot": {
+    // Première vague qui ajoute des Cercles au butin (0 = jamais).
+    "rewardFirstWave": 3,
+    // Puis toutes les N vagues (0 = seulement la première).
+    "rewardEveryWaves": 3,
+    // Cercles ajoutés au butin à chaque récompense, au premier cycle de vagues.
+    "circlesPerReward": 1,
+    // Cercles en plus par récompense à chaque nouveau cycle de vagues (1 → 1, puis 2, puis 3...).
+    "extraCirclesPerCycle": 1,
+    // Première vague après laquelle on propose d'encaisser (0 = jamais).
+    "cashOutFirstWave": 3,
+    // Puis toutes les N vagues (0 = seulement la première).
+    "cashOutEveryWaves": 3,
+    // Pause après une vague d'encaissement (secondes) : le temps de lire et de choisir.
+    "cashOutPauseSeconds": 20
+  }
 }

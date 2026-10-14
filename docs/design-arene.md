@@ -72,7 +72,7 @@ Le reste est libre. La **cloche** marche n'importe où dans ce monde, et les pil
 - **Toutes les 3 vagues**, chaque joueur encore vivant reçoit **un Cercle au hasard**. C'est la première vraie source de Cercles en jeu, et elle sert à **tester les builds**.
 - Les pièces et la cargaison des Sac-Vorbaces tombent normalement.
 
-## 4 bis. Encaisser ou continuer — PROPOSITION (2026-10-14), à valider avant de coder
+## 4 bis. Encaisser ou continuer — VALIDÉ le 2026-10-14, implémenté
 > Remplace la récompense directe du §4. Les pièces et la cargaison des Vorbaces restent ramassées normalement : elles sont acquises tout de suite.
 
 **Intention** : chaque pause devient une décision. Partir maintenant avec ce qu'on a, ou tenir une vague de plus pour gagner plus, au risque de tout perdre.
@@ -83,6 +83,12 @@ Le reste est libre. La **cloche** marche n'importe où dans ce monde, et les pil
   - le titre annonce *« Vague 6 repoussée »* ;
   - le texte affiche le butin actuel et le prochain palier (*« Tiens jusqu'à la vague 9 : +2 Cercles »*) ;
   - deux boutons : **« Encaisser et sortir »** / **« Continuer »**.
+- **Deux calendriers séparés**, réglables dans `arene.json5 → loot` : un pour les vagues qui remplissent le butin, un pour les vagues où l'on peut encaisser. Chacun se règle par sa première vague, puis un écart. Exemples :
+  - tout toutes les 3 vagues ;
+  - tout toutes les 4 vagues ;
+  - récompenses en 1, 4, 7, 10… et encaissement en 3, 6, 9… La récompense qui tombe juste après un encaissement sert d'appât.
+
+  La fenêtre de choix annonce combien de Cercles tomberont avant la prochaine occasion d'encaisser.
 - **Entre deux paliers, on est engagé** : pas de sortie possible avec son butin, il faut tenir 3 vagues. C'est ce qui crée la tension.
 - **La pause d'un palier dure plus longtemps**, 20 s au lieu de 10 (réglable), pour avoir le temps de lire et de choisir.
 - **Encaisser et sortir** : le butin passe dans l'inventaire, puis on remonte dans la galerie et on est sorti de la partie. On regarde les autres, et le record compte les vagues tenues jusque-là. Ceux qui ont choisi de continuer poursuivent.

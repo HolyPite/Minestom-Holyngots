@@ -68,8 +68,49 @@ public final class ArenaTuning {
     public int pauseSeconds = 10;
     @Comment("Part des PV max rendue à chaque survivant entre deux vagues (0.25 = 25 %).")
     public double pauseHealRatio = 0.25;
-    @Comment("Toutes les N vagues repoussées, chaque survivant reçoit un Cercle au hasard (0 = jamais).")
-    public int rewardEveryWaves = 3;
+
+    @Comment("""
+            Le butin et l'encaissement. Les Cercles gagnés vont dans un butin, perdu si la partie s'arrête avant
+            qu'on encaisse. Calendrier d'une étape : première vague, puis toutes les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).""")
+    public Loot loot = new Loot();
+
+    public static final class Loot {
+        @Comment("Première vague qui ajoute des Cercles au butin (0 = jamais).")
+        public int rewardFirstWave = 3;
+        @Comment("Puis toutes les N vagues (0 = seulement la première).")
+        public int rewardEveryWaves = 3;
+        @Comment("Cercles ajoutés au butin à chaque récompense, au premier cycle de vagues.")
+        public int circlesPerReward = 1;
+        @Comment("Cercles en plus par récompense à chaque nouveau cycle de vagues (1 → 1, puis 2, puis 3...).")
+        public int extraCirclesPerCycle = 1;
+        @Comment("Première vague après laquelle on propose d'encaisser (0 = jamais).")
+        public int cashOutFirstWave = 3;
+        @Comment("Puis toutes les N vagues (0 = seulement la première).")
+        public int cashOutEveryWaves = 3;
+        @Comment("Pause après une vague d'encaissement (secondes) : le temps de lire et de choisir.")
+        public int cashOutPauseSeconds = 20;
+
+        boolean isRewardWave(int wave) {
+            return hits(wave, rewardFirstWave, rewardEveryWaves);
+        }
+
+        boolean isCashOutWave(int wave) {
+            return hits(wave, cashOutFirstWave, cashOutEveryWaves);
+        }
+
+        /** First cash-out wave strictly after {@code wave}, or -1. */
+        int nextCashOut(int wave) {
+            if (cashOutFirstWave <= 0) return -1;
+            if (wave < cashOutFirstWave) return cashOutFirstWave;
+            if (cashOutEveryWaves <= 0) return -1;
+            return cashOutFirstWave + ((wave - cashOutFirstWave) / cashOutEveryWaves + 1) * cashOutEveryWaves;
+        }
+
+        private static boolean hits(int wave, int first, int every) {
+            if (first <= 0 || wave < first) return false;
+            return every <= 0 ? wave == first : (wave - first) % every == 0;
+        }
+    }
 
     public static final class Place {
         @Comment("""

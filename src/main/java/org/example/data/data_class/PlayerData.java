@@ -50,6 +50,8 @@ public class PlayerData {
     public DoubleTapDodge doubleTapDodge = DoubleTapDodge.OFF;
     /** Best number of arena waves cleared (Fosse de la Guilde). */
     public int arenaBestWave = 0;
+    /** GameItem ids owed to the player that did not fit in the inventory — handed over by {@code PendingItemService}. */
+    public List<String> pendingItems = new ArrayList<>();
 
     public PlayerData() {}
 

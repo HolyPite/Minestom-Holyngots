@@ -1,13 +1,21 @@
 package org.example.mmo.arena;
 
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
+import net.minestom.server.dialog.Dialog;
+import net.minestom.server.dialog.DialogAction;
+import net.minestom.server.dialog.DialogActionButton;
+import net.minestom.server.dialog.DialogAfterAction;
+import net.minestom.server.dialog.DialogBody;
+import net.minestom.server.dialog.DialogMetadata;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.LivingEntity;
@@ -18,6 +26,7 @@ import net.minestom.server.event.entity.EntityDeathEvent;
 import net.minestom.server.event.instance.RemoveEntityFromInstanceEvent;
 import net.minestom.server.event.item.ItemDropEvent;
 import net.minestom.server.event.player.PlayerBlockInteractEvent;
+import net.minestom.server.event.player.PlayerCustomClickEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.instance.block.Block;
@@ -33,6 +42,7 @@ import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobMetadataKeys;
 import org.example.mmo.mob.MobRegistry;
+import org.example.mmo.player.data.PendingItemService;
 import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.teleport.TeleportUtils;
 import org.slf4j.Logger;
@@ -54,6 +64,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * endless waves. Players enter the gallery with {@code /arene}, start with the bell or
  * {@code /arene start}; whoever is in the gallery drops into the pit. A death sends you back to the
  * gallery until the next wave; the run ends when nobody is left in the pit.
+ *
+ * <p>Circles won go into a per-player pot, lost if the run ends before it is cashed out. On cash-out
+ * waves ({@code arene.json5 -> loot}) every fighter with a pot gets a choice dialog: cash out and
+ * leave the pit, or keep going.</p>
  */
 public final class ArenaService {
 
@@ -80,6 +94,12 @@ public final class ArenaService {
     private static final Map<String, Integer> kills = new LinkedHashMap<>();
     private static final Map<UUID, ReturnPoint> returns = new ConcurrentHashMap<>();
 
+    private static final Key CHOICE_KEY = Key.key("holyngots", "arena_choice");
+    private static final Map<UUID, List<String>> pots = new ConcurrentHashMap<>();       // gem ids at stake
+    private static final Map<UUID, Integer> cashedOutAt = new ConcurrentHashMap<>();     // waves cleared when cashing out
+    private static final Set<UUID> offers = ConcurrentHashMap.newKeySet();              // choice dialog open
+    private static volatile long offerToken;
+
     private ArenaService() {}
 
     public static void init(EventNode<Event> gameNode, InstanceRegistry instances) {
@@ -99,6 +119,16 @@ public final class ArenaService {
             if (e.getPlayer().getInstance() != arena) return;
             e.setCancelled(true);
             e.getPlayer().sendActionBar(Component.text("Impossible de jeter un objet dans la Fosse", NamedTextColor.GRAY));
+        });
+        gameNode.addListener(PlayerCustomClickEvent.class, e -> {
+            if (!e.getKey().equals(CHOICE_KEY) || !(e.getPayload() instanceof CompoundBinaryTag payload)) return;
+            Player player = e.getPlayer();
+            if (payload.getLong("token") != offerToken || !offers.remove(player.getUuid())) return;
+            if ("cash".equals(payload.getString("choice"))) {
+                cashOut(player);
+            } else {
+                player.sendActionBar(Component.text("Tu restes dans la fosse. Tiens bon !", NamedTextColor.GOLD));
+            }
         });
         gameNode.addListener(EntityDeathEvent.class, e -> {
             if (state == State.IDLE || e.getEntity().getInstance() != arena) return;
@@ -161,6 +191,9 @@ public final class ArenaService {
         roster.clear();
         fighters.clear();
         kills.clear();
+        pots.clear();
+        cashedOutAt.clear();
+        offers.clear();
         List<Pos> drops = place().pitDrops();
         for (int i = 0; i < players.size(); i++) {
             Player p = players.get(i);
@@ -202,6 +235,7 @@ public final class ArenaService {
             endRun();
             return;
         }
+        closeOffers();
         ArenaTuning.Wave base = t.waves.get((n - 1) % t.waves.size());
         int cycle = (n - 1) / t.waves.size();
         double factor = (1 + t.cycleGrowth * cycle) * (1 + t.extraPlayerBonus * Math.max(0, fighters.size() - 1));
@@ -238,25 +272,140 @@ public final class ArenaService {
         arena.playSound(CLEARED, center.x(), center.y(), center.z());
         actionBar(Component.text("Vague " + wave + " repoussée !", NamedTextColor.GREEN));
 
-        boolean reward = t.rewardEveryWaves > 0 && wave % t.rewardEveryWaves == 0;
-        for (Player p : online(fighters)) {
-            SouffleService.refund(p, SouffleService.max(p));
-            HealthUtils.heal(p, HealthUtils.resolveMaxHealth(p) * t.pauseHealRatio);
-            if (reward) giveRandomCircle(p);
-        }
-        // The fallen come back down for the next wave.
+        // The fallen come back down first, so they share the reward and the cash-out choice.
         List<Pos> drops = place().pitDrops();
         int i = 0;
         for (Player p : online(roster)) {
-            if (fighters.contains(p.getUuid()) || p.getInstance() != arena || PlayerDeathService.isDying(p)) continue;
+            if (fighters.contains(p.getUuid()) || cashedOutAt.containsKey(p.getUuid())
+                    || p.getInstance() != arena || PlayerDeathService.isDying(p)) continue;
             fighters.add(p.getUuid());
             p.teleport(drops.get(i++ % drops.size()));
             p.sendActionBar(Component.text("Tu redescends dans la fosse !", NamedTextColor.GOLD));
         }
-        nextWaveAtMs = System.currentTimeMillis() + t.pauseSeconds * 1000L;
+
+        int circles = t.loot.isRewardWave(wave) ? circlesFor(wave) : 0;
+        for (Player p : online(fighters)) {
+            SouffleService.refund(p, SouffleService.max(p));
+            HealthUtils.heal(p, HealthUtils.resolveMaxHealth(p) * t.pauseHealRatio);
+            if (circles > 0) addToPot(p, circles);
+        }
+
+        boolean cashOutWave = t.loot.isCashOutWave(wave);
+        nextWaveAtMs = System.currentTimeMillis() + (cashOutWave ? t.loot.cashOutPauseSeconds : t.pauseSeconds) * 1000L;
         lastAnnouncedSecond = -1;
         state = State.PAUSE;
         dayCycle.set(dayCycle.phase().next(), true);
+        if (cashOutWave) offerCashOut();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* loot: pot, cash-out                                                */
+    /* ------------------------------------------------------------------ */
+
+    private static int circlesFor(int n) {
+        ArenaTuning t = ArenaTuning.get();
+        int cycle = (n - 1) / Math.max(1, t.waves.size());
+        return Math.max(0, t.loot.circlesPerReward + t.loot.extraCirclesPerCycle * cycle);
+    }
+
+    private static void addToPot(Player player, int count) {
+        List<String> ids = new ArrayList<>(GemRegistry.all().keySet());
+        if (ids.isEmpty()) return;
+        List<String> pot = pots.computeIfAbsent(player.getUuid(), u -> new ArrayList<>());
+        List<Component> won = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            String id = ids.get(ThreadLocalRandom.current().nextInt(ids.size()));
+            GameItem item = ItemRegistry.byId(id);
+            if (item == null) continue;
+            pot.add(id);
+            won.add(item.displayName);
+        }
+        player.sendMessage(Component.text("Butin de la Fosse : + ", NamedTextColor.GOLD)
+                .append(Component.join(JoinConfiguration.separator(Component.text(", ", NamedTextColor.GRAY)), won))
+                .append(Component.text("  (" + pot.size() + " Cercle(s) en jeu)", NamedTextColor.GRAY)));
+    }
+
+    private static void offerCashOut() {
+        long token = ++offerToken;
+        for (Player p : online(fighters)) {
+            List<String> pot = pots.get(p.getUuid());
+            if (pot == null || pot.isEmpty()) continue;
+            offers.add(p.getUuid());
+            p.showDialog(cashOutDialog(pot, token));
+        }
+    }
+
+    private static Dialog cashOutDialog(List<String> pot, long token) {
+        ArenaTuning.Loot loot = ArenaTuning.get().loot;
+        List<Component> names = new ArrayList<>();
+        for (String id : pot) {
+            GameItem item = ItemRegistry.byId(id);
+            if (item != null) names.add(item.displayName);
+        }
+        List<DialogBody> body = new ArrayList<>();
+        body.add(plain(Component.text("Ton butin : " + pot.size() + " Cercle(s)", NamedTextColor.GOLD)));
+        body.add(plain(Component.join(JoinConfiguration.separator(Component.text(", ", NamedTextColor.GRAY)), names)));
+        int next = loot.nextCashOut(wave);
+        if (next > 0) {
+            int ahead = 0;
+            for (int w = wave + 1; w <= next; w++) if (loot.isRewardWave(w)) ahead += circlesFor(w);
+            body.add(plain(Component.text("Prochaine occasion d'encaisser : vague " + next
+                    + (ahead > 0 ? " — d'ici là, +" + ahead + " Cercle(s)." : " — sans récompense d'ici là."), NamedTextColor.WHITE)));
+        } else {
+            body.add(plain(Component.text("C'est ta dernière occasion d'encaisser.", NamedTextColor.WHITE)));
+        }
+        body.add(plain(Component.text("Si le groupe tombe avant, tout le butin est perdu.", NamedTextColor.RED)));
+        body.add(plain(Component.text("Sans réponse, tu continues.", NamedTextColor.GRAY)));
+
+        DialogMetadata metadata = new DialogMetadata(
+                Component.text("Vague " + wave + " repoussée", NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
+                Component.empty(), true, false, DialogAfterAction.CLOSE, body, List.of());
+        return new Dialog.Confirmation(metadata,
+                choiceButton(Component.text("Encaisser et sortir", NamedTextColor.GREEN),
+                        Component.text("Le butin passe dans ton inventaire, tu remontes dans la galerie."), "cash", token),
+                choiceButton(Component.text("Continuer", NamedTextColor.GOLD),
+                        Component.text("Tu gardes ton butin en jeu et tu restes dans la fosse."), "continue", token));
+    }
+
+    private static DialogBody plain(Component text) {
+        return new DialogBody.PlainMessage(text, DialogBody.PlainMessage.DEFAULT_WIDTH);
+    }
+
+    private static DialogActionButton choiceButton(Component label, Component tooltip, String choice, long token) {
+        CompoundBinaryTag payload = CompoundBinaryTag.builder().putLong("token", token).putString("choice", choice).build();
+        return new DialogActionButton(label, tooltip, DialogActionButton.DEFAULT_WIDTH, new DialogAction.Custom(CHOICE_KEY, payload));
+    }
+
+    private static void closeOffers() {
+        offerToken++;
+        for (Player p : online(offers)) p.closeDialog();
+        offers.clear();
+    }
+
+    private static void cashOut(Player player) {
+        if (state != State.PAUSE || !fighters.remove(player.getUuid())) return;
+        List<String> pot = pots.remove(player.getUuid());
+        int count = 0, setAside = 0;
+        if (pot != null) {
+            for (String id : pot) {
+                GameItem item = ItemRegistry.byId(id);
+                if (item == null) continue;
+                count++;
+                if (!PendingItemService.give(player, item)) setAside++;
+            }
+        }
+        cashedOutAt.put(player.getUuid(), wave);
+        player.teleport(place().gallery());
+        Component msg = Component.text("Tu encaisses " + count + " Cercle(s) et remontes dans la galerie.", NamedTextColor.GREEN);
+        if (setAside > 0) {
+            msg = msg.append(Component.text(" Inventaire plein : " + setAside
+                    + " mis de côté, rendu(s) dès qu'une place se libère.", NamedTextColor.YELLOW));
+        }
+        player.sendMessage(msg);
+        for (Player p : online(fighters)) {
+            p.sendActionBar(Component.text(player.getUsername() + " encaisse et quitte la fosse.", NamedTextColor.GRAY));
+        }
+        if (fighters.isEmpty()) endRun();
     }
 
     private static void onPlayerDeath(Player player) {
@@ -267,14 +416,21 @@ public final class ArenaService {
 
     private static void leave(Player player) {
         returns.remove(player.getUuid());
+        offers.remove(player.getUuid());
         if (!roster.remove(player.getUuid())) return;
         fighters.remove(player.getUuid());
+        cashedOutAt.remove(player.getUuid());
+        List<String> lost = pots.remove(player.getUuid());
+        if (lost != null && !lost.isEmpty() && player.isOnline()) {
+            player.sendMessage(Component.text("Butin perdu : " + lost.size() + " Cercle(s). Il fallait encaisser !", NamedTextColor.RED));
+        }
         if (state != State.IDLE && fighters.isEmpty()) endRun();
     }
 
     private static void endRun() {
         int cleared = state == State.PAUSE ? wave : Math.max(0, wave - 1);
         state = State.IDLE;
+        closeOffers();
         dayCycle.set(ArenaTuning.get().dayCycle.idlePhase, true);
         for (LivingEntity mob : aliveMobs()) {
             GameContext.get().mobSpawnService().remove(mob.getUuid());
@@ -290,14 +446,24 @@ public final class ArenaService {
                 .append(Component.text(killsLine(), NamedTextColor.GRAY));
         for (Player p : online(roster)) {
             p.sendMessage(recap);
+            Integer cashed = cashedOutAt.get(p.getUuid());
+            List<String> lost = pots.get(p.getUuid());
+            if (cashed != null) {
+                p.sendMessage(Component.text("Tu as encaissé après la vague " + cashed + ".", NamedTextColor.GREEN));
+            } else if (lost != null && !lost.isEmpty()) {
+                p.sendMessage(Component.text("Butin perdu : " + lost.size() + " Cercle(s).", NamedTextColor.RED));
+            }
+            int best = cashed != null ? cashed : cleared;
             PlayerData data = GameContext.get().playerDataService().get(p);
-            if (data != null && cleared > data.arenaBestWave) {
-                data.arenaBestWave = cleared;
-                p.sendMessage(Component.text("Nouveau record : " + cleared + " vagues !", NamedTextColor.GREEN));
+            if (data != null && best > data.arenaBestWave) {
+                data.arenaBestWave = best;
+                p.sendMessage(Component.text("Nouveau record : " + best + " vagues !", NamedTextColor.GREEN));
             }
         }
         roster.clear();
         fighters.clear();
+        pots.clear();
+        cashedOutAt.clear();
     }
 
     /* ------------------------------------------------------------------ */
@@ -317,15 +483,6 @@ public final class ArenaService {
             }
         }
         return mobs;
-    }
-
-    private static void giveRandomCircle(Player player) {
-        List<String> ids = new ArrayList<>(GemRegistry.all().keySet());
-        if (ids.isEmpty()) return;
-        GameItem item = ItemRegistry.byId(ids.get(ThreadLocalRandom.current().nextInt(ids.size())));
-        if (item == null) return;
-        player.getInventory().addItemStack(item.toItemStack());
-        player.sendMessage(Component.text("Récompense de la Guilde : ", NamedTextColor.GOLD).append(item.displayName));
     }
 
     private static String killsLine() {
