@@ -1,6 +1,7 @@
 # Le butin par rareté — fiche de design
 
 > Statut : **VALIDÉ** le 2026-10-14, implémenté (`mmo/loot/`, valeurs dans `config/butin.json5`).
+> Révision du 2026-10-16 : tables rangées par catégorie et faites de tirages, commande `/butin`, roulette (§1, §4, §8, §9, §10).
 > Première utilisation : le butin de l'arène (`design-arene.md` §4 bis). Le concept est pensé pour être **réutilisé** ailleurs : monstres, coffres, quêtes, boss.
 
 ## Intention
@@ -8,20 +9,43 @@ On veut un butin **lisible et réglable**. La plupart du temps des choses commun
 
 On veut aussi **ne rien maintenir à la main** : quand on crée un nouvel objet ou un nouveau Cercle avec sa rareté, il entre tout seul dans le bon tirage.
 
-## 1. Les trois parts d'un butin
-Un tirage de butin peut donner trois choses, chacune avec sa propre règle :
+## 1. Catégories, tables et tirages
+Le butin est rangé sur trois niveaux, dans `config/butin.json5 → categories` :
+- **la catégorie** dit qui se sert du butin (`arene`, plus tard `coffre`, `boss`…). C'est un simple rangement ;
+- **la table** est la recette d'une récompense (`arene > vague`) ;
+- **le tirage** est une ligne de la recette : « X % de chance d'avoir N choses de tel type ».
 
-| Part | Comment on la tire |
+| Champ d'un tirage | Rôle |
 |---|---|
-| **Monnaie** | Une formule, plus une marge d'incertitude |
-| **Cercle** | Tirage par rareté (§3) dans le pool des Cercles |
-| **Objet** | Tirage par rareté (§3) dans un pool d'objets |
+| `type` | `ARGENT`, `CERCLE` ou `OBJET` (une énumération, donc extensible) |
+| `chance` | En %, la chance que ce tirage donne quelque chose (100 = garanti) |
+| `count` | Combien de fois on lance ce tirage (ex. 3 objets) |
+| `money` | Pour `ARGENT` : la formule du §2 |
+| `itemCategories` | Pour `OBJET` : le pool par catégorie d'objet (`MATERIAL`, `WEAPON`…) |
+| `items` | Facultatif : une liste précise d'ids, qui remplace le pool automatique. Avec un seul id, c'est un drop fixe |
+| `excluded` | Les ids retirés du pool |
+
+**Une table** porte aussi les **chances de rareté** et la **chance par palier** (`luckByTier`). Elles valent pour tous ses tirages de Cercle et d'objet.
+
+**Le système ne répond qu'à une question : « qu'est-ce qu'on gagne ? »** Celui qui l'appelle décide du reste : quand on tire, quel palier, et où va le butin. L'arène le met dans le butin à encaisser, un coffre le mettra dans son inventaire.
+
+Exemples, pour plus tard :
+```
+"coffre": { "foret": { "draws": [
+  { "type": "ARGENT", "chance": 80, "money": { "baseCopper": 500, "margin": 0.5 } },
+  { "type": "OBJET",  "chance": 100, "count": 2, "itemCategories": ["MATERIAL"] },
+  { "type": "OBJET",  "chance": 5,   "items": ["carte_au_tresor"] } ] } },
+"boss": { "gardien_englouti": { "draws": [
+  { "type": "CERCLE", "chance": 100 },
+  { "type": "OBJET",  "chance": 100, "items": ["sunken_guardian_ember"] },
+  { "type": "OBJET",  "chance": 40,  "count": 2, "itemCategories": ["WEAPON", "ARMOR"] } ] } }
+```
 
 ## 2. La monnaie : une formule avec incertitude
 `montant = base × croissance^palier × aléa(1 − marge, 1 + marge)`
 - **base** : montant du premier palier (ex. 30 PA) ;
 - **croissance** : multiplicateur par palier (ex. ×1,4) ;
-- **palier** : 0 pour le premier palier de récompense, 1 pour le suivant… (vagues 3, 6, 9 → paliers 0, 1, 2) ;
+- **palier** : 1 pour la première récompense, 2 pour la suivante… (vagues 3, 6, 9 → paliers 1, 2, 3). La formule compte à partir de 0, donc le palier 1 donne la base ;
 - **marge** : l'incertitude (ex. 0,25 = de −25 % à +25 %).
 
 Avec ces exemples :
@@ -67,27 +91,26 @@ Avec ces exemples :
 - un éclat mythique.
 
 ## 4. Les pools : qui peut tomber où
-Chaque source de butin a un **pool** qui dit quels objets peuvent en sortir :
-- **Pool « Cercles »** : tous les Cercles.
-- **Pool d'objets de l'arène** : par catégorie (matériaux, munitions, armes, armures…), avec une liste d'exclusions.
-  - Exclus automatiquement : les catégories absentes de la liste (`DEV`, `MISC`, `CURRENCY`, `QUEST`…), et les raretés `USELESS` et `UNIC`.
-  - Exclusions à la main : `AdminSlayer`, par exemple.
-
-Le pool permet de réutiliser le système. Un loup du bestiaire aurait un pool « crocs, peaux », un coffre de donjon un pool « armes et armures ».
+Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
+- **`CERCLE`** : tous les Cercles.
+- **`OBJET`** : tous les objets des catégories `itemCategories`.
+- **Une liste `items`** remplace le pool automatique. Elle peut contenir n'importe quelle rareté, même `USELESS` ou `UNIC` : c'est un choix explicite.
+- **Exclus automatiquement** des pools automatiques : les raretés `USELESS` et `UNIC`, et les Cercles du pool d'objets.
+- **Exclusions à la main** : `excluded`, par exemple `admin_slayer`.
 
 ## 5. Application à l'arène
-- On garde le **calendrier** : seules les vagues de récompense (3, 6, 9…) remplissent le butin. Les tables par vague (`lootTable`) **disparaissent**, c'était la source de la confusion.
-- À chaque palier, chaque joueur reçoit dans son butin :
-  - la monnaie (§2) ;
-  - **30 %** de chance d'avoir un Cercle, tiré par rareté ;
-  - **60 %** de chance d'avoir un objet, tiré par rareté dans le pool de l'arène.
+- On garde le **calendrier** : seules les vagues de récompense (3, 6, 9…) remplissent le butin.
+- La table est `arene > vague`. Elle est choisie par `arene.json5 → loot.table`, ce qui permettra plus tard une table de boss sans toucher au code.
+- La table par défaut a trois tirages :
+  - l'**argent** (§2), garanti ;
+  - **30 %** de chance d'avoir un **Cercle** ;
+  - **60 %** de chance d'avoir un **objet** (matériaux, munitions, armes, armures, hors `admin_slayer`).
 - La chance suit le **numéro du palier** : vague 3 = palier 1, vague 6 = palier 2…
-- Toutes les valeurs sont dans `config/butin.json5`, profil `arene`, et se rechargent avec `/reloadconfig`.
 
 ## 6. Idées en plus (proposées, pas encore validées)
 - **Annonce selon la rareté** : un Cercle ou objet épique ou mieux ajouté au butin déclenche un son et une couleur, selon la DA. Un légendaire est annoncé à tout le groupe.
 - **Protection contre la malchance** (*pity*) : après N paliers sans rare ou mieux, le suivant en garantit un. *À parker tant qu'on n'a pas de vrais retours.*
-- **Le même format pour toutes les sources** : un « profil de butin » (monnaie + slots + pool + coefficients) qu'on attache à une vague, un monstre, un coffre ou un boss.
+- **Les monstres** ont encore leurs propres tables de butin, écrites en Java (`MobLootTable`, avec la part de dégâts de chaque joueur). Plus tard, elles pourront appeler une table de `butin.json5`, ou y migrer.
 
 ## 7. Décisions (2026-10-14)
 1. Une **chance de slot** pour les Cercles et pour les objets, plutôt qu'un Cercle garanti à chaque palier.
@@ -95,3 +118,38 @@ Le pool permet de réutiliser le système. Un loup du bestiaire aurait un pool �
 3. La chance suit le **palier**.
 4. Les taux sont des **pourcentages**.
 5. Le tirage est **en cascade du haut vers le bas**, et le multiplicateur s'applique à **toutes** les raretés : le plancher monte tout seul.
+6. (2026-10-16) Le butin est rangé en **catégories → tables → tirages**. N'importe quelle source peut avoir sa table sans code de tirage spécifique.
+7. (2026-10-16) **Commande de test générique** `/butin` et **roulette en coffre**. La roue en 3D est au Parking (`vision-et-roadmap.md` §7).
+
+## 8. Tester sans jouer : `/butin` (admin)
+- **`/butin liste`** : les catégories et leurs tables.
+- **`/butin simuler <catégorie> <table> [palier] [tirages]`** : par défaut 1 000 tirages, sans animation. Pour chaque tirage de la table, elle affiche le taux obtenu, la répartition des raretés réellement sorties, et l'argent (moyenne, minimum, maximum), plus la part de récompenses vides. C'est l'outil pour régler les taux, avec `/reloadconfig` entre deux essais.
+- **`/butin tirer <catégorie> <table> [palier]`** : un vrai tirage, joué avec la roulette, puis donné au joueur (argent dans le porte-monnaie, objets dans l'inventaire ; le surplus est mis de côté).
+
+## 9. La roulette (le coffre)
+- **Le résultat est tiré avant l'animation.** La roulette ne fait que le mettre en scène : elle ne peut pas fausser les chances.
+- **Dans un coffre de 3 rangées.** La rangée du milieu défile, vite puis de plus en plus lentement, et s'arrête sur la case centrale, entre deux entonnoirs. Les rangées du haut et du bas montrent la couleur de rareté de chaque colonne. Un « tic » de plus en plus aigu accompagne chaque case.
+- **Les objets qui défilent sont tirés avec les vraies chances de la table.** On voit surtout du commun, et parfois un légendaire qui passe à côté.
+- **Le déroulé** suit les tirages de la table :
+  - l'argent : un compteur qui monte avec un son de pièces ;
+  - un tirage raté : « Pas de Cercle cette fois », avec une note grave ;
+  - un Cercle ou un objet : la roulette.
+- **À l'arrêt**, les vitres prennent la couleur de la rareté obtenue, et le son grandit avec elle (simple tintement en commun, totem en légendaire, grondement en mythique).
+- **Échap passe l'animation**, et la récompense est gardée. Une déconnexion ou le début de la vague suivante l'arrêtent aussi.
+- **Dans l'arène**, la roulette s'ouvre pendant la pause des vagues de récompense. Sur une vague d'encaissement, le choix « Encaisser ou continuer » n'arrive qu'après la roulette.
+- Réglages dans `butin.json5 → roulette` :
+  - `mode` : `COFFRE` ou `AUCUNE` (résultat direct) ;
+  - `spinSteps` : le nombre de cases qui défilent ;
+  - `slowestStepTicks` : le délai entre les deux dernières cases ;
+  - `holdTicks` : le temps d'affichage de chaque résultat.
+  - Avec les réglages par défaut, une récompense dure environ 6 s.
+
+## 10. À venir : la provenance des objets
+**Le besoin** : deux donjons ne doivent pas donner accès aux mêmes armes et armures. Le contexte décide de ce qu'on peut gagner, et la rareté décide ensuite laquelle sort.
+
+**L'idée retenue** : marquer chaque objet avec sa **provenance**, comme on lui donne déjà sa rareté, par exemple `.provenance("donjon_englouti")` dans le code de l'objet.
+- Un tirage filtrerait alors par provenance : « armes de provenance `donjon_englouti` ».
+- Un nouvel objet rejoindrait tout seul les bonnes roulettes, sans liste à tenir à la main.
+- Un objet pourra avoir plusieurs provenances, ou une provenance « commune » partagée par tout le monde.
+
+**Quand** : avec le premier donjon. D'ici là, la liste `items` d'un tirage suffit pour les cas précis.

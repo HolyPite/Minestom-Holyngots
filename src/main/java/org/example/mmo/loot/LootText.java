@@ -1,0 +1,33 @@
+package org.example.mmo.loot;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.example.mmo.economy.Currency;
+import org.example.mmo.item.GameItem;
+import org.example.mmo.item.ItemRegistry;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class LootText {
+
+    private LootText() {}
+
+    /** "1 PO 20 PA, Cercle de Ruée, Os ×2" — or "rien". */
+    public static Component describe(long copper, List<String> itemIds) {
+        List<Component> parts = new ArrayList<>();
+        if (copper > 0) parts.add(Currency.formatComponent(copper));
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String id : itemIds) counts.merge(id, 1, Integer::sum);
+        counts.forEach((id, n) -> {
+            GameItem item = ItemRegistry.byId(id);
+            if (item == null) return;
+            parts.add(n > 1 ? item.displayName.append(Component.text(" ×" + n, NamedTextColor.GRAY)) : item.displayName);
+        });
+        if (parts.isEmpty()) return Component.text("rien", NamedTextColor.GRAY);
+        return Component.join(JoinConfiguration.separator(Component.text(", ", NamedTextColor.GRAY)), parts);
+    }
+}

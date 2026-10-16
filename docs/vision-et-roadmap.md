@@ -162,7 +162,7 @@ On corrige selon les retours du playtest, *puis* on **duplique le modèle** : no
 
 ## 7. Parking (bonnes idées, *pas maintenant*)
 
-Métiers et artisanat · économie entre joueurs, hôtel des ventes · PvP · réputation par faction (Imperium / Synode / Alliance) · housing · synergies de Cercles · Zones de Résonance / Distorsion (des modificateurs magiques de zone, excellente idée pour plus tard) · incantation libre (tracer un Cercle) · base de données · donjons qui grandissent si on ne les élague pas (monde persistant réactif).
+Métiers et artisanat · économie entre joueurs, hôtel des ventes · PvP · réputation par faction (Imperium / Synode / Alliance) · housing · synergies de Cercles · Zones de Résonance / Distorsion (des modificateurs magiques de zone, excellente idée pour plus tard) · incantation libre (tracer un Cercle) · base de données · donjons qui grandissent si on ne les élague pas (monde persistant réactif) · roue de butin en 3D (objets flottants qui tournent au-dessus du joueur, visible des autres — pour les gros paliers ou les boss ; la roulette en coffre passe d'abord).
 
 Une idée entre au plan seulement si elle sert un pilier **et** le jalon en cours.
 

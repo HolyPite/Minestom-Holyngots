@@ -5,6 +5,12 @@ import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
+import org.example.mmo.loot.LootTuning.Draw;
+import org.example.mmo.loot.LootTuning.DrawKind;
+import org.example.mmo.loot.LootTuning.LootTable;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,51 +18,103 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Rolls a {@link LootTuning.LootProfile} (design {@code docs/design-loot.md}): money from a formula
- * with a margin, then a Circle slot and an item slot, each with a rarity drawn top-down
- * (MYTHIC → … → UNCOMMON, else COMMON) and a random pick among the matching GameItems.
+ * Rolls a {@link LootTable} (design {@code docs/design-loot.md}): each draw, {@code count} times, first
+ * passes its {@code chance}; money then comes from a formula with a margin, a Circle or an item from a
+ * rarity drawn top-down (MYTHIC → … → UNCOMMON, else COMMON) and a random pick among the matching
+ * GameItems. The roller only says what is won — the caller decides where it goes.
  */
 public final class LootRoller {
+
+    private static final Logger LOG = LoggerFactory.getLogger(LootRoller.class);
 
     /** Rarities of random loot, best first. USELESS and UNIC are never rolled. */
     private static final Rarity[] LADDER = {Rarity.MYTHIC, Rarity.LEGENDARY, Rarity.EPIC, Rarity.RARE, Rarity.UNCOMMON, Rarity.COMMON};
 
-    public record Drop(long copper, List<String> items) {}
+    /**
+     * One launch of a draw. {@code hit} false = the draw's chance failed (or its pool is empty).
+     * {@code pool} is what could have come out — the roulette shows it. {@code draw} = index in the table.
+     */
+    public record Pull(int draw, DrawKind kind, boolean hit, long copper, @Nullable GameItem item, List<GameItem> pool) {}
+
+    public record Drop(LootTable table, int tier, List<Pull> pulls) {
+        public long copper() {
+            long sum = 0;
+            for (Pull p : pulls) sum += p.copper();
+            return sum;
+        }
+
+        public List<String> items() {
+            List<String> ids = new ArrayList<>();
+            for (Pull p : pulls) if (p.item() != null) ids.add(p.item().id);
+            return ids;
+        }
+
+        public boolean isEmpty() {
+            return copper() <= 0 && items().isEmpty();
+        }
+    }
 
     private LootRoller() {}
 
-    /** @param tier 0 for the first reward, 1 for the next one… */
-    public static Drop roll(LootTuning.LootProfile profile, int tier) {
-        ThreadLocalRandom rnd = ThreadLocalRandom.current();
-        List<String> items = new ArrayList<>();
-
-        LootTuning.Money m = profile.money;
-        double margin = Math.max(0, Math.min(1, m.margin));
-        long copper = Math.round(m.baseCopper * Math.pow(m.growthPerTier, tier) * (1 + rnd.nextDouble(-margin, margin + 1e-9)));
-
-        double luck = luck(profile, tier);
-        if (rnd.nextDouble() * 100 < profile.circleChance) {
-            String id = pick(circlePool(), rollRarity(profile, luck));
-            if (id != null) items.add(id);
+    /** Rolls {@code category > name}; null (and a warning) when the table does not exist. */
+    public static @Nullable Drop roll(String category, String name, int tier) {
+        LootTable table = LootTuning.get().table(category, name);
+        if (table == null) {
+            LOG.warn("Loot table '{} > {}' not found in butin.json5", category, name);
+            return null;
         }
-        if (rnd.nextDouble() * 100 < profile.itemChance) {
-            String id = pick(itemPool(profile), rollRarity(profile, luck));
-            if (id != null) items.add(id);
-        }
-        return new Drop(Math.max(0, copper), items);
+        return roll(table, tier);
     }
 
-    static double luck(LootTuning.LootProfile profile, int tier) {
-        List<Double> list = profile.luckByTier;
+    /** @param tier 0 for palier 1, 1 for palier 2… */
+    public static Drop roll(LootTable table, int tier) {
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        double luck = luck(table, tier);
+        List<Pull> pulls = new ArrayList<>();
+        List<Draw> draws = table.draws == null ? List.of() : table.draws;
+        for (int d = 0; d < draws.size(); d++) {
+            Draw draw = draws.get(d);
+            if (draw == null || draw.type == null) {
+                LOG.warn("Loot table draw without a valid type (ARGENT, CERCLE, OBJET) — skipped");
+                continue;
+            }
+            List<GameItem> pool = draw.type == DrawKind.ARGENT ? List.of() : pool(draw);
+            for (int i = 0; i < Math.max(1, draw.count); i++) {
+                boolean passes = rnd.nextDouble() * 100 < draw.chance;
+                if (draw.type == DrawKind.ARGENT) {
+                    long copper = passes ? money(draw.money != null ? draw.money : new LootTuning.Money(), tier) : 0;
+                    pulls.add(new Pull(d, DrawKind.ARGENT, copper > 0, copper, null, pool));
+                } else {
+                    GameItem item = passes ? sample(table, pool, luck) : null;
+                    pulls.add(new Pull(d, draw.type, item != null, 0, item, pool));
+                }
+            }
+        }
+        return new Drop(table, tier, pulls);
+    }
+
+    /** A random item of the pool with the table's rarity odds — also used to fill the roulette strip. */
+    public static @Nullable GameItem sample(LootTable table, List<GameItem> pool, double luck) {
+        return pool.isEmpty() ? null : pick(pool, rollRarity(table, luck));
+    }
+
+    public static double luck(LootTable table, int tier) {
+        List<Double> list = table.luckByTier;
         if (list == null || list.isEmpty()) return 1;
         Double v = list.get(Math.min(Math.max(0, tier), list.size() - 1));
         return v == null ? 1 : v;
     }
 
+    private static long money(LootTuning.Money m, int tier) {
+        double margin = Math.max(0, Math.min(1, m.margin));
+        double factor = 1 + ThreadLocalRandom.current().nextDouble(-margin, margin + 1e-9);
+        return Math.max(0, Math.round(m.baseCopper * Math.pow(m.growthPerTier, tier) * factor));
+    }
+
     /** Top-down cascade: the first rarity whose (chance × luck) succeeds wins; COMMON if none does. */
-    static Rarity rollRarity(LootTuning.LootProfile profile, double luck) {
+    static Rarity rollRarity(LootTable table, double luck) {
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
-        Map<Rarity, Double> chances = profile.rarityChances;
+        Map<Rarity, Double> chances = table.rarityChances;
         for (Rarity r : LADDER) {
             if (r == Rarity.COMMON) break;
             Double pct = chances == null ? null : chances.get(r);
@@ -66,22 +124,23 @@ public final class LootRoller {
     }
 
     /** Random item of {@code rarity}; an empty rarity steps down the ladder, then up if nothing is below. */
-    private static String pick(List<GameItem> pool, Rarity rarity) {
+    private static GameItem pick(List<GameItem> pool, Rarity rarity) {
         int start = indexOf(rarity);
         for (int i = start; i < LADDER.length; i++) {
-            String id = pickExact(pool, LADDER[i]);
-            if (id != null) return id;
+            GameItem item = pickExact(pool, LADDER[i]);
+            if (item != null) return item;
         }
         for (int i = start - 1; i >= 0; i--) {
-            String id = pickExact(pool, LADDER[i]);
-            if (id != null) return id;
+            GameItem item = pickExact(pool, LADDER[i]);
+            if (item != null) return item;
         }
-        return null;
+        // Only USELESS / UNIC left (possible with an explicit list): take any.
+        return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
     }
 
-    private static String pickExact(List<GameItem> pool, Rarity rarity) {
+    private static GameItem pickExact(List<GameItem> pool, Rarity rarity) {
         List<GameItem> matching = pool.stream().filter(i -> i.rarity == rarity).toList();
-        return matching.isEmpty() ? null : matching.get(ThreadLocalRandom.current().nextInt(matching.size())).id;
+        return matching.isEmpty() ? null : matching.get(ThreadLocalRandom.current().nextInt(matching.size()));
     }
 
     private static int indexOf(Rarity rarity) {
@@ -89,25 +148,39 @@ public final class LootRoller {
         return LADDER.length - 1;
     }
 
-    private static List<GameItem> circlePool() {
+    /**
+     * The items a draw can give: its explicit {@code items} list if any (any rarity, even USELESS / UNIC),
+     * else every Circle (CERCLE) or every item of {@code itemCategories} (OBJET) — minus {@code excluded}.
+     */
+    public static List<GameItem> pool(Draw draw) {
+        List<String> excluded = draw.excluded == null ? List.of() : draw.excluded;
         List<GameItem> pool = new ArrayList<>();
-        for (String id : GemRegistry.all().keySet()) {
-            GameItem item = ItemRegistry.byId(id);
-            if (item != null) pool.add(item);
+        if (draw.items != null && !draw.items.isEmpty()) {
+            for (String id : draw.items) {
+                GameItem item = ItemRegistry.byId(id);
+                if (item == null) LOG.warn("Loot table: unknown item '{}'", id);
+                else if (!excluded.contains(id)) pool.add(item);
+            }
+            return pool;
+        }
+        if (draw.type == DrawKind.CERCLE) {
+            for (String id : GemRegistry.all().keySet()) {
+                GameItem item = ItemRegistry.byId(id);
+                if (item != null && !excluded.contains(id) && rollable(item)) pool.add(item);
+            }
+        } else {
+            List<Category> categories = draw.itemCategories == null ? List.of() : draw.itemCategories;
+            for (GameItem item : ItemRegistry.all().values()) {
+                if (categories.contains(item.category) && !excluded.contains(item.id)
+                        && !GemRegistry.isGem(item.id) && rollable(item)) {
+                    pool.add(item);
+                }
+            }
         }
         return pool;
     }
 
-    private static List<GameItem> itemPool(LootTuning.LootProfile profile) {
-        List<Category> categories = profile.itemCategories == null ? List.of() : profile.itemCategories;
-        List<String> excluded = profile.excludedItems == null ? List.of() : profile.excludedItems;
-        List<GameItem> pool = new ArrayList<>();
-        for (GameItem item : ItemRegistry.all().values()) {
-            if (categories.contains(item.category) && !excluded.contains(item.id)
-                    && item.rarity != Rarity.USELESS && item.rarity != Rarity.UNIC) {
-                pool.add(item);
-            }
-        }
-        return pool;
+    private static boolean rollable(GameItem item) {
+        return item.rarity != Rarity.USELESS && item.rarity != Rarity.UNIC;
     }
 }

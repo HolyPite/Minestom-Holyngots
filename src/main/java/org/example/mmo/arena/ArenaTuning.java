@@ -71,11 +71,13 @@ public final class ArenaTuning {
 
     @Comment("""
             Le butin et l'encaissement. Argent, Cercles et objets gagnés vont dans un butin que le joueur ne touche pas avant
-            d'encaisser, et qui est perdu si la partie s'arrête avant. Le contenu se règle dans butin.json5 (profil "arene").
+            d'encaisser, et qui est perdu si la partie s'arrête avant. Le contenu se règle dans butin.json5 (catégorie "arene").
             Calendrier d'une étape : première vague, puis toutes les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).""")
     public Loot loot = new Loot();
 
     public static final class Loot {
+        @Comment("Table tirée à chaque vague de récompense, dans butin.json5 > categories > arene (palier 1 = première récompense).")
+        public String table = "vague";
         @Comment("Première vague qui remplit le butin (0 = jamais).")
         public int rewardFirstWave = 3;
         @Comment("Puis toutes les N vagues (0 = seulement la première).")

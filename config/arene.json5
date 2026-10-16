@@ -37,6 +37,7 @@
     "idlePhase": "CREPUSCULE",
     // Durée du glissement du ciel vers le moment suivant, pendant la pause (secondes, 0 = instantané). Garde-la plus courte que la pause.
     "transitionSeconds": 3.0,
+
     // Quelles lumières sont allumées à quel moment. "blocks" = id de bloc, * accepté (minecraft:*candle = toutes les bougies).
     // Seuls les blocs qui ont un état allumé/éteint comptent : lampe à redstone, bougie, feu de camp, fourneau, torche de redstone...
     // Les autres sources (lanternes, torches, glowstone) restent toujours allumées. Un bloc allumable sans règle n'est pas touché.
@@ -65,6 +66,7 @@
       }
     ]
   },
+
   // Les vagues de base, jouées dans l'ordre puis en boucle ("mob" = id d'archétype, comme pour /spawnmob).
   "waves": [
     {
@@ -128,9 +130,11 @@
   "pauseHealRatio": 0.25,
 
   // Le butin et l'encaissement. Argent, Cercles et objets gagnés vont dans un butin que le joueur ne touche pas avant
-  // d'encaisser, et qui est perdu si la partie s'arrête avant. Le contenu se règle dans butin.json5 (profil "arene").
+  // d'encaisser, et qui est perdu si la partie s'arrête avant. Le contenu se règle dans butin.json5 (catégorie "arene").
   // Calendrier d'une étape : première vague, puis toutes les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).
   "loot": {
+    // Table tirée à chaque vague de récompense, dans butin.json5 > categories > arene (palier 1 = première récompense).
+    "table": "vague",
     // Première vague qui remplit le butin (0 = jamais).
     "rewardFirstWave": 3,
     // Puis toutes les N vagues (0 = seulement la première).

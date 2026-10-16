@@ -41,7 +41,7 @@ import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobMetadataKeys;
 import org.example.mmo.mob.MobRegistry;
 import org.example.mmo.loot.LootRoller;
-import org.example.mmo.loot.LootTuning;
+import org.example.mmo.loot.LootRoulette;
 import org.example.mmo.player.data.PendingItemService;
 import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.teleport.TeleportUtils;
@@ -65,7 +65,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code /arene start}; whoever is in the gallery drops into the pit. A death sends you back to the
  * gallery until the next wave; the run ends when nobody is left in the pit.
  *
- * <p>Loot (money, Circles, items rolled by {@link LootRoller} from {@code butin.json5 -> arene}) goes into a per-player pot, lost if the run ends before it is cashed out. On cash-out
+ * <p>Loot (money, Circles, items rolled by {@link LootRoller} from {@code butin.json5 -> categories.arene}, shown by
+ * {@link LootRoulette}) goes into a per-player pot, lost if the run ends before it is cashed out. On cash-out
  * waves ({@code arene.json5 -> loot}) every fighter with a pot gets a choice dialog: cash out and
  * leave the pit, or keep going.</p>
  */
@@ -236,6 +237,7 @@ public final class ArenaService {
             return;
         }
         closeOffers();
+        online(roster).forEach(LootRoulette::skip);
         ArenaTuning.Wave base = t.waves.get((n - 1) % t.waves.size());
         int cycle = (n - 1) / t.waves.size();
         double factor = (1 + t.cycleGrowth * cycle) * (1 + t.extraPlayerBonus * Math.max(0, fighters.size() - 1));
@@ -284,18 +286,20 @@ public final class ArenaService {
         }
 
         boolean reward = t.loot.isRewardWave(wave);
-        for (Player p : online(fighters)) {
-            SouffleService.refund(p, SouffleService.max(p));
-            HealthUtils.heal(p, HealthUtils.resolveMaxHealth(p) * t.pauseHealRatio);
-            if (reward) addToPot(p);
-        }
-
         boolean cashOutWave = t.loot.isCashOutWave(wave);
         nextWaveAtMs = System.currentTimeMillis() + (cashOutWave ? t.loot.cashOutPauseSeconds : t.pauseSeconds) * 1000L;
         lastAnnouncedSecond = -1;
         state = State.PAUSE;
         dayCycle.set(dayCycle.phase().next(), true);
-        if (cashOutWave) offerCashOut();
+        long token = ++offerToken;
+        for (Player p : online(fighters)) {
+            SouffleService.refund(p, SouffleService.max(p));
+            HealthUtils.heal(p, HealthUtils.resolveMaxHealth(p) * t.pauseHealRatio);
+            // The choice comes after the roulette, so the dialog never covers it.
+            Runnable offer = cashOutWave ? () -> offerCashOut(p, token) : () -> {};
+            if (reward) addToPot(p, offer);
+            else offer.run();
+        }
     }
 
     /* ------------------------------------------------------------------ */
@@ -309,25 +313,35 @@ public final class ArenaService {
         return tier;
     }
 
-    private static void addToPot(Player player) {
-        ArenaPot won = ArenaPot.of(LootRoller.roll(LootTuning.get().arene, rewardTier(wave)));
-        if (won.isEmpty()) return;
+    /** Rolls the reward into the pot right away, then stages it with the roulette and runs {@code then}. */
+    private static void addToPot(Player player, Runnable then) {
+        int tier = rewardTier(wave);
+        LootRoller.Drop drop = LootRoller.roll("arene", ArenaTuning.get().loot.table, tier);
+        if (drop == null || drop.isEmpty()) {
+            then.run();
+            return;
+        }
+        ArenaPot won = ArenaPot.of(drop);
         ArenaPot pot = pots.computeIfAbsent(player.getUuid(), u -> new ArenaPot());
         pot.add(won);
-        player.sendMessage(Component.text("Mis dans ton butin : ", NamedTextColor.GOLD).append(won.describe())
-                .append(Component.newline())
-                .append(Component.text("Butin en jeu : ", NamedTextColor.GRAY)).append(pot.describe())
-                .append(Component.text(" — tu ne le touches qu'en encaissant.", NamedTextColor.GRAY)));
+        Component title = Component.text("Butin — vague " + wave + " (palier " + (tier + 1) + ")");
+        LootRoulette.play(player, title, drop, () -> {
+            if (!player.isOnline()) return;
+            player.sendMessage(Component.text("Mis dans ton butin : ", NamedTextColor.GOLD).append(won.describe())
+                    .append(Component.newline())
+                    .append(Component.text("Butin en jeu : ", NamedTextColor.GRAY)).append(pot.describe())
+                    .append(Component.text(" — tu ne le touches qu'en encaissant.", NamedTextColor.GRAY)));
+            then.run();
+        });
     }
 
-    private static void offerCashOut() {
-        long token = ++offerToken;
-        for (Player p : online(fighters)) {
-            ArenaPot pot = pots.get(p.getUuid());
-            if (pot == null || pot.isEmpty()) continue;
-            offers.add(p.getUuid());
-            p.showDialog(cashOutDialog(pot, token));
-        }
+    /** No-op once the pause is over (token changed) or the player left the pit. */
+    private static void offerCashOut(Player p, long token) {
+        if (state != State.PAUSE || token != offerToken || !p.isOnline() || !fighters.contains(p.getUuid())) return;
+        ArenaPot pot = pots.get(p.getUuid());
+        if (pot == null || pot.isEmpty()) return;
+        offers.add(p.getUuid());
+        p.showDialog(cashOutDialog(pot, token));
     }
 
     private static Dialog cashOutDialog(ArenaPot pot, long token) {
@@ -424,6 +438,7 @@ public final class ArenaService {
         int cleared = state == State.PAUSE ? wave : Math.max(0, wave - 1);
         state = State.IDLE;
         closeOffers();
+        online(roster).forEach(LootRoulette::skip);
         dayCycle.set(ArenaTuning.get().dayCycle.idlePhase, true);
         for (LivingEntity mob : aliveMobs()) {
             GameContext.get().mobSpawnService().remove(mob.getUuid());

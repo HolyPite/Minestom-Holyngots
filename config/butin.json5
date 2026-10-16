@@ -1,49 +1,84 @@
 // Le butin par rareté (fiche docs/design-loot.md). Modifie, sauvegarde, puis /reloadconfig.
+// Teste une table sans jouer : /butin simuler <catégorie> <table> [palier] [tirages], /butin tirer <catégorie> <table> [palier].
 // Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
 {
-  // Butin de l'arène, tiré à chaque vague de récompense (palier 1 = première vague de récompense).
-  "arene": {
-    // La monnaie : base × croissance^palier, à plus ou moins la marge.
-    "money": {
-      // Montant au premier palier, en pièces de cuivre (100 PC = 1 PA, 10 000 PC = 1 PO).
-      "baseCopper": 3000,
-      // Multiplicateur à chaque palier (1.4 = +40 % par palier, cumulé).
-      "growthPerTier": 1.4,
-      // Incertitude : 0.25 = le montant varie de -25 % à +25 %.
-      "margin": 0.25
-    },
-    // Chance (en %) d'obtenir un Cercle à chaque tirage.
-    "circleChance": 30.0,
-    // Chance (en %) d'obtenir un objet à chaque tirage.
-    "itemChance": 60.0,
-    // Chances de rareté (en %), tirées en cascade du haut vers le bas : MYTHIC, puis LEGENDARY, EPIC, RARE, UNCOMMON.
-    // La première qui réussit l'emporte ; si aucune ne passe, c'est COMMON. Toutes sont multipliées par la chance du palier :
-    // quand UNCOMMON dépasse 100 %, il devient le plancher, puis RARE, etc.
-    "rarityChances": {
-      "MYTHIC": 0.005,
-      "LEGENDARY": 0.05,
-      "EPIC": 0.5,
-      "RARE": 5.0,
-      "UNCOMMON": 25.0
-    },
-    // Multiplicateur de chance par palier (1er, 2e, 3e...). Au-delà de la liste, la dernière valeur est gardée.
-    "luckByTier": [
-      1.0,
-      1.5,
-      3.0,
-      5.0,
-      8.0
-    ],
-    // Catégories d'objets qui peuvent tomber (MATERIAL, AMMO, WEAPON, ARMOR, RESOURCE, MISC...).
-    "itemCategories": [
-      "MATERIAL",
-      "AMMO",
-      "WEAPON",
-      "ARMOR"
-    ],
-    // Objets exclus à la main (ids, comme pour /giveitem).
-    "excludedItems": [
-      "admin_slayer"
-    ]
+  // La roulette qui montre les possibilités puis le résultat. Échap la passe, la récompense est gardée.
+  "roulette": {
+    // COFFRE = roulette animée dans un coffre à chaque récompense ; AUCUNE = résultat direct.
+    "mode": "COFFRE",
+    // Nombre de cases qui défilent avant l'arrêt.
+    "spinSteps": 24,
+    // Délai (en ticks, 20 = 1 s) entre les deux dernières cases : le défilement ralentit jusque-là.
+    "slowestStepTicks": 6,
+    // Temps (en ticks) pendant lequel chaque résultat reste affiché.
+    "holdTicks": 20
+  },
+
+  // Les tables, rangées par catégorie (qui s'en sert) puis par nom. Ajoute une table ici, /reloadconfig,
+  // et elle est tout de suite testable avec /butin simuler. "arene" > "vague" = le butin des vagues de récompense.
+  "categories": {
+    "arene": {
+      "vague": {
+        // Chances de rareté (en %), tirées en cascade du haut vers le bas : MYTHIC, puis LEGENDARY, EPIC, RARE, UNCOMMON.
+        // La première qui réussit l'emporte ; si aucune ne passe, c'est COMMON. Toutes sont multipliées par la chance du palier :
+        // quand UNCOMMON dépasse 100 %, il devient le plancher, puis RARE, etc.
+        "rarityChances": {
+          "MYTHIC": 0.005,
+          "LEGENDARY": 0.05,
+          "EPIC": 0.5,
+          "RARE": 5.0,
+          "UNCOMMON": 25.0
+        },
+        // Multiplicateur de chance par palier (1er, 2e, 3e...). Au-delà de la liste, la dernière valeur est gardée.
+        "luckByTier": [
+          1.0,
+          1.5,
+          3.0,
+          5.0,
+          8.0
+        ],
+
+        // Les tirages de la table, lancés l'un après l'autre.
+        "draws": [
+          {
+            // ARGENT, CERCLE ou OBJET.
+            "type": "ARGENT",
+            // Chance (en %) que ce tirage donne quelque chose (100 = garanti).
+            "chance": 100.0,
+            // Nombre de fois que ce tirage est lancé.
+            "count": 1,
+
+            // ARGENT seulement : base × croissance^palier, à plus ou moins la marge.
+            "money": {
+              // Montant au premier palier, en pièces de cuivre (100 PC = 1 PA, 10 000 PC = 1 PO).
+              "baseCopper": 3000,
+              // Multiplicateur à chaque palier (1.4 = +40 % par palier, cumulé).
+              "growthPerTier": 1.4,
+              // Incertitude : 0.25 = le montant varie de -25 % à +25 %.
+              "margin": 0.25
+            }
+          },
+          {
+            "type": "CERCLE",
+            "chance": 30.0,
+            "count": 1
+          },
+          {
+            "type": "OBJET",
+            "chance": 60.0,
+            "count": 1,
+            "itemCategories": [
+              "MATERIAL",
+              "AMMO",
+              "WEAPON",
+              "ARMOR"
+            ],
+            "excluded": [
+              "admin_slayer"
+            ]
+          }
+        ]
+      }
+    }
   }
 }

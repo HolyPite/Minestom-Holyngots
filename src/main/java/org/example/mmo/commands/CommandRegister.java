@@ -28,5 +28,6 @@ public final class CommandRegister {
         commands.register(adminOnly(new CurrencyCommand()));
         commands.register(adminOnly(new DropItemCommand()));
         commands.register(adminOnly(new ReloadConfigCommand()));
+        commands.register(adminOnly(new LootCommand()));
     }
 }
