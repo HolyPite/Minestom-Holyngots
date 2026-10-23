@@ -62,6 +62,21 @@ public final class ConfigService {
         return errors;
     }
 
+    /**
+     * Writes a registered file from its live POJO (for values changed in game, e.g. dungeon rooms).
+     * @return null on success, else the error message
+     */
+    public static String save(String fileName, Object value) {
+        try {
+            Files.createDirectories(DIR);
+            Files.writeString(DIR.resolve(fileName), CommentedJsonWriter.write(value, GSON));
+            return null;
+        } catch (IOException | RuntimeException | IllegalAccessException e) {
+            LOG.error("Could not save {}", fileName, e);
+            return fileName + " : " + e.getMessage();
+        }
+    }
+
     public static List<String> fileNames() {
         return ENTRIES.keySet().stream().sorted().toList();
     }

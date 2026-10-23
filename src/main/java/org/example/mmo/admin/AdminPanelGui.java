@@ -11,6 +11,7 @@ import net.minestom.server.inventory.Inventory;
 import net.minestom.server.inventory.InventoryType;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
+import org.example.mmo.dungeon.RoomVisualizer;
 import org.example.utils.TextStyles;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public final class AdminPanelGui {
     private static final int SLOT_VANISH = 3;
     private static final int SLOT_ZONES = 5;
     private static final int SLOT_AI = 6;
+    private static final int SLOT_ROOMS = 7;
 
     private static final ItemStack FILLER = ItemStack.of(Material.BLACK_STAINED_GLASS_PANE)
             .withCustomName(Component.empty());
@@ -46,6 +48,7 @@ public final class AdminPanelGui {
                 case SLOT_VANISH -> AdminToggleService.setVanish(player, !AdminToggleService.isVanished(player));
                 case SLOT_ZONES -> AdminToggleService.setShowZones(player, !AdminToggleService.isShowingZones(player));
                 case SLOT_AI -> AdminToggleService.setShowAi(player, !AdminToggleService.isShowingAi(player));
+                case SLOT_ROOMS -> RoomVisualizer.set(player, !RoomVisualizer.isOn(player));
                 default -> { return; }
             }
             refresh(inv, player);
@@ -77,6 +80,11 @@ public final class AdminPanelGui {
                 "Visu IA / pathfinding",
                 "Affiche les chemins, la destination et la cible des mobs.",
                 AdminToggleService.isShowingAi(player)));
+        inv.setItemStack(SLOT_ROOMS, toggleItem(
+                Material.JIGSAW,
+                "Visu salles de donjon",
+                "Dans un monde de construction : boîtes, portes et noms des salles (aussi /donjon salle visu).",
+                RoomVisualizer.isOn(player)));
 
         for (int i = 0; i < inv.getSize(); i++) {
             if (inv.getItemStack(i).isAir()) inv.setItemStack(i, FILLER);

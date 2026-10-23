@@ -93,7 +93,9 @@ On le fait sur le serveur, avec un outil admin, sans écrire de coordonnées à 
 **Une salle se modifie sans la redéclarer** :
 - `/donjon salle modifier <nom>` remplace sa boîte par la sélection en cours (après un nouveau `coin1` / `coin2`) ;
 - `/donjon salle renommer <nom> <nouveau>`, `/donjon salle type <nom> <TYPE>`, `/donjon salle retirer <nom>` ;
-- `/donjon salle liste`, et `/donjon salle aller <nom>` pour t'y téléporter.
+- `/donjon salle liste`, et `/donjon salle aller <nom>` pour t'y téléporter ;
+- `/donjon salle verifier [nom]` relit les portes et les panneaux d'une salle (ou de toutes) et signale ce qui cloche : Jigsaw pas sur le bord, salle sans porte, `MUR` sans exactement un Jigsaw, chevauchement.
+- **Viser un coin** : `coin1` / `coin2` prennent le bloc que tu regardes (à 8 blocs au plus), sinon le bloc sous tes pieds.
 
 **Le fichier `config/donjons.json5`** (un bloc par donjon) ne garde que le **nom, le type et la boîte** de chaque salle, et il reste modifiable à la main. Les **portes et les panneaux ne sont pas enregistrés** : ils sont relus dans le monde de construction au démarrage et à chaque `/donjon recharger`. Tu peux donc déplacer une porte, ajouter un panneau ou retoucher le décor : rien n'est à redéclarer. Seul un changement de taille de la boîte passe par `modifier`.
 
@@ -211,7 +213,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 
 ## 7. Ordre de construction (tâches du jalon 2)
 1. ✅ *(2026-10-23)* **Le run en instance** : `/donjon entrer|rejoindre|quitter|liste`, `/donjon construire|recharger` (admin), le chargement du monde de construction en lecture seule, **une seule salle copiée** (la première `GUEULE` de `donjons.json5`, déclarée à la main en attendant l'outil, sinon une salle d'essai générée), la mort (retour à la Gueule, `groupWipe` = `ECHEC` ou `GUEULE`), le vide (ramené à la Gueule), la sortie et la fermeture.
-2. **L'outil de salles** : `/donjon salle …`, « Visu salles », la détection des Jigsaw et des panneaux.
+2. ✅ *(2026-10-23)* **L'outil de salles** : `/donjon salle coin1|coin2|ajouter|modifier|renommer|type|retirer|liste|aller|verifier|visu`, « Visu salles » (aussi dans le panneau admin), la détection des Jigsaw (orientation, étiquette, bien placés ou non) et des panneaux, le contrôle des chevauchements. Les salles s'enregistrent dans `donjons.json5` dès la commande.
 3. **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles.
 4. **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5`, sources (Poche d'Ichon) et Slime.
 5. **Le Gardien** et le butin du Cœur. Puis les symbiotes-pièges (Claqueur, Bulbe Aigre).

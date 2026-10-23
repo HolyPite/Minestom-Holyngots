@@ -8,6 +8,7 @@ import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.timer.Task;
 import net.minestom.server.timer.TaskSchedule;
+import org.example.mmo.dungeon.RoomVisualizer;
 import org.example.mmo.mob.zone.MobSpawningZoneService;
 
 import java.util.Set;
@@ -74,6 +75,7 @@ public final class AdminToggleService {
         setVanish(p, false);
         setShowZones(p, false);
         setShowAi(p, false);
+        RoomVisualizer.set(p, false);
     }
 
     public static boolean isGod(Player p) { return GOD.contains(p.getUuid()); }

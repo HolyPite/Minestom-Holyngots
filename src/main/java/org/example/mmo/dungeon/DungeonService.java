@@ -82,6 +82,15 @@ public final class DungeonService {
             loading.remove(e.getPlayer().getUuid());
         });
         MinecraftServer.getSchedulerManager().buildTask(DungeonService::tick).repeat(TaskSchedule.tick(10)).schedule();
+        RoomTool.init();
+        RoomVisualizer.init();
+    }
+
+    /** Id of the dungeon whose build world this is, or null. */
+    static String dungeonAt(Instance instance) {
+        if (instance == null) return null;
+        for (var e : builds.entrySet()) if (e.getValue() == instance) return e.getKey();
+        return null;
     }
 
     /* ------------------------------------------------------------------ */
@@ -185,10 +194,13 @@ public final class DungeonService {
                 continue;
             }
             builds.remove(entry.getKey());
+            RoomTool.forget(world);
             registry.unregisterRuntimeInstance(world);
             MinecraftServer.getInstanceManager().unregisterInstance(world);
             dropped++;
         }
+        // Rooms of an occupied world are scanned again too: doors and signs may have moved.
+        builds.values().forEach(RoomTool::forget);
         sender.sendMessage(Component.text(dropped + " monde(s) de construction relu(s) au prochain usage"
                 + (kept > 0 ? ", " + kept + " gardé(s) car occupé(s) (sors-en puis recommence)" : "") + ".", NamedTextColor.GREEN));
     }

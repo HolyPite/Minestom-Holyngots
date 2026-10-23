@@ -31,6 +31,9 @@
 - [ ] **Mort en groupe** : un joueur tombe et revient à la Gueule ; tout le groupe à terre = tout le monde ressort (`groupWipe` = `ECHEC`).
 - [ ] **`/donjon rejoindre`** à deux, puis fermeture du run 30 s après le départ du dernier.
 - [ ] **Déconnexion dans un run** : on se reconnecte à sa dernière position dans le monde, sans perdre son inventaire.
+- [ ] **L'outil de salles** dans un vrai monde de construction : `coin1`/`coin2` en visant, `ajouter`, `modifier`, `renommer`, `type`, `retirer`, `aller` ; `donjons.json5` bien réécrit.
+- [ ] **Détection des Jigsaw et des panneaux** : orientation lue (côtés, haut, bas), étiquette du champ « nom », texte des panneaux (format des panneaux de la 26.2).
+- [ ] **Visu salles** : arêtes visibles jusqu'à 64 blocs, couleurs par type, portes vertes/rouges avec flèche, sélection en blanc, chevauchements en flammes, noms flottants, barre d'action dans une salle ; pas de ralentissement avec beaucoup de salles.
 
 ## Combat — à régler dans l'arène
 - [ ] **Souffle et esquive** (`combat.json5`) : coûts, régénération, épuisement, esquive parfaite.
