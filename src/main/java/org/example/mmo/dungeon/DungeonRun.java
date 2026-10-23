@@ -33,6 +33,8 @@ final class DungeonRun {
     final List<Placement> placements;
     final Map<Vec, Block> fills;
     final long seed;
+    /** Floor of the lowest room: falling far below it means a door open on the void. */
+    final int lowestY;
     final Set<UUID> players = ConcurrentHashMap.newKeySet();   // everyone who entered this run
     volatile long emptySinceMs = -1;
     volatile boolean failed;
@@ -43,6 +45,7 @@ final class DungeonRun {
         this.placements = List.copyOf(placements);
         this.fills = Map.copyOf(fills);
         this.seed = seed;
+        this.lowestY = placements.stream().mapToInt(p -> p.at().blockY()).min().orElse(ORIGIN.blockY());
         Placement first = placements.getFirst();
         this.arrival = first.room().arrival().add(first.at());
         this.instance = MinecraftServer.getInstanceManager().createInstanceContainer();

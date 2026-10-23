@@ -31,7 +31,8 @@ Le générateur suit l'anatomie du lore. Chaque salle construite porte un **type
 |---|---|---|
 | `GUEULE` | L'entrée, où l'on arrive et où l'on revient après une mort | 1, au début |
 | `COULOIR` | Un passage sinueux, avec peu de place pour combattre | Plusieurs, entre deux salles |
-| `PUITS` | Un couloir vertical : une porte au plafond, une au sol. On s'enfonce vers le Cœur | Quelques-uns, toujours en descente depuis la Gueule |
+| `PUITS` | Un couloir vertical : une porte au plafond, une au sol. Une chute à sens unique : on s'enfonce vers le Cœur | Quelques-uns, **sur le chemin principal seulement** |
+| `ESCALIER` | Un passage vertical qu'on peut remonter (échelle, échafaudage, escalier en colimaçon) : on y entre par le plafond et on en ressort sur les côtés, en bas | Partout ; **seul passage vertical permis sur une branche** |
 | `CARREFOUR` | Une salle à 3 sorties ou plus, qui crée les embranchements | Quelques-uns |
 | `SALLE` | Une salle de combat ou de découverte (chrysalides, coffre) | Plusieurs |
 | `CUVE` | La Cuve à Ichon : des slimes y naissent sans arrêt | 0 ou 1, toujours sur une branche latérale |
@@ -123,7 +124,8 @@ Les particules sont envoyées en « longue distance », sinon le client les coup
   - **Jigsaw dans le sol, tourné vers le bas** = « porte qui descend ».
   - **Jigsaw au plafond, tourné vers le haut** = « porte d'arrivée », par où l'on tombe.
   - Un Jigsaw tourné vers le haut ne se raccorde qu'à un Jigsaw tourné vers le bas, juste au-dessus. Un Jigsaw tourné vers un côté reste une porte normale, même s'il est posé dans le sol.
-- **Le sens est imposé** : en partant de la Gueule, on ne fait que **descendre**. Un puits peut donc être une simple chute sans échelle : on ne remonte jamais par là, et après une mort on repart de la Gueule.
+- **Le sens est imposé** : en partant de la Gueule, on ne fait que **descendre**. Sur le chemin principal, un puits peut donc être une simple chute sans échelle : on ne remonte jamais par là, et après une mort on repart de la Gueule.
+- **Sur une branche, on doit pouvoir faire demi-tour** (revu le 2026-10-24) : une branche finit en cul-de-sac. Le `PUITS` y est donc interdit, et **toute descente sur une branche mène à un `ESCALIER`**, y compris une trappe dans le sol d'une salle. L'escalier porte la remontée : on y entre par le plafond, et ses autres portes sont sur les côtés, en bas. Sans escalier construit, les branches restent à plat.
 - **Pas de dégâts de chute** dans le jeu pour l'instant (Minestom n'en a pas). Une chute de 30 blocs ne coûte rien. Si on en ajoute un jour, il faudra de l'eau en bas des puits.
 - Une salle normale peut aussi avoir une porte au sol ou au plafond : une trappe dans une salle qui descend vers la suivante, sans passer par un `PUITS`.
 
@@ -165,6 +167,7 @@ Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]
 3. Il construit le chemin principal jusqu'au Cœur, puis les branches.
 4. Il mure les portes restées libres.
 5. **Si la génération échoue** (pas de place, pas de salle compatible), il recommence avec une autre graine. Au bout de N échecs, il prévient dans la console, ce qui veut dire qu'il manque des salles ou des portes.
+- **Le vide** : un joueur qui tombe à plus de `voidFallDepth` blocs sous la salle la plus basse du run est ramené à la Gueule.
 - **La graine du run** est affichée aux admins : on peut rejouer exactement le même donjon (`/donjon entrer caverne <taille> <graine>`) pour corriger un bug de salle.
 - **Pas de rotation des salles en v1** : tu mets des portes sur plusieurs côtés. La rotation est au Parking (`vision-et-roadmap.md` §7).
 - **Une salle évite de se répéter** dans un même run tant qu'il en reste d'autres du même type.
@@ -230,7 +233,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 
 **Le donjon d'essai** (`/donjon entrer test`, `/donjon construire test`) : `worlds/donjon_test`, généré par `TestWorldGenerator` (voir CLAUDE.md). Ce sont 19 cubes de béton ouverts (arêtes et sol), une couleur par type : Gueule vert clair, couloirs gris clair, puits cyan, carrefours jaunes, salles bleu clair, Cuve magenta, Estomac orange, Cœur rouge, `MUR` marron (pleins, un par direction). Il a des portes sur les côtés, une chaîne `salle_trappe` → `puits` → `salle_fond` en vertical, et des panneaux d'exemple (`[mob]`, `[coffre]`, `[source]`, `[piege]`, `[gardien]`). Il sert à tester le générateur et les marqueurs sans construire.
 
-Ce que tu construis, en parallèle : `worlds/donjon_caverne/` avec une Gueule, 3 ou 4 couloirs, 1 ou 2 puits, 2 carrefours, 4 ou 5 salles, un Cœur, et 2 ou 3 `MUR`. Ça fait 15 à 20 pièces, soit une soirée ou deux : assez pour un donjon `PETIT` ou `MOYEN`.
+Ce que tu construis, en parallèle : `worlds/donjon_caverne/` avec une Gueule, 3 ou 4 couloirs, 1 ou 2 puits, 1 escalier, 2 carrefours, 4 ou 5 salles, un Cœur, et 2 ou 3 `MUR`. Ça fait 15 à 20 pièces, soit une soirée ou deux : assez pour un donjon `PETIT` ou `MOYEN`.
 
 ## 8. Questions encore ouvertes
 - **Les durées par taille** (§4) : à caler quand il y aura assez de salles construites pour faire des runs.

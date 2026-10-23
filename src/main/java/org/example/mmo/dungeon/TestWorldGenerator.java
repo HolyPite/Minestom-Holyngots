@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 
 /**
  * Dev tool: writes the test dungeon {@code worlds/donjon_test} — one open concrete cube per room
- * (edges + floor, one colour per type; the PUITS has no floor and a floor door opens a 3×3 hole), Jigsaw doors and marker signs — and declares its rooms as the
+ * (edges + floor, one colour per type; the PUITS has no floor, the ESCALIER (entered from above, exits on its sides at the bottom) a scaffolding column, a floor door opens a 3×3 hole), Jigsaw doors and marker signs — and declares its rooms as the
  * {@code test} dungeon in {@code donjons.json5}. Run with the server stopped:
  * {@code java -cp build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar org.example.mmo.dungeon.TestWorldGenerator}.
  */
@@ -129,6 +129,10 @@ public final class TestWorldGenerator {
                 }
             }
         }
+        if (s.type() == RoomType.ESCALIER) {
+            // A scaffolding column beside the holes: climb it to go back up.
+            for (int y = 1; y < s.sy(); y++) world.setBlock(ox + s.sx() / 2 + 1, oy + y, oz + s.sz() / 2, Block.SCAFFOLDING);
+        }
         for (Facing f : s.doors()) {
             int cx = s.sx() / 2, cz = s.sz() / 2;
             int[] p = switch (f) {
@@ -182,6 +186,7 @@ public final class TestWorldGenerator {
             case GUEULE -> Block.LIME_CONCRETE;
             case COULOIR -> Block.LIGHT_GRAY_CONCRETE;
             case PUITS -> Block.CYAN_CONCRETE;
+            case ESCALIER -> Block.BLUE_CONCRETE;
             case CARREFOUR -> Block.YELLOW_CONCRETE;
             case SALLE -> Block.LIGHT_BLUE_CONCRETE;
             case CUVE -> Block.MAGENTA_CONCRETE;
@@ -208,6 +213,8 @@ public final class TestWorldGenerator {
                         List.of(List.of("[coffre]", "caverne_salle"))),
                 new Spec("salle_trappe", RoomType.SALLE, 9, 6, 9, List.of(W, D), List.of()),
                 new Spec("puits", RoomType.PUITS, 5, 12, 5, List.of(U, D), List.of()),
+                new Spec("escalier", RoomType.ESCALIER, 5, 12, 5, List.of(U, S, E), List.of()),
+                new Spec("salle_trappe_2", RoomType.SALLE, 9, 6, 9, List.of(N, E, D), List.of()),
                 new Spec("salle_fond", RoomType.SALLE, 9, 6, 9, List.of(U, E), List.of()),
                 new Spec("cuve", RoomType.CUVE, 9, 5, 9, List.of(N),
                         List.of(List.of("[source]", "poche_ichon", "nom cuve1"), List.of("[mob]", "slime 1", "repete 5s max 8", "source cuve1"))),

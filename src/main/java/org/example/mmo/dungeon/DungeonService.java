@@ -362,7 +362,7 @@ public final class DungeonService {
                 continue;
             }
             run.emptySinceMs = -1;
-            double floor = run.arrival.y() - Math.max(4, t.voidFallDepth);
+            double floor = run.lowestY - Math.max(4, t.voidFallDepth);
             for (Player p : run.instance.getPlayers()) {
                 if (p.getPosition().y() < floor && !PlayerDeathService.isDying(p)) {
                     p.teleport(run.arrival);

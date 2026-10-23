@@ -213,6 +213,7 @@ public final class RoomVisualizer {
             case GUEULE -> 0x55FF55;
             case COULOIR -> 0xAAAAAA;
             case PUITS -> 0x00AAAA;
+            case ESCALIER -> 0x3355DD;
             case CARREFOUR -> 0xFFFF55;
             case SALLE -> 0x5599FF;
             case CUVE -> 0xFF55FF;

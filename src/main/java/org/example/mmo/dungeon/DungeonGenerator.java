@@ -34,8 +34,9 @@ import java.util.Set;
  *   <li>free doors that happen to face each other are joined (a loop), the others get a {@code MUR}, or are
  *       filled with the wall block when none fits.</li>
  * </ol>
- * From the Gueule one only goes down: a door pointing up is never followed. The same seed and rooms give
- * the same dungeon.
+ * From the Gueule one only goes down: a door pointing up is never followed. A {@code PUITS} (one-way drop) is
+ * only used on the main path; on a branch, a way down always leads to an {@code ESCALIER} (two-way), so a dead
+ * end never traps the player. The same seed and rooms give the same dungeon.
  */
 final class DungeonGenerator {
 
@@ -72,7 +73,7 @@ final class DungeonGenerator {
     }
 
     private static final int MIN_Y = -60, MAX_Y = 300, FILL_LIMIT = 512;
-    private static final Set<RoomType> PATH_TYPES = Set.of(RoomType.COULOIR, RoomType.PUITS, RoomType.CARREFOUR, RoomType.SALLE);
+    private static final Set<RoomType> PATH_TYPES = Set.of(RoomType.COULOIR, RoomType.PUITS, RoomType.ESCALIER, RoomType.CARREFOUR, RoomType.SALLE);
     private static final Map<RoomType, Integer> MAX_PER_RUN = Map.of(RoomType.GUEULE, 1, RoomType.COEUR, 1, RoomType.CUVE, 1, RoomType.ESTOMAC, 1);
 
     private final List<RoomTemplate> templates;
@@ -164,7 +165,8 @@ final class DungeonGenerator {
 
         /** Rhythm: after a corridor, rather a room; after a room, rather a corridor. */
         List<RoomType> pathTypes(Placed previous) {
-            boolean narrow = previous != null && (previous.template.type() == RoomType.COULOIR || previous.template.type() == RoomType.PUITS);
+            boolean narrow = previous != null && (previous.template.type() == RoomType.COULOIR || previous.template.type() == RoomType.PUITS
+                    || previous.template.type() == RoomType.ESCALIER);
             List<RoomType> order = new ArrayList<>();
             for (RoomType t : PATH_TYPES) {
                 int weight = narrow ? (t == RoomType.SALLE ? 3 : t == RoomType.CARREFOUR ? 2 : 1)
@@ -190,6 +192,8 @@ final class DungeonGenerator {
                     Vec target = source.doorPos(exit).add(out.facing().dx, out.facing().dy, out.facing().dz);
                     for (RoomType type : types) {
                         if (perType.getOrDefault(type, 0) >= MAX_PER_RUN.getOrDefault(type, Integer.MAX_VALUE)) continue;
+                        // Off the main path the player must be able to come back: a way down leads to a stair.
+                        if (role == Role.BRANCH && (type == RoomType.PUITS || out.facing() == Facing.DOWN && type != RoomType.ESCALIER)) continue;
                         for (RoomTemplate t : ordered(byType.getOrDefault(type, List.of()))) {
                             List<Integer> entries = new ArrayList<>();
                             for (int j = 0; j < t.doors().size(); j++) if (out.fits(t.doors().get(j))) entries.add(j);

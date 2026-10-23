@@ -25,7 +25,7 @@ public final class DungeonTuning {
     private static final Logger LOG = LoggerFactory.getLogger(DungeonTuning.class);
 
     /** Room types from the dungeon anatomy (design §1). */
-    public enum RoomType { GUEULE, COULOIR, PUITS, CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR, MUR }
+    public enum RoomType { GUEULE, COULOIR, PUITS, ESCALIER, CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR, MUR }
 
     /** What happens when every player of a run is down at the same time. */
     public enum GroupWipe { ECHEC, GUEULE }
@@ -72,7 +72,7 @@ public final class DungeonTuning {
     public static final class Room {
         @Comment("Nom de la salle (unique dans le donjon).")
         public String name = "salle";
-        @Comment("Type : GUEULE, COULOIR, PUITS, CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.")
+        @Comment("Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (on y entre par le haut et on en ressort sur les côtés en bas ; il permet de remonter, seul passage vertical permis sur une branche), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.")
         public RoomType type = RoomType.SALLE;
         @Comment("Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc \"x y z\" (F3). La couche extérieure est ignorée.")
         public String corner1 = "0 0 0";
@@ -144,7 +144,7 @@ public final class DungeonTuning {
     public int closeEmptySeconds = 30;
     @Comment("Quand tout le groupe est à terre en même temps : ECHEC (tout le monde ressort, le run est perdu) ou GUEULE (on réapparaît à la Gueule, pratique pour tester seul).")
     public GroupWipe groupWipe = GroupWipe.ECHEC;
-    @Comment("Un joueur qui tombe plus bas que ce nombre de blocs sous la Gueule est ramené à la Gueule (porte ouverte sur le vide).")
+    @Comment("Un joueur qui tombe plus bas que ce nombre de blocs sous la salle la plus basse du run est ramené à la Gueule (porte ouverte sur le vide).")
     public int voidFallDepth = 24;
     @Comment("Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.")
     public int generationAttempts = 300;

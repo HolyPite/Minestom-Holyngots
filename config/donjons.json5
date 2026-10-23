@@ -6,7 +6,7 @@
   "closeEmptySeconds": 30,
   // Quand tout le groupe est à terre en même temps : ECHEC (tout le monde ressort, le run est perdu) ou GUEULE (on réapparaît à la Gueule, pratique pour tester seul).
   "groupWipe": "ECHEC",
-  // Un joueur qui tombe plus bas que ce nombre de blocs sous la Gueule est ramené à la Gueule (porte ouverte sur le vide).
+  // Un joueur qui tombe plus bas que ce nombre de blocs sous la salle la plus basse du run est ramené à la Gueule (porte ouverte sur le vide).
   "voidFallDepth": 24,
   // Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.
   "generationAttempts": 300,
@@ -60,7 +60,7 @@
         {
           // Nom de la salle (unique dans le donjon).
           "name": "gueule",
-          // Type : GUEULE, COULOIR, PUITS, CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
+          // Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (on y entre par le haut et on en ressort sur les côtés en bas ; il permet de remonter, seul passage vertical permis sur une branche), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
           "type": "GUEULE",
           // Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc "x y z" (F3). La couche extérieure est ignorée.
           "corner1": "0 63 0",
@@ -127,52 +127,64 @@
           "corner2": "21 76 27"
         },
         {
+          "name": "escalier",
+          "type": "ESCALIER",
+          "corner1": "26 63 21",
+          "corner2": "32 76 27"
+        },
+        {
+          "name": "salle_trappe_2",
+          "type": "SALLE",
+          "corner1": "37 63 21",
+          "corner2": "47 70 31"
+        },
+        {
           "name": "salle_fond",
           "type": "SALLE",
-          "corner1": "26 63 21",
-          "corner2": "36 70 31"
+          "corner1": "52 63 21",
+          "corner2": "62 70 31"
         },
         {
           "name": "cuve",
           "type": "CUVE",
-          "corner1": "41 63 21",
-          "corner2": "51 69 31"
+          "corner1": "67 63 21",
+          "corner2": "77 69 31"
         },
         {
           "name": "estomac",
           "type": "ESTOMAC",
-          "corner1": "56 63 21",
-          "corner2": "64 69 29"
+          "corner1": "82 63 21",
+          "corner2": "90 69 29"
         },
         {
           "name": "coeur",
           "type": "COEUR",
-          "corner1": "69 63 21",
-          "corner2": "85 73 37"
+          "corner1": "95 63 21",
+          "corner2": "111 73 37"
         },
         {
           "name": "mur_nord",
           "type": "MUR",
-          "corner1": "90 63 21",
-          "corner2": "96 69 23"
+          "corner1": "116 63 21",
+          "corner2": "122 69 23"
         },
         {
           "name": "mur_sud",
           "type": "MUR",
-          "corner1": "101 63 21",
-          "corner2": "107 69 23"
+          "corner1": "0 63 42",
+          "corner2": "6 69 44"
         },
         {
           "name": "mur_ouest",
           "type": "MUR",
-          "corner1": "112 63 21",
-          "corner2": "114 69 27"
+          "corner1": "11 63 42",
+          "corner2": "13 69 48"
         },
         {
           "name": "mur_est",
           "type": "MUR",
-          "corner1": "119 63 21",
-          "corner2": "121 69 27"
+          "corner1": "18 63 42",
+          "corner2": "20 69 48"
         }
       ],
       "defaultSize": "MOYEN",
