@@ -6,10 +6,12 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.example.mmo.economy.Currency;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
+import org.example.mmo.item.datas.Rarity;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class LootText {
@@ -29,5 +31,25 @@ public final class LootText {
         });
         if (parts.isEmpty()) return Component.text("rien", NamedTextColor.GRAY);
         return Component.join(JoinConfiguration.separator(Component.text(", ", NamedTextColor.GRAY)), parts);
+    }
+
+    /** French, lower case: "peu commun", "légendaire"… */
+    public static String rarityLabel(Rarity r) {
+        return switch (r) {
+            case USELESS -> "inutile";
+            case COMMON -> "commun";
+            case UNCOMMON -> "peu commun";
+            case RARE -> "rare";
+            case EPIC -> "épique";
+            case LEGENDARY -> "légendaire";
+            case MYTHIC -> "mythique";
+            case UNIC -> "unique";
+        };
+    }
+
+    /** "30", "2,5", "0,005" (French decimal comma). */
+    public static String number(double v) {
+        String pattern = v == Math.rint(v) ? "%.0f" : Math.abs(v) < 0.1 ? "%.3f" : "%.1f";
+        return String.format(Locale.FRANCE, pattern, v);
     }
 }

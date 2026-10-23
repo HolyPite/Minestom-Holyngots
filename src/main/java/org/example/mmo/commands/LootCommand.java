@@ -27,7 +27,6 @@ import org.example.mmo.player.data.PendingItemService;
 
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -130,13 +129,13 @@ public final class LootCommand extends Command {
 
         double luck = LootRoller.luck(table, palier - 1);
         sender.sendMessage(Component.text("Simulation " + category + " > " + name + " — palier " + palier
-                + " (chance ×" + number(luck) + "), " + n + " tirages", NamedTextColor.GOLD));
+                + " (chance ×" + LootText.number(luck) + "), " + n + " tirages", NamedTextColor.GOLD));
         for (int i = 0; i < draws.size(); i++) {
             Draw d = draws.get(i);
             DrawStats s = stats[i];
             if (d == null || d.type == null || s.launches == 0) continue;
             TextComponent.Builder line = Component.text()
-                    .append(Component.text(" #" + (i + 1) + " " + d.type + " (" + number(d.chance) + " %"
+                    .append(Component.text(" #" + (i + 1) + " " + d.type + " (" + LootText.number(d.chance) + " %"
                             + (d.count > 1 ? ", ×" + d.count : "")
                             + (d.type != DrawKind.ARGENT ? ", pool " + LootRoller.pool(d).size() : "") + ") : ", NamedTextColor.YELLOW))
                     .append(Component.text("obtenu " + percent(s.hits, s.launches), NamedTextColor.WHITE));
@@ -149,7 +148,7 @@ public final class LootCommand extends Command {
                 for (Rarity r : Rarity.values()) {
                     Long c = s.rarities.get(r);
                     if (c == null) continue;
-                    line.append(Component.text(" " + label(r) + " " + percent(c, s.hits), r.color));
+                    line.append(Component.text(" " + LootText.rarityLabel(r) + " " + percent(c, s.hits), r.color));
                 }
             }
             sender.sendMessage(line.build());
@@ -190,25 +189,8 @@ public final class LootCommand extends Command {
 
     /* formatting ------------------------------------------------------- */
 
-    private static String label(Rarity r) {
-        return switch (r) {
-            case USELESS -> "inutile";
-            case COMMON -> "commun";
-            case UNCOMMON -> "peu commun";
-            case RARE -> "rare";
-            case EPIC -> "épique";
-            case LEGENDARY -> "légendaire";
-            case MYTHIC -> "mythique";
-            case UNIC -> "unique";
-        };
-    }
-
     private static String percent(long part, long total) {
-        return total == 0 ? "0 %" : number(100.0 * part / total) + " %";
+        return total == 0 ? "0 %" : LootText.number(100.0 * part / total) + " %";
     }
 
-    private static String number(double v) {
-        String pattern = v == Math.rint(v) ? "%.0f" : Math.abs(v) < 0.1 ? "%.3f" : "%.1f";
-        return String.format(Locale.FRANCE, pattern, v);
-    }
 }

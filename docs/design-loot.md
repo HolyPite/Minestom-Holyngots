@@ -130,11 +130,13 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
 - **Le résultat est tiré avant l'animation.** La roulette ne fait que le mettre en scène : elle ne peut pas fausser les chances.
 - **Dans un coffre de 3 rangées.** La rangée du milieu défile, vite puis de plus en plus lentement, et s'arrête sur la case centrale, entre deux entonnoirs. Les rangées du haut et du bas montrent la couleur de rareté de chaque colonne. Un « tic » de plus en plus aigu accompagne chaque case.
 - **Les objets qui défilent sont tirés avec les vraies chances de la table.** On voit surtout du commun, et parfois un légendaire qui passe à côté.
-- **Le déroulé** suit les tirages de la table :
-  - l'argent : un compteur qui monte avec un son de pièces ;
-  - un tirage raté : « Pas de Cercle cette fois », avec une note grave ;
-  - un Cercle ou un objet : la roulette.
-- **À l'arrêt**, les vitres prennent la couleur de la rareté obtenue, et le son grandit avec elle (simple tintement en commun, totem en légendaire, grondement en mythique).
+- **Le déroulé** suit les tirages de la table, **annoncés un par un** (retour de test du 2026-10-23 : les phases ne se distinguaient pas) :
+  - le titre du coffre affiche la phase, par exemple « · 2/3 Cercle » ;
+  - une case d'annonce présente ce qui va être tiré, avec sa chance (« Tirage 2/3 : cercle — 30 % de chance ») ;
+  - puis vient le tirage : un compteur pour l'argent, « Pas de Cercle cette fois » s'il rate, sinon la roulette ;
+  - à la fin, une case **Résultat** montre tout ce qui a été gagné, côte à côte, avant que le coffre se ferme.
+- **Chaque vitre porte le nom de sa rareté** : la survoler explique la couleur.
+- **À l'arrêt**, le reste du coffre s'éteint et le résultat reste seul au centre, encadré par la couleur de sa rareté. *Avant, tout le coffre prenait cette couleur, et un résultat commun le rendait entièrement blanc, comme si les couleurs avaient disparu.* Le son grandit avec la rareté (simple tintement en commun, totem en légendaire, grondement en mythique).
 - **Échap passe l'animation**, et la récompense est gardée. Une déconnexion ou le début de la vague suivante l'arrêtent aussi.
 - **Dans l'arène**, la roulette s'ouvre pendant la pause des vagues de récompense. Sur une vague d'encaissement, le choix « Encaisser ou continuer » n'arrive qu'après la roulette.
 - Réglages dans `butin.json5 → roulette` :
