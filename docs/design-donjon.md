@@ -168,6 +168,13 @@ Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]
 - **La graine du run** est affichée aux admins : on peut rejouer exactement le même donjon (`/donjon entrer caverne <taille> <graine>`) pour corriger un bug de salle.
 - **Pas de rotation des salles en v1** : tu mets des portes sur plusieurs côtés. La rotation est au Parking (`vision-et-roadmap.md` §7).
 - **Une salle évite de se répéter** dans un même run tant qu'il en reste d'autres du même type.
+- **Le rythme** : après un couloir ou un puits, le générateur préfère une salle ou un carrefour ; après une salle, un couloir.
+- **Un seul exemplaire** de Gueule, de Cœur, de Cuve et d'Estomac par run. La première branche finit sur la Cuve et la deuxième sur l'Estomac, si le donjon en a. Les autres branches finissent de préférence sur une `SALLE` (un cul-de-sac à coffre).
+- **Les branches** partent d'abord des carrefours, puis de n'importe quelle porte libre, y compris celle d'une autre branche.
+- **Les boucles gratuites** : deux portes libres qui tombent face à face par hasard sont reliées au lieu d'être murées.
+- **Reboucher** : chaque porte libre reçoit un `MUR` compatible (même direction opposée, même étiquette) qui rentre sans chevaucher, sinon l'ouverture est remplie avec `wallBlock` (dans le plan du bord de la salle, 512 blocs au plus).
+- **Si tout échoue** (après `generationAttempts` essais), le run n'a que la Gueule, et les admins reçoivent un message.
+- **Ce que voient les admins** en entrant : la graine, la taille, le nombre de salles, de branches, de boucles, de `MUR` et de portes bouchées en blocs, puis le chemin principal salle par salle. `/donjon entrer <id> <taille> <graine>` rejoue exactement ce donjon.
 
 ### Les tailles de donjon
 Seul le nombre de salles change (valeurs réglables par donjon dans `config/donjons.json5`) :
@@ -187,7 +194,8 @@ Seul le nombre de salles change (valeurs réglables par donjon dans `config/donj
 
 ## 5. Un run : entrée, mort, sortie
 - **Entrer** (en attendant les Gueules du jalon 4) :
-  - `/donjon entrer <id> [taille]` crée un run (taille `MOYEN` par défaut) et t'y envoie ;
+  - `/donjon entrer <id> [taille]` crée un run (la taille `defaultSize` du donjon, `MOYEN` par défaut) et t'y envoie ;
+  - `/donjon entrer <id> <taille> <graine>` (admins) rejoue un donjon précis ;
   - `/donjon rejoindre <joueur>` te met dans le run d'un autre, avant qu'il soit trop avancé. C'est provisoire, jusqu'au système de groupe (tâche 6).
 - **L'inventaire** : le run est rattaché au groupe « jeu », comme l'arène. On garde son équipement, et rien n'est perdu au retour. Jeter un objet est bloqué (il disparaîtrait à la fermeture).
 - **La mort** : on réapparaît à la **Gueule** après le délai habituel. Les monstres déjà tués le restent. *Si tout le groupe est mort en même temps*, le run **échoue** : tout le monde est renvoyé au monde.
@@ -214,7 +222,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 ## 7. Ordre de construction (tâches du jalon 2)
 1. ✅ *(2026-10-23)* **Le run en instance** : `/donjon entrer|rejoindre|quitter|liste`, `/donjon construire|recharger` (admin), le chargement du monde de construction en lecture seule, **une seule salle copiée** (la première `GUEULE` de `donjons.json5`, déclarée à la main en attendant l'outil, sinon une salle d'essai générée), la mort (retour à la Gueule, `groupWipe` = `ECHEC` ou `GUEULE`), le vide (ramené à la Gueule), la sortie et la fermeture.
 2. ✅ *(2026-10-23)* **L'outil de salles** : `/donjon salle coin1|coin2|ajouter|modifier|renommer|type|retirer|liste|aller|verifier|visu`, « Visu salles » (aussi dans le panneau admin), la détection des Jigsaw (orientation, étiquette, bien placés ou non) et des panneaux, le contrôle des chevauchements. Les salles s'enregistrent dans `donjons.json5` dès la commande.
-3. **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles.
+3. ✅ *(2026-10-23)* **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles. Testé hors du jeu sur le donjon d'essai : 50 graines par taille, sans échec ni chevauchement, environ 1 ms par génération.
 4. **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5`, sources (Poche d'Ichon) et Slime.
 5. **Le Gardien** et le butin du Cœur. Puis les symbiotes-pièges (Claqueur, Bulbe Aigre).
 6. **Le groupe** (invitation, entrée commune, difficulté de 1 à 4 joueurs).

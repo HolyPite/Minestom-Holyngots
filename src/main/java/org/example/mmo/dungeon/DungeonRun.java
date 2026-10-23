@@ -10,13 +10,14 @@ import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.generator.GenerationUnit;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * One dungeon run: its own instance, built by a generator that pastes the placed rooms. Never saved.
- * Task 1 places a single room (the Gueule) at {@link #ORIGIN}.
+ * One dungeon run: its own instance, built by a chunk generator that pastes the placed rooms, then the
+ * blocks that wall up unused doors. Never saved. The first placement is the Gueule, at {@link #ORIGIN}.
  */
 final class DungeonRun {
 
@@ -30,14 +31,18 @@ final class DungeonRun {
     final InstanceContainer instance;
     final Pos arrival;
     final List<Placement> placements;
+    final Map<Vec, Block> fills;
+    final long seed;
     final Set<UUID> players = ConcurrentHashMap.newKeySet();   // everyone who entered this run
     volatile long emptySinceMs = -1;
     volatile boolean failed;
 
-    DungeonRun(String dungeonId, String dungeonName, List<Placement> placements) {
+    DungeonRun(String dungeonId, String dungeonName, List<Placement> placements, Map<Vec, Block> fills, long seed) {
         this.dungeonId = dungeonId;
         this.dungeonName = dungeonName;
         this.placements = List.copyOf(placements);
+        this.fills = Map.copyOf(fills);
+        this.seed = seed;
         Placement first = placements.getFirst();
         this.arrival = first.room().arrival().add(first.at());
         this.instance = MinecraftServer.getInstanceManager().createInstanceContainer();
@@ -64,6 +69,13 @@ final class DungeonRun {
                         if (!b.air()) unit.modifier().setBlock(x, y, z, b);
                     }
                 }
+            }
+        }
+        for (Map.Entry<Vec, Block> fill : fills.entrySet()) {
+            Vec v = fill.getKey();
+            if (v.blockX() >= start.blockX() && v.blockX() < end.blockX() && v.blockY() >= start.blockY() && v.blockY() < end.blockY()
+                    && v.blockZ() >= start.blockZ() && v.blockZ() < end.blockZ()) {
+                unit.modifier().setBlock(v.blockX(), v.blockY(), v.blockZ(), fill.getValue());
             }
         }
     }

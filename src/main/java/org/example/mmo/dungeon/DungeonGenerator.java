@@ -1,0 +1,313 @@
+package org.example.mmo.dungeon;
+
+import net.minestom.server.coordinate.Vec;
+import net.minestom.server.instance.block.Block;
+import org.example.mmo.dungeon.DungeonTuning.Box;
+import org.example.mmo.dungeon.DungeonTuning.Range;
+import org.example.mmo.dungeon.DungeonTuning.RoomType;
+import org.example.mmo.dungeon.DungeonTuning.SizeRule;
+import org.example.mmo.dungeon.RoomScan.Facing;
+import org.example.mmo.dungeon.RoomTemplate.Door;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * Assembles a run from the declared rooms (design §4). Pure logic, no instance: rooms are placed so that
+ * two doors face each other, side by side; a room whose box overlaps one already placed is refused.
+ *
+ * <ol>
+ *   <li>the Gueule at {@link DungeonRun#ORIGIN};</li>
+ *   <li>the main path, room after room, ending with the Cœur (retried from scratch with a derived seed
+ *       when it gets stuck);</li>
+ *   <li>branches from free doors (crossroads first): the first one ends with the Cuve, the second with the
+ *       Estomac, when the dungeon has them;</li>
+ *   <li>free doors that happen to face each other are joined (a loop), the others get a {@code MUR}, or are
+ *       filled with the wall block when none fits.</li>
+ * </ol>
+ * From the Gueule one only goes down: a door pointing up is never followed. The same seed and rooms give
+ * the same dungeon.
+ */
+final class DungeonGenerator {
+
+    enum Role { MAIN, BRANCH, WALL }
+
+    /** A room in the run; {@code at} = where its minimum corner lands. */
+    static final class Placed {
+        final RoomTemplate template;
+        final Vec at;
+        final Box box;
+        final Role role;
+        final boolean[] used;
+
+        Placed(RoomTemplate template, Vec at, Role role) {
+            this.template = template;
+            this.at = at;
+            this.role = role;
+            this.box = new Box(at.blockX(), at.blockY(), at.blockZ(),
+                    at.blockX() + template.sizeX() - 1, at.blockY() + template.sizeY() - 1, at.blockZ() + template.sizeZ() - 1);
+            this.used = new boolean[template.doors().size()];
+        }
+
+        Vec doorPos(int i) {
+            return template.doors().get(i).pos().add(at);
+        }
+    }
+
+    record Layout(long seed, int attempt, List<Placed> rooms, Map<Vec, Block> fills, int mainLength,
+                  int branches, int loops, int walls, int filled) {
+
+        List<Placed> path() {
+            return rooms.stream().filter(p -> p.role == Role.MAIN).toList();
+        }
+    }
+
+    private static final int MIN_Y = -60, MAX_Y = 300, FILL_LIMIT = 512;
+    private static final Set<RoomType> PATH_TYPES = Set.of(RoomType.COULOIR, RoomType.PUITS, RoomType.CARREFOUR, RoomType.SALLE);
+    private static final Map<RoomType, Integer> MAX_PER_RUN = Map.of(RoomType.GUEULE, 1, RoomType.COEUR, 1, RoomType.CUVE, 1, RoomType.ESTOMAC, 1);
+
+    private final List<RoomTemplate> templates;
+    private final Map<RoomType, List<RoomTemplate>> byType = new EnumMap<>(RoomType.class);
+    private final Block wall;
+
+    DungeonGenerator(List<RoomTemplate> templates, Block wall) {
+        this.templates = templates;
+        this.wall = wall;
+        for (RoomTemplate t : templates) byType.computeIfAbsent(t.type(), k -> new ArrayList<>()).add(t);
+    }
+
+    boolean has(RoomType type) {
+        return !byType.getOrDefault(type, List.of()).isEmpty();
+    }
+
+    /** @return null when no Gueule is declared or every attempt failed */
+    Layout generate(SizeRule rule, long seed, int attempts) {
+        if (!has(RoomType.GUEULE)) return null;
+        Random master = new Random(seed);
+        Range main = Range.of(rule.mainPath, 8), branches = Range.of(rule.branches, 2), length = Range.of(rule.branchLength, 2);
+        for (int attempt = 0; attempt < Math.max(1, attempts); attempt++) {
+            Random r = new Random(master.nextLong());
+            Run run = new Run(r);
+            List<RoomTemplate> gueules = byType.get(RoomType.GUEULE);
+            RoomTemplate gueule = gueules.get(r.nextInt(gueules.size()));
+            run.add(new Placed(gueule, DungeonRun.ORIGIN, Role.MAIN));
+            int mainLength = Math.max(2, main.pick(r));
+            if (!run.mainPath(mainLength)) continue;
+            int wanted = branches.pick(r), made = 0;
+            for (int b = 0; b < wanted; b++) {
+                RoomType end = b == 0 && has(RoomType.CUVE) ? RoomType.CUVE : b == 1 && has(RoomType.ESTOMAC) ? RoomType.ESTOMAC : null;
+                if (run.branch(Math.max(1, length.pick(r)), end)) made++;
+            }
+            int[] closing = run.close();
+            return new Layout(seed, attempt, List.copyOf(run.rooms), Map.copyOf(run.fills), mainLength, made,
+                    closing[0], closing[1], closing[2]);
+        }
+        return null;
+    }
+
+    /** One attempt. */
+    private final class Run {
+        final Random r;
+        final List<Placed> rooms = new ArrayList<>();
+        final Map<RoomTemplate, Integer> uses = new HashMap<>();
+        final Map<RoomType, Integer> perType = new EnumMap<>(RoomType.class);
+        final Map<Vec, Block> fills = new LinkedHashMap<>();
+
+        Run(Random r) {
+            this.r = r;
+        }
+
+        void add(Placed p) {
+            rooms.add(p);
+            uses.merge(p.template, 1, Integer::sum);
+            perType.merge(p.template.type(), 1, Integer::sum);
+        }
+
+        boolean mainPath(int length) {
+            Placed current = rooms.getFirst();
+            for (int i = 1; i < length; i++) {
+                boolean last = i == length - 1;
+                List<RoomType> types = last && has(RoomType.COEUR) ? List.of(RoomType.COEUR) : pathTypes(current);
+                Placed next = attach(List.of(current), types, Role.MAIN);
+                if (next == null) return false;
+                current = next;
+            }
+            return true;
+        }
+
+        boolean branch(int length, RoomType end) {
+            List<Placed> starts = new ArrayList<>(rooms.stream()
+                    .filter(p -> p.role != Role.WALL && p.template.type() != RoomType.COEUR).toList());
+            shuffle(starts);
+            starts.sort(Comparator.comparingInt(p -> p.template.type() == RoomType.CARREFOUR ? 0 : 1));
+            Placed current = null;
+            for (int k = 0; k < length; k++) {
+                boolean last = k == length - 1;
+                List<RoomType> types = last ? (end != null ? List.of(end) : List.of(RoomType.SALLE)) : pathTypes(current);
+                List<Placed> from = current == null ? starts : List.of(current);
+                Placed next = attach(from, types, Role.BRANCH);
+                if (next == null && last) next = attach(from, PATH_TYPES.stream().toList(), Role.BRANCH);
+                if (next == null) return current != null;
+                current = next;
+            }
+            return true;
+        }
+
+        /** Rhythm: after a corridor, rather a room; after a room, rather a corridor. */
+        List<RoomType> pathTypes(Placed previous) {
+            boolean narrow = previous != null && (previous.template.type() == RoomType.COULOIR || previous.template.type() == RoomType.PUITS);
+            List<RoomType> order = new ArrayList<>();
+            for (RoomType t : PATH_TYPES) {
+                int weight = narrow ? (t == RoomType.SALLE ? 3 : t == RoomType.CARREFOUR ? 2 : 1)
+                        : (t == RoomType.COULOIR ? 3 : 1);
+                for (int i = 0; i < weight; i++) order.add(t);
+            }
+            shuffle(order);
+            List<RoomType> distinct = new ArrayList<>();
+            for (RoomType t : order) if (!distinct.contains(t)) distinct.add(t);
+            return distinct;
+        }
+
+        /** Tries every free door of {@code from} with every room of the wanted types; first fit wins. */
+        Placed attach(List<Placed> from, List<RoomType> types, Role role) {
+            for (Placed source : from) {
+                List<Integer> exits = new ArrayList<>();
+                for (int i = 0; i < source.used.length; i++) {
+                    if (!source.used[i] && source.template.doors().get(i).facing() != Facing.UP) exits.add(i);
+                }
+                shuffle(exits);
+                for (int exit : exits) {
+                    Door out = source.template.doors().get(exit);
+                    Vec target = source.doorPos(exit).add(out.facing().dx, out.facing().dy, out.facing().dz);
+                    for (RoomType type : types) {
+                        if (perType.getOrDefault(type, 0) >= MAX_PER_RUN.getOrDefault(type, Integer.MAX_VALUE)) continue;
+                        for (RoomTemplate t : ordered(byType.getOrDefault(type, List.of()))) {
+                            List<Integer> entries = new ArrayList<>();
+                            for (int j = 0; j < t.doors().size(); j++) if (out.fits(t.doors().get(j))) entries.add(j);
+                            shuffle(entries);
+                            for (int entry : entries) {
+                                Placed p = new Placed(t, target.sub(t.doors().get(entry).pos()), role);
+                                if (!free(p.box)) continue;
+                                source.used[exit] = true;
+                                p.used[entry] = true;
+                                add(p);
+                                return p;
+                            }
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        /** Joins facing free doors, then plugs the rest with a MUR or the wall block. @return loops, walls, filled */
+        int[] close() {
+            int loops = 0, walls = 0, filled = 0;
+            Map<Vec, int[]> freeDoors = new HashMap<>();
+            for (int i = 0; i < rooms.size(); i++) {
+                Placed p = rooms.get(i);
+                for (int d = 0; d < p.used.length; d++) if (!p.used[d]) freeDoors.put(p.doorPos(d), new int[]{i, d});
+            }
+            for (int i = 0; i < rooms.size(); i++) {
+                Placed p = rooms.get(i);
+                for (int d = 0; d < p.used.length; d++) {
+                    if (p.used[d]) continue;
+                    Door door = p.template.doors().get(d);
+                    int[] other = freeDoors.get(p.doorPos(d).add(door.facing().dx, door.facing().dy, door.facing().dz));
+                    if (other == null) continue;
+                    Placed q = rooms.get(other[0]);
+                    if (q.used[other[1]] || !door.fits(q.template.doors().get(other[1]))) continue;
+                    p.used[d] = true;
+                    q.used[other[1]] = true;
+                    loops++;
+                }
+            }
+            List<Placed> original = List.copyOf(rooms);
+            for (Placed p : original) {
+                for (int d = 0; d < p.used.length; d++) {
+                    if (p.used[d]) continue;
+                    if (plug(p, d)) walls++;
+                    else {
+                        fill(p, d);
+                        filled++;
+                    }
+                    p.used[d] = true;
+                }
+            }
+            return new int[]{loops, walls, filled};
+        }
+
+        boolean plug(Placed p, int d) {
+            Door out = p.template.doors().get(d);
+            Vec target = p.doorPos(d).add(out.facing().dx, out.facing().dy, out.facing().dz);
+            for (RoomTemplate t : ordered(byType.getOrDefault(RoomType.MUR, List.of()))) {
+                if (t.doors().size() != 1 || !out.fits(t.doors().getFirst())) continue;
+                Placed wallPiece = new Placed(t, target.sub(t.doors().getFirst().pos()), Role.WALL);
+                if (!free(wallPiece.box)) continue;
+                wallPiece.used[0] = true;
+                add(wallPiece);
+                return true;
+            }
+            return false;
+        }
+
+        /** Fills the opening around a door with the wall block, in the plane of the room's face. */
+        void fill(Placed p, int d) {
+            Door door = p.template.doors().get(d);
+            Facing f = door.facing();
+            Vec start = f.vertical() ? door.pos() : door.pos().add(0, 1, 0);
+            RoomTemplate t = p.template;
+            ArrayDeque<Vec> queue = new ArrayDeque<>();
+            Set<Vec> seen = new HashSet<>();
+            queue.add(start);
+            seen.add(start);
+            while (!queue.isEmpty() && seen.size() <= FILL_LIMIT) {
+                Vec c = queue.poll();
+                if (t.solidAt(c.blockX(), c.blockY(), c.blockZ())) continue;
+                fills.put(c.add(p.at), wall);
+                for (Vec n : planeNeighbours(c, f)) {
+                    if (n.blockX() < 0 || n.blockY() < 0 || n.blockZ() < 0
+                            || n.blockX() >= t.sizeX() || n.blockY() >= t.sizeY() || n.blockZ() >= t.sizeZ()) continue;
+                    if (seen.add(n)) queue.add(n);
+                }
+            }
+        }
+
+        boolean free(Box b) {
+            if (b.minY() < MIN_Y || b.maxY() > MAX_Y) return false;
+            for (Placed p : rooms) {
+                Box o = p.box;
+                if (b.minX() <= o.maxX() && o.minX() <= b.maxX() && b.minY() <= o.maxY() && o.minY() <= b.maxY()
+                        && b.minZ() <= o.maxZ() && o.minZ() <= b.maxZ()) return false;
+            }
+            return true;
+        }
+
+        /** Templates in random order, the least used in this run first (rooms repeat only when they must). */
+        List<RoomTemplate> ordered(List<RoomTemplate> list) {
+            List<RoomTemplate> copy = new ArrayList<>(list);
+            shuffle(copy);
+            copy.sort(Comparator.comparingInt(t -> uses.getOrDefault(t, 0)));
+            return copy;
+        }
+
+        <T> void shuffle(List<T> list) {
+            java.util.Collections.shuffle(list, r);
+        }
+    }
+
+    private static List<Vec> planeNeighbours(Vec c, Facing f) {
+        if (f.vertical()) return List.of(c.add(1, 0, 0), c.add(-1, 0, 0), c.add(0, 0, 1), c.add(0, 0, -1));
+        if (f.dx != 0) return List.of(c.add(0, 1, 0), c.add(0, -1, 0), c.add(0, 0, 1), c.add(0, 0, -1));
+        return List.of(c.add(0, 1, 0), c.add(0, -1, 0), c.add(1, 0, 0), c.add(-1, 0, 0));
+    }
+}

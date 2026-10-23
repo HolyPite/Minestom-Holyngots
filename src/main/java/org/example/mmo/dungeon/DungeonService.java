@@ -7,6 +7,7 @@ import net.kyori.adventure.title.Title;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.CommandSender;
 import net.minestom.server.coordinate.Pos;
+import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.GameMode;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.Event;
@@ -17,11 +18,13 @@ import net.minestom.server.instance.ChunkLoader;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.instance.LightingChunk;
+import net.minestom.server.instance.block.Block;
 import net.minestom.server.timer.TaskSchedule;
 import org.example.bootstrap.GameContext;
 import org.example.bootstrap.InstanceRegistry;
 import org.example.bootstrap.ReadOnlyAnvil;
-import org.example.mmo.dungeon.DungeonTuning.Box;
+import org.example.mmo.admin.AdminRegistry;
+import org.example.mmo.dungeon.DungeonTuning.DungeonSize;
 import org.example.mmo.dungeon.DungeonTuning.Dungeon;
 import org.example.mmo.dungeon.DungeonTuning.Room;
 import org.example.mmo.dungeon.DungeonTuning.RoomType;
@@ -31,18 +34,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Dungeon runs (design {@code docs/design-donjon.md}). Each dungeon has a hand-built world
  * {@code worlds/<world>}, loaded read-only on first use as a build instance ({@code /donjon construire}).
- * {@code /donjon entrer} copies the dungeon's rooms into a fresh run instance — for now only the Gueule,
- * or a generated test room when none is declared. Death respawns at the Gueule; when the whole group is
+ * {@code /donjon entrer} lays out a run with {@link DungeonGenerator} over every declared room (or uses a
+ * generated test room when no Gueule is declared) and pastes it into a fresh run instance. Death respawns at the Gueule; when the whole group is
  * down at once the run fails ({@code groupWipe}). Empty runs are closed after {@code closeEmptySeconds}.
  */
 public final class DungeonService {
@@ -97,7 +102,7 @@ public final class DungeonService {
     /* commands                                                           */
     /* ------------------------------------------------------------------ */
 
-    public static void enter(Player player, String id) {
+    public static void enter(Player player, String id, DungeonSize size, Long seed) {
         Dungeon def = DungeonTuning.get().dungeon(id);
         if (def == null) {
             player.sendMessage(Component.text("Donjon inconnu : " + id + ". Donjons : " + ids(), NamedTextColor.RED));
@@ -111,14 +116,18 @@ public final class DungeonService {
         player.showTitle(Title.title(Component.text("Le donjon s'ouvre…", NamedTextColor.DARK_PURPLE).decorate(TextDecoration.ITALIC),
                 Component.text(def.name, NamedTextColor.GRAY), Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(400))));
         String key = id.trim().toLowerCase();
-        gueule(player, key, def).thenAccept(room -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
+        DungeonSize chosen = size != null ? size : def.defaultSize != null ? def.defaultSize : DungeonSize.MOYEN;
+        long runSeed = seed != null ? seed : ThreadLocalRandom.current().nextLong();
+        plan(player, key, def, chosen, runSeed).thenAccept(plan -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
             loading.remove(player.getUuid());
             if (!player.isOnline()) return;
-            DungeonRun run = new DungeonRun(key, def.name, List.of(new DungeonRun.Placement(room, DungeonRun.ORIGIN)));
+            DungeonRun run = new DungeonRun(key, def.name, plan.placements(), plan.fills(), runSeed);
             runs.put(run.instance, run);
             registry.registerGameplayInstance(run.instance);
-            LOG.info("Dungeon run '{}' opened for {} ({})", key, player.getUsername(), room.name());
+            LOG.info("Dungeon run '{}' opened for {}: {} rooms, size {}, seed {}", key, player.getUsername(),
+                    plan.placements().size(), chosen, runSeed);
             send(player, run);
+            if (AdminRegistry.isAdmin(player)) plan.report().forEach(player::sendMessage);
             player.sendMessage(Component.text("Tu entres dans " + def.name + ". ", NamedTextColor.DARK_PURPLE)
                     .append(Component.text("/donjon quitter pour ressortir.", NamedTextColor.GRAY)));
         })).exceptionally(err -> {
@@ -227,20 +236,69 @@ public final class DungeonService {
     /* runs                                                               */
     /* ------------------------------------------------------------------ */
 
-    private static CompletableFuture<RoomSnapshot> gueule(Player feedback, String id, Dungeon def) {
-        Room room = def.rooms == null ? null : def.rooms.stream()
-                .filter(r -> r != null && r.type == RoomType.GUEULE && r.inner() != null).findFirst().orElse(null);
-        if (room == null) {
+    private record Plan(List<DungeonRun.Placement> placements, Map<Vec, Block> fills, List<Component> report) {}
+
+    private record Templates(int version, CompletableFuture<List<RoomTemplate>> rooms) {}
+
+    private static final Map<Instance, Templates> templates = new ConcurrentHashMap<>();
+
+    /** Lays the run out: the generator over every declared room, or the test room when there is nothing to build from. */
+    private static CompletableFuture<Plan> plan(Player feedback, String id, Dungeon def, DungeonSize size, long seed) {
+        boolean hasGueule = def.rooms != null && def.rooms.stream().anyMatch(r -> r != null && r.type == RoomType.GUEULE && r.inner() != null);
+        if (!hasGueule) {
             feedback.sendMessage(Component.text("Aucune GUEULE déclarée dans donjons.json5 : salle d'essai générée.", NamedTextColor.YELLOW));
-            return CompletableFuture.completedFuture(RoomSnapshot.testRoom());
+            return CompletableFuture.completedFuture(testPlan());
         }
         InstanceContainer world = buildWorld(id, def);
         if (world == null) {
             feedback.sendMessage(Component.text("Monde " + ReadOnlyAnvil.folder(def.world) + " introuvable : salle d'essai générée.", NamedTextColor.YELLOW));
-            return CompletableFuture.completedFuture(RoomSnapshot.testRoom());
+            return CompletableFuture.completedFuture(testPlan());
         }
-        Box box = room.inner();
-        return RoomSnapshot.capture(world, room.name, box, def.wall());
+        return templates(world, def).thenApply(rooms -> {
+            DungeonGenerator generator = new DungeonGenerator(rooms, def.wall());
+            DungeonGenerator.Layout layout = generator.generate(def.size(size), seed, DungeonTuning.get().generationAttempts);
+            List<Component> report = new ArrayList<>();
+            if (layout == null) {
+                LOG.warn("Dungeon '{}': generation failed (size {}, seed {}) - missing rooms or doors? Only the Gueule is used.", id, size, seed);
+                report.add(Component.text("Génération impossible (graine " + seed + ", " + size + ") : il manque des salles ou des portes"
+                        + " compatibles. Le run n'a que la Gueule.", NamedTextColor.RED));
+                RoomTemplate gueule = rooms.stream().filter(t -> t.type() == RoomType.GUEULE).findFirst().orElseThrow();
+                return new Plan(List.of(new DungeonRun.Placement(gueule.snapshot(), DungeonRun.ORIGIN)), Map.of(), report);
+            }
+            List<DungeonRun.Placement> placements = layout.rooms().stream()
+                    .map(p -> new DungeonRun.Placement(p.template.snapshot(), p.at)).toList();
+            long realRooms = layout.rooms().stream().filter(p -> p.role != DungeonGenerator.Role.WALL).count();
+            report.add(Component.text("Graine " + seed + " · " + size + " · " + realRooms + " salles : chemin de " + layout.mainLength()
+                    + ", " + layout.branches() + " branche(s), " + layout.loops() + " boucle(s), " + layout.walls() + " MUR, "
+                    + layout.filled() + " porte(s) murée(s) en blocs" + (layout.attempt() > 0 ? " · essai " + (layout.attempt() + 1) : ""),
+                    NamedTextColor.GRAY));
+            report.add(Component.text("Chemin : " + String.join(" → ", layout.path().stream().map(p -> p.template.name()).toList()),
+                    NamedTextColor.DARK_GRAY));
+            if (!generator.has(RoomType.COEUR)) {
+                report.add(Component.text("Aucun COEUR déclaré : le chemin finit sur une salle ordinaire.", NamedTextColor.YELLOW));
+            }
+            if (layout.filled() > 0 && !generator.has(RoomType.MUR)) {
+                report.add(Component.text("Aucun MUR déclaré : les portes inutilisées sont bouchées en " + def.wallBlock + ".", NamedTextColor.YELLOW));
+            }
+            return new Plan(placements, layout.fills(), report);
+        });
+    }
+
+    private static Plan testPlan() {
+        return new Plan(List.of(new DungeonRun.Placement(RoomSnapshot.testRoom(), DungeonRun.ORIGIN)), Map.of(), List.of());
+    }
+
+    /** Every declared room of the build world, read once and kept until a room changes or the world is reloaded. */
+    private static CompletableFuture<List<RoomTemplate>> templates(InstanceContainer world, Dungeon def) {
+        int version = RoomTool.version.get();
+        Templates cached = templates.get(world);
+        if (cached != null && cached.version() == version && !cached.rooms().isCompletedExceptionally()) return cached.rooms();
+        List<CompletableFuture<RoomTemplate>> loads = def.rooms.stream().filter(r -> r != null && r.inner() != null)
+                .map(r -> RoomTemplate.load(world, r, def.wall())).toList();
+        CompletableFuture<List<RoomTemplate>> all = CompletableFuture.allOf(loads.toArray(CompletableFuture[]::new))
+                .thenApply(v -> loads.stream().map(CompletableFuture::join).toList());
+        templates.put(world, new Templates(version, all));
+        return all;
     }
 
     private static InstanceContainer buildWorld(String id, Dungeon def) {

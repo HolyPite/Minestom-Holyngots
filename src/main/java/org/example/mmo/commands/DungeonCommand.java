@@ -13,6 +13,7 @@ import net.minestom.server.command.builder.suggestion.SuggestionEntry;
 import net.minestom.server.entity.Player;
 import org.example.mmo.admin.AdminRegistry;
 import org.example.mmo.dungeon.DungeonService;
+import org.example.mmo.dungeon.DungeonTuning.DungeonSize;
 import org.example.mmo.dungeon.DungeonTuning.RoomType;
 import org.example.mmo.dungeon.RoomTool;
 import org.example.mmo.dungeon.RoomVisualizer;
@@ -34,13 +35,22 @@ public final class DungeonCommand extends Command {
                 .forEach(p -> suggestion.addEntry(new SuggestionEntry(p.getUsername()))));
 
         setDefaultExecutor((sender, ctx) -> sender.sendMessage(Component.text(
-                "/donjon entrer <id> · /donjon rejoindre <joueur> · /donjon quitter · /donjon liste"
-                        + (AdminRegistry.isAdmin(sender) ? " · /donjon construire <id> · /donjon recharger · /donjon salle …" : ""),
+                "/donjon entrer <id> [taille] · /donjon rejoindre <joueur> · /donjon quitter · /donjon liste"
+                        + (AdminRegistry.isAdmin(sender) ? " · /donjon entrer <id> <taille> <graine> · /donjon construire <id> · /donjon recharger · /donjon salle …" : ""),
                 NamedTextColor.GRAY)));
 
+        ArgumentEnum<DungeonSize> size = ArgumentType.Enum("taille", DungeonSize.class);
+        var seed = ArgumentType.Long("graine");
+        var enter = ArgumentType.Literal("entrer");
         addSyntax((sender, ctx) -> {
-            if (sender instanceof Player p) DungeonService.enter(p, ctx.get(id));
-        }, ArgumentType.Literal("entrer"), id);
+            if (sender instanceof Player p) DungeonService.enter(p, ctx.get(id), null, null);
+        }, enter, id);
+        addSyntax((sender, ctx) -> {
+            if (sender instanceof Player p) DungeonService.enter(p, ctx.get(id), ctx.get(size), null);
+        }, enter, id, size);
+        addConditionalSyntax((sender, cmd) -> AdminRegistry.isAdmin(sender), (sender, ctx) -> {
+            if (sender instanceof Player p) DungeonService.enter(p, ctx.get(id), ctx.get(size), ctx.get(seed));
+        }, enter, id, size, seed);
         addSyntax((sender, ctx) -> {
             if (sender instanceof Player p) DungeonService.join(p, MinecraftServer.getConnectionManager().findOnlinePlayer(ctx.get(target)));
         }, ArgumentType.Literal("rejoindre"), target);

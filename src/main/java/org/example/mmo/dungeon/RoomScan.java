@@ -36,6 +36,17 @@ record RoomScan(List<Door> doors, List<Marker> markers) {
             return dy != 0;
         }
 
+        Facing opposite() {
+            return switch (this) {
+                case NORTH -> SOUTH;
+                case SOUTH -> NORTH;
+                case WEST -> EAST;
+                case EAST -> WEST;
+                case UP -> DOWN;
+                case DOWN -> UP;
+            };
+        }
+
         static Facing of(String orientation) {
             String front = orientation == null ? "" : orientation.split("_")[0];
             try {

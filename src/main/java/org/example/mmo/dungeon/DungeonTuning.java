@@ -30,6 +30,45 @@ public final class DungeonTuning {
     /** What happens when every player of a run is down at the same time. */
     public enum GroupWipe { ECHEC, GUEULE }
 
+    /** Dungeon sizes: only the number of rooms changes (design §4). */
+    public enum DungeonSize { PETIT, MOYEN, GRAND, GEANT }
+
+    public static final class SizeRule {
+        @Comment("Salles du chemin principal, Gueule et Cœur compris (\"min-max\" ou un nombre).")
+        public String mainPath = "8-12";
+        @Comment("Nombre de branches qui partent du chemin (ou d'une autre branche).")
+        public String branches = "2-3";
+        @Comment("Salles par branche.")
+        public String branchLength = "1-3";
+
+        public SizeRule() {}
+
+        SizeRule(String mainPath, String branches, String branchLength) {
+            this.mainPath = mainPath;
+            this.branches = branches;
+            this.branchLength = branchLength;
+        }
+    }
+
+    /** {@code "min-max"} or a single number; unreadable = {@code fallback}. */
+    record Range(int min, int max) {
+        static Range of(String text, int fallback) {
+            try {
+                String t = text.trim();
+                int dash = t.indexOf('-', 1);
+                int a = Integer.parseInt((dash < 0 ? t : t.substring(0, dash)).trim());
+                int b = dash < 0 ? a : Integer.parseInt(t.substring(dash + 1).trim());
+                return new Range(Math.max(0, Math.min(a, b)), Math.max(0, Math.max(a, b)));
+            } catch (RuntimeException e) {
+                return new Range(fallback, fallback);
+            }
+        }
+
+        int pick(java.util.Random random) {
+            return min + random.nextInt(max - min + 1);
+        }
+    }
+
     public static final class Room {
         @Comment("Nom de la salle (unique dans le donjon).")
         public String name = "salle";
@@ -59,12 +98,21 @@ public final class DungeonTuning {
         public String name = "la Caverne";
         @Comment("Dossier du monde de construction dans worlds/ (copié depuis un monde solo).")
         public String world = "donjon_caverne";
-        @Comment("Bloc qui remplace les Jigsaw (et plus tard mure les portes inutilisées).")
+        @Comment("Bloc qui remplace les Jigsaw de côté et mure les portes inutilisées quand aucune salle MUR ne rentre.")
         public String wallBlock = "minecraft:stone";
-        @Comment("Les salles du donjon, par exemple { \"name\": \"entree\", \"type\": \"GUEULE\", \"corner1\": \"10 70 10\", \"corner2\": \"30 80 30\" } (coins de la boîte, marge d'un bloc comprise). Pour l'instant, seule la première GUEULE est copiée (sinon, une salle d'essai générée).")
+        @Comment("Les salles du donjon, par exemple { \"name\": \"entree\", \"type\": \"GUEULE\", \"corner1\": \"10 70 10\", \"corner2\": \"30 80 30\" } (coins de la boîte, marge d'un bloc comprise). Sans GUEULE déclarée, une salle d'essai est générée.")
         public List<Room> rooms = new ArrayList<>();
+        @Comment("Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.")
+        public DungeonSize defaultSize = DungeonSize.MOYEN;
+        @Comment("Nombre de salles par taille de donjon.")
+        public Map<DungeonSize, SizeRule> sizes = defaultSizes();
 
         public Dungeon() {}
+
+        SizeRule size(DungeonSize size) {
+            SizeRule rule = sizes == null ? null : sizes.get(size);
+            return rule != null ? rule : defaultSizes().get(size);
+        }
 
         Dungeon(String name, String world) {
             this.name = name;
@@ -98,8 +146,19 @@ public final class DungeonTuning {
     public GroupWipe groupWipe = GroupWipe.ECHEC;
     @Comment("Un joueur qui tombe plus bas que ce nombre de blocs sous la Gueule est ramené à la Gueule (porte ouverte sur le vide).")
     public int voidFallDepth = 24;
+    @Comment("Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.")
+    public int generationAttempts = 300;
     @Comment("Les donjons, par identifiant (celui de /donjon entrer <id>).")
     public Map<String, Dungeon> dungeons = defaultDungeons();
+
+    private static Map<DungeonSize, SizeRule> defaultSizes() {
+        Map<DungeonSize, SizeRule> map = new LinkedHashMap<>();
+        map.put(DungeonSize.PETIT, new SizeRule("4-6", "1", "1-2"));
+        map.put(DungeonSize.MOYEN, new SizeRule("8-12", "2-3", "1-3"));
+        map.put(DungeonSize.GRAND, new SizeRule("14-20", "4-6", "1-3"));
+        map.put(DungeonSize.GEANT, new SizeRule("25-35", "8-12", "2-4"));
+        return map;
+    }
 
     private static Map<String, Dungeon> defaultDungeons() {
         Map<String, Dungeon> map = new LinkedHashMap<>();
