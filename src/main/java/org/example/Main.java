@@ -31,6 +31,8 @@ import org.example.mmo.quest.structure.Quest;
 import org.example.mmo.quest.structure.QuestProgress;
 import org.example.mmo.quest.structure.QuestStep;
 
+import org.example.mmo.world.VanillaBlockHandlers;
+
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -42,6 +44,7 @@ public class Main {
         MinecraftServer server = MinecraftServer.init(new Auth.Online());
 
         GlobalEventHandler GLOBAL_EVENTS = MinecraftServer.getGlobalEventHandler();
+        VanillaBlockHandlers.init();
 
         AdminRegistry.load();
         CombatTuning.init();

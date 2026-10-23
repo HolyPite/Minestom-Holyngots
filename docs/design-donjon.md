@@ -127,7 +127,7 @@ Les particules sont envoyées en « longue distance », sinon le client les coup
 - **Pas de dégâts de chute** dans le jeu pour l'instant (Minestom n'en a pas). Une chute de 30 blocs ne coûte rien. Si on en ajoute un jour, il faudra de l'eau en bas des puits.
 - Une salle normale peut aussi avoir une porte au sol ou au plafond : une trappe dans une salle qui descend vers la suivante, sans passer par un `PUITS`.
 
-- Les Jigsaw et les panneaux **disparaissent** dans la copie : les joueurs ne les voient jamais.
+- Les Jigsaw et les panneaux **disparaissent** dans la copie : les joueurs ne les voient jamais. Un Jigsaw de côté devient le bloc de mur (il est dans le sol du seuil), un Jigsaw vertical devient de l'air (il marque un trou).
 
 ## 3. Les marqueurs : ce qui vit dans une salle
 On place des **panneaux** dans la salle pendant la construction. La première ligne donne le type, les suivantes les réglages. *À détailler ensemble avant la tâche 4* ; voici la base :

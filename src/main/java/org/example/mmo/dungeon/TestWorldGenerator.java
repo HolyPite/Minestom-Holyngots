@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 
 /**
  * Dev tool: writes the test dungeon {@code worlds/donjon_test} — one open concrete cube per room
- * (edges + floor, one colour per type), Jigsaw doors and marker signs — and declares its rooms as the
+ * (edges + floor, one colour per type; the PUITS has no floor and a floor door opens a 3×3 hole), Jigsaw doors and marker signs — and declares its rooms as the
  * {@code test} dungeon in {@code donjons.json5}. Run with the server stopped:
  * {@code java -cp build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar org.example.mmo.dungeon.TestWorldGenerator}.
  */
@@ -40,12 +40,15 @@ public final class TestWorldGenerator {
 
     public static void main(String[] args) throws Exception {
         MinecraftServer.init();
+        org.example.mmo.world.VanillaBlockHandlers.init();
         List<Spec> specs = specs();
 
         Path folder = Path.of("worlds", WORLD);
         if (Files.exists(folder)) {
             try (Stream<Path> walk = Files.walk(folder)) {
-                walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+                walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                    if (!p.toFile().delete()) System.out.println("Impossible d'effacer " + p + " (serveur lancé ?) : les salles sont réécrites par-dessus.");
+                });
             }
         }
         InstanceContainer world = MinecraftServer.getInstanceManager().createInstanceContainer(new AnvilLoader(folder));
@@ -108,12 +111,20 @@ public final class TestWorldGenerator {
     private static void build(InstanceContainer world, Spec s, int[] o) {
         Block concrete = colour(s.type());
         int ox = o[0], oy = o[1], oz = o[2];
+        // Start from an empty box (margin included): an old copy of the world may still be there.
+        for (int y = -1; y <= s.sy(); y++) {
+            for (int z = -1; z <= s.sz(); z++) {
+                for (int x = -1; x <= s.sx(); x++) world.setBlock(ox + x, oy + y, oz + z, Block.AIR);
+            }
+        }
         for (int y = 0; y < s.sy(); y++) {
             for (int z = 0; z < s.sz(); z++) {
                 for (int x = 0; x < s.sx(); x++) {
                     boolean ex = x == 0 || x == s.sx() - 1, ey = y == 0 || y == s.sy() - 1, ez = z == 0 || z == s.sz() - 1;
                     int onEdges = (ex ? 1 : 0) + (ey ? 1 : 0) + (ez ? 1 : 0);
-                    boolean solid = s.type() == RoomType.MUR || y == 0 || onEdges >= 2;
+                    boolean floor = y == 0 && s.type() != RoomType.PUITS && !(s.doors().contains(Facing.DOWN)
+                            && Math.abs(x - s.sx() / 2) <= 1 && Math.abs(z - s.sz() / 2) <= 1);
+                    boolean solid = s.type() == RoomType.MUR || floor || onEdges >= 2;
                     if (solid) world.setBlock(ox + x, oy + y, oz + z, concrete);
                 }
             }
