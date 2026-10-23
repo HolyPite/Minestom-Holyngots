@@ -1,0 +1,25 @@
+// Les donjons : un monde de construction par donjon (worlds/<monde>), et la liste de ses salles.
+// Modifie, sauvegarde, puis /reloadconfig : effet au prochain run.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Secondes avant de fermer un run vide (tout le monde est sorti ou déconnecté).
+  "closeEmptySeconds": 30,
+  // Quand tout le groupe est à terre en même temps : ECHEC (tout le monde ressort, le run est perdu) ou GUEULE (on réapparaît à la Gueule, pratique pour tester seul).
+  "groupWipe": "ECHEC",
+  // Un joueur qui tombe plus bas que ce nombre de blocs sous la Gueule est ramené à la Gueule (porte ouverte sur le vide).
+  "voidFallDepth": 24,
+
+  // Les donjons, par identifiant (celui de /donjon entrer <id>).
+  "dungeons": {
+    "caverne": {
+      // Nom affiché aux joueurs.
+      "name": "la Caverne",
+      // Dossier du monde de construction dans worlds/ (copié depuis un monde solo).
+      "world": "donjon_caverne",
+      // Bloc qui remplace les Jigsaw (et plus tard mure les portes inutilisées).
+      "wallBlock": "minecraft:stone",
+      // Les salles du donjon, par exemple { "name": "entree", "type": "GUEULE", "corner1": "10 70 10", "corner2": "30 80 30" } (coins de la boîte, marge d'un bloc comprise). Pour l'instant, seule la première GUEULE est copiée (sinon, une salle d'essai générée).
+      "rooms": []
+    }
+  }
+}

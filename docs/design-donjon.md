@@ -95,7 +95,7 @@ On le fait sur le serveur, avec un outil admin, sans écrire de coordonnées à 
 - `/donjon salle renommer <nom> <nouveau>`, `/donjon salle type <nom> <TYPE>`, `/donjon salle retirer <nom>` ;
 - `/donjon salle liste`, et `/donjon salle aller <nom>` pour t'y téléporter.
 
-**Le fichier `config/donjons/<id>.json5`** ne garde que le **nom, le type et la boîte** de chaque salle, et il reste modifiable à la main. Les **portes et les panneaux ne sont pas enregistrés** : ils sont relus dans le monde de construction au démarrage et à chaque `/donjon recharger`. Tu peux donc déplacer une porte, ajouter un panneau ou retoucher le décor : rien n'est à redéclarer. Seul un changement de taille de la boîte passe par `modifier`.
+**Le fichier `config/donjons.json5`** (un bloc par donjon) ne garde que le **nom, le type et la boîte** de chaque salle, et il reste modifiable à la main. Les **portes et les panneaux ne sont pas enregistrés** : ils sont relus dans le monde de construction au démarrage et à chaque `/donjon recharger`. Tu peux donc déplacer une porte, ajouter un panneau ou retoucher le décor : rien n'est à redéclarer. Seul un changement de taille de la boîte passe par `modifier`.
 
 ### Voir les salles : les arêtes en particules
 Un interrupteur **« Visu salles »** dans le panneau admin, à côté de « Visu zones » :
@@ -168,7 +168,7 @@ Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]
 - **Une salle évite de se répéter** dans un même run tant qu'il en reste d'autres du même type.
 
 ### Les tailles de donjon
-Seul le nombre de salles change (valeurs réglables par donjon dans `config/donjons/<id>.json5`) :
+Seul le nombre de salles change (valeurs réglables par donjon dans `config/donjons.json5`) :
 
 | Taille | Chemin principal | Branches | Salles en tout | Durée visée |
 |---|---|---|---|---|
@@ -210,8 +210,8 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 | **Volcanique / glacial** | Cités par la roadmap (§6, jalon suivant) | Éléments FEU / EAU dans les monstres et les pièges |
 
 ## 7. Ordre de construction (tâches du jalon 2)
-1. **Le run en instance** : `/donjon entrer|quitter`, le chargement du monde de construction, **une seule salle copiée** (la Gueule), la mort, la sortie et la fermeture. C'est jouable tout de suite avec une salle de test.
-2. **L'outil de salles** : `/donjon salle …`, « Visu salles », la détection des Jigsaw et des panneaux, `config/donjons/<id>.json5`.
+1. ✅ *(2026-10-23)* **Le run en instance** : `/donjon entrer|rejoindre|quitter|liste`, `/donjon construire|recharger` (admin), le chargement du monde de construction en lecture seule, **une seule salle copiée** (la première `GUEULE` de `donjons.json5`, déclarée à la main en attendant l'outil, sinon une salle d'essai générée), la mort (retour à la Gueule, `groupWipe` = `ECHEC` ou `GUEULE`), le vide (ramené à la Gueule), la sortie et la fermeture.
+2. **L'outil de salles** : `/donjon salle …`, « Visu salles », la détection des Jigsaw et des panneaux.
 3. **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles.
 4. **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5`, sources (Poche d'Ichon) et Slime.
 5. **Le Gardien** et le butin du Cœur. Puis les symbiotes-pièges (Claqueur, Bulbe Aigre).

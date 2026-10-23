@@ -29,6 +29,7 @@ import org.example.mmo.npc.NpcBootstrap;
 import org.example.mmo.mob.MobAiService;
 import org.example.mmo.mob.MobBootstrap;
 import org.example.mmo.arena.ArenaService;
+import org.example.mmo.dungeon.DungeonService;
 import org.example.mmo.player.data.PendingItemService;
 import org.example.mmo.loot.LootRoulette;
 import org.example.mmo.mob.MobSpawnService;
@@ -144,6 +145,7 @@ public final class GameLifecycle {
         NpcBootstrap.init();
         MobBootstrap.init();
         ArenaService.init(gameNode, instances);
+        DungeonService.init(gameNode, instances);
         PendingItemService.init();
         LootRoulette.init();
         MobZoneBootstrap.init(instances, mobSpawningZoneService);

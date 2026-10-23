@@ -17,7 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Besides the persistent worlds, code-generated <b>gameplay instances</b> (the arena) can be
  * registered at runtime: they receive gameplay events ({@link #isGameInstance}), are part of
  * {@link #gameplayInstances()} and belong to the game group for player data ({@link #groupFor}), but
- * are never saved, never a login/last-position target and have no name.</p>
+ * are never saved, never a login/last-position target and have no name. Runtime <b>build instances</b>
+ * (dungeon build worlds) belong to the build group the same way.</p>
  */
 public final class InstanceRegistry {
 
@@ -35,6 +36,7 @@ public final class InstanceRegistry {
     private final Map<String, Set<Instance>> instanceTypeByName;
     private final Map<Set<Instance>, String> nameByInstanceType;
     private final Set<Instance> extraGameplayInstances = ConcurrentHashMap.newKeySet();
+    private final Set<Instance> extraBuildInstances = ConcurrentHashMap.newKeySet();
 
     InstanceRegistry(InstanceContainer gameInstance1,
                      InstanceContainer gameInstance2,
@@ -159,7 +161,8 @@ public final class InstanceRegistry {
                 return group;
             }
         }
-        return extraGameplayInstances.contains(instance) ? gameInstances : null;
+        if (extraGameplayInstances.contains(instance)) return gameInstances;
+        return extraBuildInstances.contains(instance) ? buildInstances : null;
     }
 
     public String groupNameFor(Instance instance) {
@@ -182,6 +185,17 @@ public final class InstanceRegistry {
     /** Registers a code-generated instance (e.g. the arena) as gameplay: events fire, nothing is persisted. */
     public void registerGameplayInstance(Instance instance) {
         extraGameplayInstances.add(Objects.requireNonNull(instance, "instance"));
+    }
+
+    /** Registers a runtime instance (e.g. a dungeon build world) in the build group: build inventory, no gameplay events. */
+    public void registerBuildInstance(Instance instance) {
+        extraBuildInstances.add(Objects.requireNonNull(instance, "instance"));
+    }
+
+    /** Forgets a runtime instance registered with {@link #registerGameplayInstance} or {@link #registerBuildInstance}. */
+    public void unregisterRuntimeInstance(Instance instance) {
+        extraGameplayInstances.remove(instance);
+        extraBuildInstances.remove(instance);
     }
 
     /** Every instance where gameplay runs: the persistent game worlds plus registered gameplay instances. */

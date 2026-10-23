@@ -132,7 +132,7 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 > *2026-10-23* : critère **reporté** (pas encore de séance à plusieurs, ni assez d'équipement varié). On avance au jalon 2 ; les vérifications en attente sont listées dans `docs/a-tester.md`.
 
 ### Jalon 2 — Le premier Donjon Vivant
-- [ ] Système d'instances de donjon (création à la demande, fermeture à la fin, sortie et mort).
+- [x] Système d'instances de donjon (création à la demande, fermeture à la fin, sortie et mort). *(2026-10-23 — `design-donjon.md` §7 tâche 1)*
 - [ ] Générateur par assemblage de salles + 10 à 15 salles construites.
 - [ ] Symbiotes-pièges (Claqueur, Bulbe Aigre) et un **Gardien** (boss à phases, sur `MobAi.telegraphed`).
 - [ ] **Groupe** (invitation, entrée commune, difficulté adaptée de 1 à 4 joueurs).

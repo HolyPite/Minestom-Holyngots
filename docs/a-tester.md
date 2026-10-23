@@ -26,6 +26,12 @@
 - [ ] **Roulette coupée** par la vague suivante quand les calendriers de récompense et d'encaissement sont décalés (pause de 10 s) : rien n'est perdu.
 - [ ] **Équilibrage des raretés et des quantités** sur une vraie partie longue (vague 15 à 25) : chance par palier (`luckGrowthPerTier`), argent, quantités de munitions et de matériaux.
 
+## Donjon (`design-donjon.md`)
+- [ ] **Un run avec une vraie Gueule** construite en solo, copiée dans `worlds/donjon_caverne/` et déclarée dans `donjons.json5` : blocs, panneaux et coffres copiés, Jigsaw remplacés, point d'arrivée correct.
+- [ ] **Mort en groupe** : un joueur tombe et revient à la Gueule ; tout le groupe à terre = tout le monde ressort (`groupWipe` = `ECHEC`).
+- [ ] **`/donjon rejoindre`** à deux, puis fermeture du run 30 s après le départ du dernier.
+- [ ] **Déconnexion dans un run** : on se reconnecte à sa dernière position dans le monde, sans perdre son inventaire.
+
 ## Combat — à régler dans l'arène
 - [ ] **Souffle et esquive** (`combat.json5`) : coûts, régénération, épuisement, esquive parfaite.
 - [ ] **Garde et Brèche** (`combat.json5 → garde`) : lisibilité sans barre, durée de la Brèche.

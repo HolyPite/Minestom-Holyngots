@@ -1,0 +1,316 @@
+package org.example.mmo.dungeon;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
+import net.minestom.server.MinecraftServer;
+import net.minestom.server.command.CommandSender;
+import net.minestom.server.coordinate.Pos;
+import net.minestom.server.entity.GameMode;
+import net.minestom.server.entity.Player;
+import net.minestom.server.event.Event;
+import net.minestom.server.event.EventNode;
+import net.minestom.server.event.item.ItemDropEvent;
+import net.minestom.server.event.player.PlayerDisconnectEvent;
+import net.minestom.server.instance.ChunkLoader;
+import net.minestom.server.instance.Instance;
+import net.minestom.server.instance.InstanceContainer;
+import net.minestom.server.instance.LightingChunk;
+import net.minestom.server.timer.TaskSchedule;
+import org.example.bootstrap.GameContext;
+import org.example.bootstrap.InstanceRegistry;
+import org.example.bootstrap.ReadOnlyAnvil;
+import org.example.mmo.dungeon.DungeonTuning.Box;
+import org.example.mmo.dungeon.DungeonTuning.Dungeon;
+import org.example.mmo.dungeon.DungeonTuning.Room;
+import org.example.mmo.dungeon.DungeonTuning.RoomType;
+import org.example.mmo.player.death.PlayerDeathService;
+import org.example.mmo.player.teleport.TeleportUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Dungeon runs (design {@code docs/design-donjon.md}). Each dungeon has a hand-built world
+ * {@code worlds/<world>}, loaded read-only on first use as a build instance ({@code /donjon construire}).
+ * {@code /donjon entrer} copies the dungeon's rooms into a fresh run instance — for now only the Gueule,
+ * or a generated test room when none is declared. Death respawns at the Gueule; when the whole group is
+ * down at once the run fails ({@code groupWipe}). Empty runs are closed after {@code closeEmptySeconds}.
+ */
+public final class DungeonService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DungeonService.class);
+
+    private record ReturnPoint(Instance instance, Pos position, GameMode gameMode) {}
+
+    private static InstanceRegistry registry;
+    private static final Map<String, InstanceContainer> builds = new ConcurrentHashMap<>();
+    private static final Map<Instance, DungeonRun> runs = new ConcurrentHashMap<>();
+    private static final Map<UUID, ReturnPoint> returns = new ConcurrentHashMap<>();
+    private static final Set<UUID> loading = ConcurrentHashMap.newKeySet();
+
+    private DungeonService() {}
+
+    public static void init(EventNode<Event> gameNode, InstanceRegistry instances) {
+        registry = instances;
+        // Anything left on the floor is gone when the run closes.
+        gameNode.addListener(ItemDropEvent.class, e -> {
+            if (!runs.containsKey(e.getPlayer().getInstance())) return;
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Impossible de jeter un objet dans le donjon", NamedTextColor.GRAY));
+        });
+        PlayerDeathService.addDeathListener(DungeonService::onDeath);
+        PlayerDeathService.addRespawnOverride(p -> {
+            DungeonRun run = runs.get(p.getInstance());
+            if (run == null) return null;
+            if (!run.failed) return new PlayerDeathService.RespawnTarget(run.instance, run.arrival);
+            ReturnPoint back = returns.remove(p.getUuid());
+            if (back != null && back.instance().isRegistered()) return new PlayerDeathService.RespawnTarget(back.instance(), back.position());
+            TeleportUtils.Target t = TeleportUtils.lastPositionInInstanceGroup(p, registry.gameInstances());
+            return new PlayerDeathService.RespawnTarget(t.instance(), t.pos());
+        });
+        MinecraftServer.getGlobalEventHandler().addListener(PlayerDisconnectEvent.class, e -> {
+            returns.remove(e.getPlayer().getUuid());
+            loading.remove(e.getPlayer().getUuid());
+        });
+        MinecraftServer.getSchedulerManager().buildTask(DungeonService::tick).repeat(TaskSchedule.tick(10)).schedule();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* commands                                                           */
+    /* ------------------------------------------------------------------ */
+
+    public static void enter(Player player, String id) {
+        Dungeon def = DungeonTuning.get().dungeon(id);
+        if (def == null) {
+            player.sendMessage(Component.text("Donjon inconnu : " + id + ". Donjons : " + ids(), NamedTextColor.RED));
+            return;
+        }
+        if (runs.containsKey(player.getInstance())) {
+            player.sendActionBar(Component.text("Tu es déjà dans un donjon (/donjon quitter)", NamedTextColor.GRAY));
+            return;
+        }
+        if (!loading.add(player.getUuid())) return;
+        player.showTitle(Title.title(Component.text("Le donjon s'ouvre…", NamedTextColor.DARK_PURPLE).decorate(TextDecoration.ITALIC),
+                Component.text(def.name, NamedTextColor.GRAY), Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(400))));
+        String key = id.trim().toLowerCase();
+        gueule(player, key, def).thenAccept(room -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
+            loading.remove(player.getUuid());
+            if (!player.isOnline()) return;
+            DungeonRun run = new DungeonRun(key, def.name, List.of(new DungeonRun.Placement(room, DungeonRun.ORIGIN)));
+            runs.put(run.instance, run);
+            registry.registerGameplayInstance(run.instance);
+            LOG.info("Dungeon run '{}' opened for {} ({})", key, player.getUsername(), room.name());
+            send(player, run);
+            player.sendMessage(Component.text("Tu entres dans " + def.name + ". ", NamedTextColor.DARK_PURPLE)
+                    .append(Component.text("/donjon quitter pour ressortir.", NamedTextColor.GRAY)));
+        })).exceptionally(err -> {
+            loading.remove(player.getUuid());
+            LOG.error("Dungeon '{}': could not open a run", key, err);
+            player.sendMessage(Component.text("Le donjon n'a pas pu s'ouvrir (voir la console).", NamedTextColor.RED));
+            return null;
+        });
+    }
+
+    public static void join(Player player, Player target) {
+        DungeonRun run = target == null ? null : runs.get(target.getInstance());
+        if (run == null) {
+            player.sendActionBar(Component.text("Ce joueur n'est pas dans un donjon", NamedTextColor.GRAY));
+            return;
+        }
+        if (player.getInstance() == run.instance) return;
+        if (runs.containsKey(player.getInstance())) {
+            player.sendActionBar(Component.text("Quitte d'abord ton donjon (/donjon quitter)", NamedTextColor.GRAY));
+            return;
+        }
+        send(player, run);
+        player.sendMessage(Component.text("Tu rejoins " + target.getUsername() + " dans " + run.dungeonName + ".", NamedTextColor.DARK_PURPLE));
+    }
+
+    public static void build(Player player, String id) {
+        Dungeon def = DungeonTuning.get().dungeon(id);
+        if (def == null) {
+            player.sendMessage(Component.text("Donjon inconnu : " + id + ". Donjons : " + ids(), NamedTextColor.RED));
+            return;
+        }
+        InstanceContainer world = buildWorld(id.trim().toLowerCase(), def);
+        if (world == null) {
+            player.sendMessage(Component.text("Monde de construction introuvable : " + ReadOnlyAnvil.folder(def.world)
+                    + ". Copie ton monde solo dans ce dossier.", NamedTextColor.RED));
+            return;
+        }
+        if (player.getInstance() == world) return;
+        rememberReturn(player);
+        Pos at = def.rooms == null ? null : def.rooms.stream().map(Room::inner).filter(b -> b != null).findFirst()
+                .map(b -> new Pos(b.minX() + b.sizeX() / 2.0, b.maxY() + 3, b.minZ() + b.sizeZ() / 2.0)).orElse(null);
+        player.setInstance(world, at != null ? at : new Pos(0.5, 80, 0.5)).thenRun(() -> {
+            player.setGameMode(GameMode.CREATIVE);
+            player.setFlying(true);
+        });
+        player.sendMessage(Component.text("Monde de construction de " + def.name + " (lecture seule : rien n'est enregistré ici). ",
+                NamedTextColor.AQUA).append(Component.text("/donjon quitter pour revenir.", NamedTextColor.GRAY)));
+    }
+
+    public static void quit(Player player) {
+        Instance current = player.getInstance();
+        if (!isDungeonInstance(current)) {
+            player.sendActionBar(Component.text("Tu n'es pas dans un donjon", NamedTextColor.GRAY));
+            return;
+        }
+        ReturnPoint back = returns.remove(player.getUuid());
+        GameMode mode = back != null ? back.gameMode() : GameMode.SURVIVAL;
+        if (back != null && back.instance().isRegistered()) {
+            player.setInstance(back.instance(), back.position()).thenRun(() -> player.setGameMode(mode));
+        } else {
+            TeleportUtils.Target t = TeleportUtils.lastPositionInInstanceGroup(player, registry.gameInstances());
+            player.setInstance(t.instance(), t.pos()).thenRun(() -> player.setGameMode(mode));
+        }
+    }
+
+    /** Forgets the cached build worlds nobody stands in, so the next use reads the files again. */
+    public static void reload(CommandSender sender) {
+        int dropped = 0, kept = 0;
+        for (var entry : List.copyOf(builds.entrySet())) {
+            InstanceContainer world = entry.getValue();
+            if (!world.getPlayers().isEmpty()) {
+                kept++;
+                continue;
+            }
+            builds.remove(entry.getKey());
+            registry.unregisterRuntimeInstance(world);
+            MinecraftServer.getInstanceManager().unregisterInstance(world);
+            dropped++;
+        }
+        sender.sendMessage(Component.text(dropped + " monde(s) de construction relu(s) au prochain usage"
+                + (kept > 0 ? ", " + kept + " gardé(s) car occupé(s) (sors-en puis recommence)" : "") + ".", NamedTextColor.GREEN));
+    }
+
+    public static void list(CommandSender sender) {
+        sender.sendMessage(Component.text("Donjons : " + ids(), NamedTextColor.GOLD));
+        if (runs.isEmpty()) {
+            sender.sendMessage(Component.text("Aucun run en cours.", NamedTextColor.GRAY));
+            return;
+        }
+        for (DungeonRun run : runs.values()) {
+            List<String> names = run.instance.getPlayers().stream().map(Player::getUsername).toList();
+            sender.sendMessage(Component.text("· " + run.dungeonName + " : " + (names.isEmpty() ? "vide" : String.join(", ", names))
+                    + (run.failed ? " (échoué)" : ""), NamedTextColor.GRAY));
+        }
+    }
+
+    public static Set<String> dungeonIds() {
+        Map<String, Dungeon> all = DungeonTuning.get().dungeons;
+        return all == null ? Set.of() : all.keySet();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* runs                                                               */
+    /* ------------------------------------------------------------------ */
+
+    private static CompletableFuture<RoomSnapshot> gueule(Player feedback, String id, Dungeon def) {
+        Room room = def.rooms == null ? null : def.rooms.stream()
+                .filter(r -> r != null && r.type == RoomType.GUEULE && r.inner() != null).findFirst().orElse(null);
+        if (room == null) {
+            feedback.sendMessage(Component.text("Aucune GUEULE déclarée dans donjons.json5 : salle d'essai générée.", NamedTextColor.YELLOW));
+            return CompletableFuture.completedFuture(RoomSnapshot.testRoom());
+        }
+        InstanceContainer world = buildWorld(id, def);
+        if (world == null) {
+            feedback.sendMessage(Component.text("Monde " + ReadOnlyAnvil.folder(def.world) + " introuvable : salle d'essai générée.", NamedTextColor.YELLOW));
+            return CompletableFuture.completedFuture(RoomSnapshot.testRoom());
+        }
+        Box box = room.inner();
+        return RoomSnapshot.capture(world, room.name, box, def.wall());
+    }
+
+    private static InstanceContainer buildWorld(String id, Dungeon def) {
+        InstanceContainer cached = builds.get(id);
+        if (cached != null) return cached;
+        ChunkLoader loader = def.world == null || def.world.isBlank() ? null : ReadOnlyAnvil.open(def.world.trim());
+        if (loader == null) return null;
+        InstanceContainer world = MinecraftServer.getInstanceManager().createInstanceContainer();
+        world.setChunkSupplier(LightingChunk::new);
+        world.setChunkLoader(loader);
+        world.enableAutoChunkLoad(true);
+        registry.registerBuildInstance(world);
+        builds.put(id, world);
+        LOG.info("Dungeon '{}': build world worlds/{} loaded (read-only)", id, def.world.trim());
+        return world;
+    }
+
+    private static void send(Player player, DungeonRun run) {
+        boolean fromBuild = builds.containsValue(player.getInstance());
+        rememberReturn(player);
+        run.players.add(player.getUuid());
+        player.setInstance(run.instance, run.arrival).thenRun(() -> {
+            if (fromBuild) {
+                ReturnPoint back = returns.get(player.getUuid());
+                player.setGameMode(back != null ? back.gameMode() : GameMode.SURVIVAL);
+            }
+        });
+    }
+
+    /** Remembers where to send the player back, unless they are already in a dungeon world (kept from before). */
+    private static void rememberReturn(Player player) {
+        if (isDungeonInstance(player.getInstance())) return;
+        GameContext.get().playerDataService().savePlayer(player);
+        returns.put(player.getUuid(), new ReturnPoint(player.getInstance(), player.getPosition(), player.getGameMode()));
+    }
+
+    private static boolean isDungeonInstance(Instance instance) {
+        return instance != null && (runs.containsKey(instance) || builds.containsValue(instance));
+    }
+
+    private static void onDeath(Player player) {
+        DungeonRun run = runs.get(player.getInstance());
+        if (run == null || run.failed || DungeonTuning.get().groupWipe != DungeonTuning.GroupWipe.ECHEC) return;
+        // Listeners run before the player is flagged as dying: everyone else must already be down.
+        boolean wiped = run.instance.getPlayers().stream().allMatch(p -> p == player || PlayerDeathService.isDying(p));
+        if (!wiped) return;
+        run.failed = true;
+        for (Player p : run.instance.getPlayers()) {
+            p.sendMessage(Component.text("Tout le groupe est tombé : le donjon vous recrache.", NamedTextColor.RED));
+        }
+    }
+
+    private static void tick() {
+        long now = System.currentTimeMillis();
+        DungeonTuning t = DungeonTuning.get();
+        for (DungeonRun run : List.copyOf(runs.values())) {
+            if (run.instance.getPlayers().isEmpty()) {
+                if (run.emptySinceMs < 0) run.emptySinceMs = now;
+                long closeAfterMs = run.failed ? 0 : Math.max(0, t.closeEmptySeconds) * 1000L;
+                if (now - run.emptySinceMs >= closeAfterMs) close(run);
+                continue;
+            }
+            run.emptySinceMs = -1;
+            double floor = run.arrival.y() - Math.max(4, t.voidFallDepth);
+            for (Player p : run.instance.getPlayers()) {
+                if (p.getPosition().y() < floor && !PlayerDeathService.isDying(p)) {
+                    p.teleport(run.arrival);
+                    p.sendActionBar(Component.text("Le vide te recrache à la Gueule", NamedTextColor.GRAY));
+                }
+            }
+        }
+    }
+
+    private static void close(DungeonRun run) {
+        runs.remove(run.instance);
+        registry.unregisterRuntimeInstance(run.instance);
+        MinecraftServer.getInstanceManager().unregisterInstance(run.instance);
+        LOG.info("Dungeon run '{}' closed{}", run.dungeonId, run.failed ? " (failed)" : "");
+    }
+
+    private static String ids() {
+        Set<String> ids = dungeonIds();
+        return ids.isEmpty() ? "aucun" : String.join(", ", ids);
+    }
+}

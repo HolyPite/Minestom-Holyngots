@@ -1,20 +1,15 @@
 package org.example.mmo.arena;
 
-import net.kyori.adventure.key.Key;
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.instance.Chunk;
 import net.minestom.server.instance.ChunkLoader;
-import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.instance.LightingChunk;
-import net.minestom.server.instance.anvil.AnvilLoader;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.generator.GenerationUnit;
+import org.example.bootstrap.ReadOnlyAnvil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 /**
  * Creates the arena instance: the hand-built map named by {@code arene.json5 → place.world}
@@ -61,38 +56,12 @@ final class ArenaWorld {
 
     record Result(InstanceContainer instance, boolean handBuilt) {}
 
-    /** Anvil loader for {@code worlds/<name>} (legacy {@code region/} or 26.x {@code dimensions/} layout) that never writes. */
     private static ChunkLoader readOnlyMap(String name) {
-        Path folder = Path.of("worlds", name);
-        AnvilLoader anvil;
-        if (Files.isDirectory(folder.resolve("region"))) {
-            anvil = new AnvilLoader(folder);
-        } else if (Files.isDirectory(folder.resolve("dimensions/minecraft/overworld/region"))) {
-            anvil = new AnvilLoader(folder, Key.key("minecraft", "overworld"));
-        } else {
-            LOG.warn("Arena map '{}' not found (no region folder in {}) - falling back to the generated arena", name, folder.toAbsolutePath());
-            return null;
+        ChunkLoader loader = ReadOnlyAnvil.open(name);
+        if (loader == null) {
+            LOG.warn("Arena map '{}' not found (no region folder in {}) - falling back to the generated arena", name, ReadOnlyAnvil.folder(name));
         }
-        return new ChunkLoader() {
-            @Override
-            public Chunk loadChunk(Instance instance, int chunkX, int chunkZ) {
-                return anvil.loadChunk(instance, chunkX, chunkZ);
-            }
-
-            @Override
-            public void loadInstance(Instance instance) {
-                anvil.loadInstance(instance);
-            }
-
-            @Override
-            public void saveChunk(Chunk chunk) {
-                // read-only: blocks broken during a fight come back on restart
-            }
-
-            @Override
-            public void saveInstance(Instance instance) {
-            }
-        };
+        return loader;
     }
 
     private static void generate(GenerationUnit unit) {
