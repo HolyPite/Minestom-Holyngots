@@ -34,9 +34,11 @@ import java.util.Set;
  *   <li>free doors that happen to face each other are joined (a loop), the others get a {@code MUR}, or are
  *       filled with the wall block when none fits.</li>
  * </ol>
- * From the Gueule one only goes down: a door pointing up is never followed. A {@code PUITS} (one-way drop) is
- * only used on the main path; on a branch, a way down always leads to an {@code ESCALIER} (two-way), so a dead
- * end never traps the player. The same seed and rooms give the same dungeon.
+ * One goes down, never up, except out of an {@code ESCALIER} (climbable), whose top door may open onto floors
+ * above. A {@code PUITS} (one-way drop) is only used on the main path; on a branch, a way down always leads to an
+ * {@code ESCALIER}, so a dead end never traps the player. Loops are sought on purpose ({@code loopChance}): a new
+ * room whose other side doors land on free doors is preferred, and free doors get bridging rooms before being
+ * plugged. The same seed and rooms give the same dungeon.
  */
 final class DungeonGenerator {
 
@@ -91,13 +93,13 @@ final class DungeonGenerator {
     }
 
     /** @return null when no Gueule is declared or every attempt failed */
-    Layout generate(SizeRule rule, long seed, int attempts) {
+    Layout generate(SizeRule rule, long seed, int attempts, double loopChance) {
         if (!has(RoomType.GUEULE)) return null;
         Random master = new Random(seed);
         Range main = Range.of(rule.mainPath, 8), branches = Range.of(rule.branches, 2), length = Range.of(rule.branchLength, 2);
         for (int attempt = 0; attempt < Math.max(1, attempts); attempt++) {
             Random r = new Random(master.nextLong());
-            Run run = new Run(r);
+            Run run = new Run(r, Math.max(0, Math.min(1, loopChance)));
             List<RoomTemplate> gueules = byType.get(RoomType.GUEULE);
             RoomTemplate gueule = gueules.get(r.nextInt(gueules.size()));
             run.add(new Placed(gueule, DungeonRun.ORIGIN, Role.MAIN));
@@ -108,9 +110,10 @@ final class DungeonGenerator {
                 RoomType end = b == 0 && has(RoomType.CUVE) ? RoomType.CUVE : b == 1 && has(RoomType.ESTOMAC) ? RoomType.ESTOMAC : null;
                 if (run.branch(Math.max(1, length.pick(r)), end)) made++;
             }
+            run.bridge();
             int[] closing = run.close();
             return new Layout(seed, attempt, List.copyOf(run.rooms), Map.copyOf(run.fills), mainLength, made,
-                    closing[0], closing[1], closing[2]);
+                    run.loops + closing[0], closing[1], closing[2]);
         }
         return null;
     }
@@ -122,9 +125,12 @@ final class DungeonGenerator {
         final Map<RoomTemplate, Integer> uses = new HashMap<>();
         final Map<RoomType, Integer> perType = new EnumMap<>(RoomType.class);
         final Map<Vec, Block> fills = new LinkedHashMap<>();
+        final double loopChance;
+        int loops;
 
-        Run(Random r) {
+        Run(Random r, double loopChance) {
             this.r = r;
+            this.loopChance = loopChance;
         }
 
         void add(Placed p) {
@@ -179,13 +185,17 @@ final class DungeonGenerator {
             return distinct;
         }
 
-        /** Tries every free door of {@code from} with every room of the wanted types; first fit wins. */
+        /**
+         * Tries every free door of {@code from} with every room of the wanted types. Usually the first fit wins;
+         * with {@code loopChance}, a fit whose other doors land on free doors (side ones) is preferred, closing loops.
+         */
         Placed attach(List<Placed> from, List<RoomType> types, Role role) {
+            boolean seekLoop = r.nextDouble() < loopChance;
+            Placed first = null;
+            int firstSource = -1, firstExit = -1, firstEntry = -1, tried = 0;
             for (Placed source : from) {
                 List<Integer> exits = new ArrayList<>();
-                for (int i = 0; i < source.used.length; i++) {
-                    if (!source.used[i] && source.template.doors().get(i).facing() != Facing.UP) exits.add(i);
-                }
+                for (int i = 0; i < source.used.length; i++) if (!source.used[i] && canLeave(source, i)) exits.add(i);
                 shuffle(exits);
                 for (int exit : exits) {
                     Door out = source.template.doors().get(exit);
@@ -194,6 +204,8 @@ final class DungeonGenerator {
                         if (perType.getOrDefault(type, 0) >= MAX_PER_RUN.getOrDefault(type, Integer.MAX_VALUE)) continue;
                         // Off the main path the player must be able to come back: a way down leads to a stair.
                         if (role == Role.BRANCH && (type == RoomType.PUITS || out.facing() == Facing.DOWN && type != RoomType.ESCALIER)) continue;
+                        // Going up a stair: the room above is entered through its floor, never a drop shaft.
+                        if (out.facing() == Facing.UP && type == RoomType.PUITS) continue;
                         for (RoomTemplate t : ordered(byType.getOrDefault(type, List.of()))) {
                             List<Integer> entries = new ArrayList<>();
                             for (int j = 0; j < t.doors().size(); j++) if (out.fits(t.doors().get(j))) entries.add(j);
@@ -201,16 +213,86 @@ final class DungeonGenerator {
                             for (int entry : entries) {
                                 Placed p = new Placed(t, target.sub(t.doors().get(entry).pos()), role);
                                 if (!free(p.box)) continue;
-                                source.used[exit] = true;
-                                p.used[entry] = true;
-                                add(p);
-                                return p;
+                                if (!seekLoop) return place(source, exit, p, entry);
+                                if (!loopsOf(p, entry).isEmpty()) return place(source, exit, p, entry);
+                                if (first == null) {
+                                    first = p;
+                                    firstSource = rooms.indexOf(source);
+                                    firstExit = exit;
+                                    firstEntry = entry;
+                                }
+                                if (++tried >= 400) return place(rooms.get(firstSource), firstExit, first, firstEntry);
                             }
                         }
                     }
                 }
             }
-            return null;
+            return first == null ? null : place(rooms.get(firstSource), firstExit, first, firstEntry);
+        }
+
+        /** One only goes down, except out of a stair, which can be climbed back. */
+        boolean canLeave(Placed source, int door) {
+            return source.template.doors().get(door).facing() != Facing.UP || source.template.type() == RoomType.ESCALIER;
+        }
+
+        Placed place(Placed source, int exit, Placed p, int entry) {
+            source.used[exit] = true;
+            p.used[entry] = true;
+            for (int[] loop : loopsOf(p, entry)) {
+                p.used[loop[0]] = true;
+                rooms.get(loop[1]).used[loop[2]] = true;
+                loops++;
+            }
+            add(p);
+            return p;
+        }
+
+        /** Side doors of {@code p} (other than its entry) landing right against a free, fitting side door: {own, room, door}. */
+        List<int[]> loopsOf(Placed p, int entry) {
+            List<int[]> out = new ArrayList<>();
+            for (int d = 0; d < p.used.length; d++) {
+                Door door = p.template.doors().get(d);
+                if (d == entry || p.used[d] || door.facing().vertical()) continue;
+                Vec against = p.doorPos(d).add(door.facing().dx, 0, door.facing().dz);
+                for (int i = 0; i < rooms.size(); i++) {
+                    Placed q = rooms.get(i);
+                    if (q.role == Role.WALL) continue;
+                    for (int k = 0; k < q.used.length; k++) {
+                        if (!q.used[k] && q.doorPos(k).equals(against) && door.fits(q.template.doors().get(k))) {
+                            out.add(new int[]{d, i, k});
+                        }
+                    }
+                }
+            }
+            return out;
+        }
+
+        /**
+         * Bridges: a free side door gets a room whose other side door lands on another free side door, so two
+         * parts of the dungeon join (a loop walkable both ways). Tried with {@code loopChance} per free door.
+         */
+        void bridge() {
+            for (int i = 0; i < rooms.size(); i++) {
+                Placed source = rooms.get(i);
+                if (source.role == Role.WALL) continue;
+                for (int exit = 0; exit < source.used.length; exit++) {
+                    Door out = source.template.doors().get(exit);
+                    if (source.used[exit] || out.facing().vertical() || r.nextDouble() >= loopChance) continue;
+                    Vec target = source.doorPos(exit).add(out.facing().dx, 0, out.facing().dz);
+                    search:
+                    for (RoomType type : List.of(RoomType.COULOIR, RoomType.SALLE, RoomType.CARREFOUR, RoomType.ESCALIER)) {
+                        for (RoomTemplate t : ordered(byType.getOrDefault(type, List.of()))) {
+                            for (int entry = 0; entry < t.doors().size(); entry++) {
+                                if (!out.fits(t.doors().get(entry))) continue;
+                                Placed p = new Placed(t, target.sub(t.doors().get(entry).pos()), Role.BRANCH);
+                                if (!free(p.box) || loopsOf(p, entry).isEmpty()) continue;
+                                place(source, exit, p, entry);
+                                break search;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         /** Joins facing free doors, then plugs the rest with a MUR or the wall block. @return loops, walls, filled */

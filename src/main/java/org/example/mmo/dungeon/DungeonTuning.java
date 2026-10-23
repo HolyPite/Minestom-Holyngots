@@ -72,7 +72,7 @@ public final class DungeonTuning {
     public static final class Room {
         @Comment("Nom de la salle (unique dans le donjon).")
         public String name = "salle";
-        @Comment("Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (on y entre par le haut et on en ressort sur les côtés en bas ; il permet de remonter, seul passage vertical permis sur une branche), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.")
+        @Comment("Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (passage vertical qu'on peut remonter : seul passage vertical permis sur une branche ; sa porte du haut peut mener aux étages au-dessus), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.")
         public RoomType type = RoomType.SALLE;
         @Comment("Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc \"x y z\" (F3). La couche extérieure est ignorée.")
         public String corner1 = "0 0 0";
@@ -104,6 +104,8 @@ public final class DungeonTuning {
         public List<Room> rooms = new ArrayList<>();
         @Comment("Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.")
         public DungeonSize defaultSize = DungeonSize.MOYEN;
+        @Comment("Chance (en %) de chercher une boucle à chaque salle posée et à chaque porte libre : deux chemins qui se rejoignent. 0 = arbre sans boucle.")
+        public double loopChance = 60;
         @Comment("Nombre de salles par taille de donjon.")
         public Map<DungeonSize, SizeRule> sizes = defaultSizes();
 

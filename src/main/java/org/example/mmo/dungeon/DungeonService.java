@@ -256,7 +256,7 @@ public final class DungeonService {
         }
         return templates(world, def).thenApply(rooms -> {
             DungeonGenerator generator = new DungeonGenerator(rooms, def.wall());
-            DungeonGenerator.Layout layout = generator.generate(def.size(size), seed, DungeonTuning.get().generationAttempts);
+            DungeonGenerator.Layout layout = generator.generate(def.size(size), seed, DungeonTuning.get().generationAttempts, def.loopChance / 100.0);
             List<Component> report = new ArrayList<>();
             if (layout == null) {
                 LOG.warn("Dungeon '{}': generation failed (size {}, seed {}) - missing rooms or doors? Only the Gueule is used.", id, size, seed);

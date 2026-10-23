@@ -34,7 +34,14 @@ public final class TestWorldGenerator {
     private static final int FLOOR_Y = 64;
     private static final int GAP = 4;
 
-    private record Spec(String name, RoomType type, int sx, int sy, int sz, List<Facing> doors, List<List<String>> signs) {}
+    /** A door: its side, and its position along that side ({@code -1} = centre). */
+    private record DoorSpec(Facing facing, int along) {}
+
+    private record Spec(String name, RoomType type, int sx, int sy, int sz, List<DoorSpec> doors, List<List<String>> signs) {
+        boolean hasDoor(Facing f) {
+            return doors.stream().anyMatch(d -> d.facing() == f);
+        }
+    }
 
     private TestWorldGenerator() {}
 
@@ -122,7 +129,7 @@ public final class TestWorldGenerator {
                 for (int x = 0; x < s.sx(); x++) {
                     boolean ex = x == 0 || x == s.sx() - 1, ey = y == 0 || y == s.sy() - 1, ez = z == 0 || z == s.sz() - 1;
                     int onEdges = (ex ? 1 : 0) + (ey ? 1 : 0) + (ez ? 1 : 0);
-                    boolean floor = y == 0 && s.type() != RoomType.PUITS && !(s.doors().contains(Facing.DOWN)
+                    boolean floor = y == 0 && s.type() != RoomType.PUITS && !(s.hasDoor(Facing.DOWN)
                             && Math.abs(x - s.sx() / 2) <= 1 && Math.abs(z - s.sz() / 2) <= 1);
                     boolean solid = s.type() == RoomType.MUR || floor || onEdges >= 2;
                     if (solid) world.setBlock(ox + x, oy + y, oz + z, concrete);
@@ -133,8 +140,10 @@ public final class TestWorldGenerator {
             // A scaffolding column beside the holes: climb it to go back up.
             for (int y = 1; y < s.sy(); y++) world.setBlock(ox + s.sx() / 2 + 1, oy + y, oz + s.sz() / 2, Block.SCAFFOLDING);
         }
-        for (Facing f : s.doors()) {
-            int cx = s.sx() / 2, cz = s.sz() / 2;
+        for (DoorSpec door : s.doors()) {
+            Facing f = door.facing();
+            int cx = f.dz != 0 && door.along() >= 0 ? door.along() : s.sx() / 2;
+            int cz = f.dx != 0 && door.along() >= 0 ? door.along() : s.sz() / 2;
             int[] p = switch (f) {
                 case NORTH -> new int[]{cx, 0, 0};
                 case SOUTH -> new int[]{cx, 0, s.sz() - 1};
@@ -196,34 +205,48 @@ public final class TestWorldGenerator {
         };
     }
 
+    /**
+     * On a 9-block grid: every room side carrying doors is a multiple of 9 long, every door sits in the middle
+     * of a 9-block cell (4, 13, 22…), corridors are 9 or 18 long. Rooms then always land on the grid, so free
+     * doors often end up face to face — that is what makes loops. Shafts only have vertical doors, centred.
+     */
     private static List<Spec> specs() {
-        Facing N = Facing.NORTH, S = Facing.SOUTH, E = Facing.EAST, W = Facing.WEST, U = Facing.UP, D = Facing.DOWN;
+        DoorSpec n = d(Facing.NORTH), s = d(Facing.SOUTH), e = d(Facing.EAST), w = d(Facing.WEST), u = d(Facing.UP), dn = d(Facing.DOWN);
         return List.of(
-                new Spec("gueule", RoomType.GUEULE, 9, 6, 9, List.of(S, E), List.of()),
-                new Spec("couloir_ns", RoomType.COULOIR, 3, 5, 11, List.of(N, S), List.of()),
-                new Spec("couloir_ew", RoomType.COULOIR, 11, 5, 3, List.of(E, W), List.of()),
-                new Spec("couloir_court", RoomType.COULOIR, 3, 5, 5, List.of(N, S), List.of()),
-                new Spec("carrefour_4", RoomType.CARREFOUR, 9, 6, 9, List.of(N, S, E, W), List.of()),
-                new Spec("carrefour_3", RoomType.CARREFOUR, 7, 6, 7, List.of(N, E, W), List.of()),
-                new Spec("salle_combat", RoomType.SALLE, 13, 7, 13, List.of(N, S),
+                new Spec("gueule", RoomType.GUEULE, 9, 6, 9, List.of(s, e, w), List.of()),
+                new Spec("couloir_ns", RoomType.COULOIR, 3, 5, 9, List.of(n, s), List.of()),
+                new Spec("couloir_ew", RoomType.COULOIR, 9, 5, 3, List.of(e, w), List.of()),
+                new Spec("couloir_long", RoomType.COULOIR, 3, 5, 18, List.of(n, s), List.of()),
+                new Spec("carrefour_4", RoomType.CARREFOUR, 9, 6, 9, List.of(n, s, e, w), List.of()),
+                new Spec("carrefour_3", RoomType.CARREFOUR, 9, 6, 9, List.of(n, e, w), List.of()),
+                new Spec("salle_combat", RoomType.SALLE, 18, 7, 18,
+                        List.of(d(Facing.NORTH, 4), d(Facing.SOUTH, 13), d(Facing.EAST, 4), d(Facing.WEST, 13)),
                         List.of(List.of("[mob]", "gregane 2-3"))),
-                new Spec("salle_essaim", RoomType.SALLE, 11, 6, 15, List.of(W, E, S),
+                new Spec("salle_essaim", RoomType.SALLE, 9, 6, 18, List.of(d(Facing.WEST, 4), d(Facing.EAST, 13), s),
                         List.of(List.of("[mob]", "rampant 2", "repete 15s max 6", "rayon 5"))),
-                new Spec("salle_coffre", RoomType.SALLE, 9, 6, 9, List.of(N),
+                new Spec("salle_coffre", RoomType.SALLE, 9, 6, 9, List.of(n),
                         List.of(List.of("[coffre]", "caverne_salle"))),
-                new Spec("salle_trappe", RoomType.SALLE, 9, 6, 9, List.of(W, D), List.of()),
-                new Spec("puits", RoomType.PUITS, 5, 12, 5, List.of(U, D), List.of()),
-                new Spec("escalier", RoomType.ESCALIER, 5, 12, 5, List.of(U, S, E), List.of()),
-                new Spec("salle_trappe_2", RoomType.SALLE, 9, 6, 9, List.of(N, E, D), List.of()),
-                new Spec("salle_fond", RoomType.SALLE, 9, 6, 9, List.of(U, E), List.of()),
-                new Spec("cuve", RoomType.CUVE, 9, 5, 9, List.of(N),
+                new Spec("salle_trappe", RoomType.SALLE, 9, 6, 9, List.of(w, dn), List.of()),
+                new Spec("salle_trappe_2", RoomType.SALLE, 9, 6, 9, List.of(n, e, dn), List.of()),
+                new Spec("puits", RoomType.PUITS, 5, 12, 5, List.of(u, dn), List.of()),
+                new Spec("salle_fond", RoomType.SALLE, 9, 6, 9, List.of(u, e, s), List.of()),
+                new Spec("escalier", RoomType.ESCALIER, 9, 12, 9, List.of(u, s, e), List.of()),
+                new Spec("cuve", RoomType.CUVE, 9, 5, 9, List.of(n),
                         List.of(List.of("[source]", "poche_ichon", "nom cuve1"), List.of("[mob]", "slime 1", "repete 5s max 8", "source cuve1"))),
-                new Spec("estomac", RoomType.ESTOMAC, 7, 5, 7, List.of(S), List.of(List.of("[piege]", "bulbe"))),
-                new Spec("coeur", RoomType.COEUR, 15, 9, 15, List.of(S), List.of(List.of("[gardien]", "sunken_guardian"))),
-                new Spec("mur_nord", RoomType.MUR, 5, 5, 1, List.of(N), List.of()),
-                new Spec("mur_sud", RoomType.MUR, 5, 5, 1, List.of(S), List.of()),
-                new Spec("mur_ouest", RoomType.MUR, 1, 5, 5, List.of(W), List.of()),
-                new Spec("mur_est", RoomType.MUR, 1, 5, 5, List.of(E), List.of())
+                new Spec("estomac", RoomType.ESTOMAC, 9, 5, 9, List.of(s), List.of(List.of("[piege]", "bulbe"))),
+                new Spec("coeur", RoomType.COEUR, 27, 9, 27, List.of(s), List.of(List.of("[gardien]", "sunken_guardian"))),
+                new Spec("mur_nord", RoomType.MUR, 5, 5, 1, List.of(n), List.of()),
+                new Spec("mur_sud", RoomType.MUR, 5, 5, 1, List.of(s), List.of()),
+                new Spec("mur_ouest", RoomType.MUR, 1, 5, 5, List.of(w), List.of()),
+                new Spec("mur_est", RoomType.MUR, 1, 5, 5, List.of(e), List.of())
         );
+    }
+
+    private static DoorSpec d(Facing facing) {
+        return new DoorSpec(facing, -1);
+    }
+
+    private static DoorSpec d(Facing facing, int along) {
+        return new DoorSpec(facing, along);
     }
 }

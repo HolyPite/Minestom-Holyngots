@@ -24,6 +24,8 @@
       "rooms": [],
       // Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.
       "defaultSize": "MOYEN",
+      // Chance (en %) de chercher une boucle à chaque salle posée et à chaque porte libre : deux chemins qui se rejoignent. 0 = arbre sans boucle.
+      "loopChance": 60.0,
 
       // Nombre de salles par taille de donjon.
       "sizes": {
@@ -60,7 +62,7 @@
         {
           // Nom de la salle (unique dans le donjon).
           "name": "gueule",
-          // Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (on y entre par le haut et on en ressort sur les côtés en bas ; il permet de remonter, seul passage vertical permis sur une branche), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
+          // Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (passage vertical qu'on peut remonter : seul passage vertical permis sur une branche ; sa porte du haut peut mener aux étages au-dessus), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
           "type": "GUEULE",
           // Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc "x y z" (F3). La couche extérieure est ignorée.
           "corner1": "0 63 0",
@@ -70,124 +72,125 @@
           "name": "couloir_ns",
           "type": "COULOIR",
           "corner1": "15 63 0",
-          "corner2": "19 69 12"
+          "corner2": "19 69 10"
         },
         {
           "name": "couloir_ew",
           "type": "COULOIR",
           "corner1": "24 63 0",
-          "corner2": "36 69 4"
+          "corner2": "34 69 4"
         },
         {
-          "name": "couloir_court",
+          "name": "couloir_long",
           "type": "COULOIR",
-          "corner1": "41 63 0",
-          "corner2": "45 69 6"
+          "corner1": "39 63 0",
+          "corner2": "43 69 19"
         },
         {
           "name": "carrefour_4",
           "type": "CARREFOUR",
-          "corner1": "50 63 0",
-          "corner2": "60 70 10"
+          "corner1": "48 63 0",
+          "corner2": "58 70 10"
         },
         {
           "name": "carrefour_3",
           "type": "CARREFOUR",
-          "corner1": "65 63 0",
-          "corner2": "73 70 8"
+          "corner1": "63 63 0",
+          "corner2": "73 70 10"
         },
         {
           "name": "salle_combat",
           "type": "SALLE",
           "corner1": "78 63 0",
-          "corner2": "92 71 14"
+          "corner2": "97 71 19"
         },
         {
           "name": "salle_essaim",
           "type": "SALLE",
-          "corner1": "97 63 0",
-          "corner2": "109 70 16"
+          "corner1": "102 63 0",
+          "corner2": "112 70 19"
         },
         {
           "name": "salle_coffre",
           "type": "SALLE",
-          "corner1": "114 63 0",
-          "corner2": "124 70 10"
+          "corner1": "117 63 0",
+          "corner2": "127 70 10"
         },
         {
           "name": "salle_trappe",
           "type": "SALLE",
-          "corner1": "0 63 21",
-          "corner2": "10 70 31"
-        },
-        {
-          "name": "puits",
-          "type": "PUITS",
-          "corner1": "15 63 21",
-          "corner2": "21 76 27"
-        },
-        {
-          "name": "escalier",
-          "type": "ESCALIER",
-          "corner1": "26 63 21",
-          "corner2": "32 76 27"
+          "corner1": "0 63 24",
+          "corner2": "10 70 34"
         },
         {
           "name": "salle_trappe_2",
           "type": "SALLE",
-          "corner1": "37 63 21",
-          "corner2": "47 70 31"
+          "corner1": "15 63 24",
+          "corner2": "25 70 34"
+        },
+        {
+          "name": "puits",
+          "type": "PUITS",
+          "corner1": "30 63 24",
+          "corner2": "36 76 30"
         },
         {
           "name": "salle_fond",
           "type": "SALLE",
-          "corner1": "52 63 21",
-          "corner2": "62 70 31"
+          "corner1": "41 63 24",
+          "corner2": "51 70 34"
+        },
+        {
+          "name": "escalier",
+          "type": "ESCALIER",
+          "corner1": "56 63 24",
+          "corner2": "66 76 34"
         },
         {
           "name": "cuve",
           "type": "CUVE",
-          "corner1": "67 63 21",
-          "corner2": "77 69 31"
+          "corner1": "71 63 24",
+          "corner2": "81 69 34"
         },
         {
           "name": "estomac",
           "type": "ESTOMAC",
-          "corner1": "82 63 21",
-          "corner2": "90 69 29"
+          "corner1": "86 63 24",
+          "corner2": "96 69 34"
         },
         {
           "name": "coeur",
           "type": "COEUR",
-          "corner1": "95 63 21",
-          "corner2": "111 73 37"
+          "corner1": "101 63 24",
+          "corner2": "129 73 52"
         },
         {
           "name": "mur_nord",
           "type": "MUR",
-          "corner1": "116 63 21",
-          "corner2": "122 69 23"
+          "corner1": "0 63 57",
+          "corner2": "6 69 59"
         },
         {
           "name": "mur_sud",
           "type": "MUR",
-          "corner1": "0 63 42",
-          "corner2": "6 69 44"
+          "corner1": "11 63 57",
+          "corner2": "17 69 59"
         },
         {
           "name": "mur_ouest",
           "type": "MUR",
-          "corner1": "11 63 42",
-          "corner2": "13 69 48"
+          "corner1": "22 63 57",
+          "corner2": "24 69 63"
         },
         {
           "name": "mur_est",
           "type": "MUR",
-          "corner1": "18 63 42",
-          "corner2": "20 69 48"
+          "corner1": "29 63 57",
+          "corner2": "31 69 63"
         }
       ],
       "defaultSize": "MOYEN",
+      "loopChance": 60.0,
       "sizes": {
         "PETIT": {
           "mainPath": "4-6",
