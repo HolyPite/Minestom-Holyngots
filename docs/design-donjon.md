@@ -20,7 +20,9 @@ Choix validés (2026-10-23) :
 - le générateur (§4) ;
 - pas de rotation des salles en v1 (Parking) ;
 - le butin ramassé est gardé (§5) ;
-- 4 tailles de donjon où seul le nombre de salles change (§4).
+- 4 tailles de donjon où seul le nombre de salles change (§4), durées à caler une fois les salles construites ;
+- un type `PUITS` (descente verticale) et un type `MUR` (bouchon construit pour les portes inutilisées) ;
+- la Cuve s'arrête quand on crève sa poche d'Ichon (§3).
 
 ## 1. L'anatomie : les types de salle
 Le générateur suit l'anatomie du lore. Chaque salle construite porte un **type** :
@@ -29,11 +31,13 @@ Le générateur suit l'anatomie du lore. Chaque salle construite porte un **type
 |---|---|---|
 | `GUEULE` | L'entrée, où l'on arrive et où l'on revient après une mort | 1, au début |
 | `COULOIR` | Un passage sinueux, avec peu de place pour combattre | Plusieurs, entre deux salles |
+| `PUITS` | Un couloir vertical : une porte au plafond, une au sol. On s'enfonce vers le Cœur | Quelques-uns, toujours en descente depuis la Gueule |
 | `CARREFOUR` | Une salle à 3 sorties ou plus, qui crée les embranchements | Quelques-uns |
 | `SALLE` | Une salle de combat ou de découverte (chrysalides, coffre) | Plusieurs |
 | `CUVE` | La Cuve à Ichon : des slimes y naissent sans arrêt | 0 ou 1, toujours sur une branche latérale |
 | `ESTOMAC` | Un cul-de-sac piégé (fosses, gaz), sans butin | 0 ou 1, en cul-de-sac |
 | `COEUR` | La salle du Gardien et du meilleur butin | 1, au bout du chemin principal |
+| `MUR` | Pas une salle : un **bouchon construit** (éboulis, racines, paroi de chair) posé devant une porte inutilisée | Autant que de portes libres |
 
 **La forme d'un run** : la Gueule, puis un **chemin principal** qui mène au Cœur. Des **branches** partent des carrefours, et une branche peut elle-même se diviser à un carrefour. La Cuve et l'Estomac se placent sur des branches, jamais sur le chemin principal. Les couloirs s'intercalent entre les salles pour donner du rythme : on respire dans une salle, on se faufile dans un couloir.
 
@@ -93,7 +97,19 @@ Les particules sont envoyées en « longue distance », sinon le client les coup
 - **La taille de l'ouverture, c'est toi qui la construis** : 2 de large dans un boyau, 7 de large dans une grande salle. Le Jigsaw ne marque que le centre du seuil.
 - **À la génération**, deux salles se raccordent quand on peut placer leurs deux Jigsaw **face à face, collés l'un à l'autre** (comme dans Minecraft). Le seuil fait alors 2 blocs d'épaisseur, un de chaque salle.
 - **Si deux ouvertures n'ont pas la même taille**, le passage reste praticable mais on voit la marche. Pour l'éviter, tu peux écrire une **étiquette** dans le champ « nom » du Jigsaw (`etroite`, `large`…). Deux portes étiquetées ne se raccordent que si leur étiquette est la même, et une porte sans étiquette va avec tout.
-- **Une porte qui ne sert pas est murée** : le générateur remplit l'air de l'ouverture, en partant du Jigsaw, dans le plan du bord de la boîte, avec le bloc de mur du donjon (réglable : `stone`, `deepslate`…).
+- **Une porte qui ne sert pas est bouchée par un `MUR`** : une petite construction à toi (éboulis, racines, paroi de chair…), déclarée comme une salle de type `MUR`, avec un seul Jigsaw. Le générateur la pose devant la porte comme une salle, avec le même contrôle de chevauchement et d'étiquette. On obtient un mur propre, dans le style du biome, au lieu d'un aplat de blocs.
+  - **Si aucun `MUR` ne rentre** (place, taille), le générateur remplit l'air de l'ouverture avec le bloc de mur du donjon (réglable : `stone`, `deepslate`…), en partant du Jigsaw, dans le plan du bord de la boîte. La console signale ces portes, pour savoir quel `MUR` construire.
+  - *Plus tard* : un `MUR` cassable qui cache une salle secrète.
+
+### Les portes verticales (le `PUITS`)
+- **Pas besoin de Jigsaw spéciaux** : le bloc Jigsaw de Minecraft peut déjà être tourné **vers le haut** ou **vers le bas** (il a 12 orientations). Le jeu lit cette orientation.
+  - **Jigsaw dans le sol, tourné vers le bas** = « porte qui descend ».
+  - **Jigsaw au plafond, tourné vers le haut** = « porte d'arrivée », par où l'on tombe.
+  - Un Jigsaw tourné vers le haut ne se raccorde qu'à un Jigsaw tourné vers le bas, juste au-dessus. Un Jigsaw tourné vers un côté reste une porte normale, même s'il est posé dans le sol.
+- **Le sens est imposé** : en partant de la Gueule, on ne fait que **descendre**. Un puits peut donc être une simple chute sans échelle : on ne remonte jamais par là, et après une mort on repart de la Gueule.
+- **Pas de dégâts de chute** dans le jeu pour l'instant (Minestom n'en a pas). Une chute de 30 blocs ne coûte rien. Si on en ajoute un jour, il faudra de l'eau en bas des puits.
+- Une salle normale peut aussi avoir une porte au sol ou au plafond : une trappe dans une salle qui descend vers la suivante, sans passer par un `PUITS`.
+
 - Les Jigsaw et les panneaux **disparaissent** dans la copie : les joueurs ne les voient jamais.
 
 ## 3. Les marqueurs : ce qui vit dans une salle
@@ -110,8 +126,20 @@ On place des **panneaux** dans la salle pendant la construction. La première li
 - **Le mode d'apparition** est un choix : `UNIQUE` (par défaut) ou `REPETE`.
   - En `REPETE`, il faut une **zone d'apparition**. Je propose, pour commencer, un **rayon autour du panneau**, qui tient sur une ligne.
   - Si un rayon ne suffit pas (une salle en L), on pourra plus tard déclarer une zone nommée avec l'outil de salles, et le panneau la citera.
-  - **Quand s'arrête un `REPETE`** : quand plus aucun joueur n'est dans la salle. *À discuter* : une limite totale, ou une source à détruire (la Cuve).
+  - **Quand s'arrête un `REPETE`** : il se met en pause quand plus aucun joueur n'est dans la salle. Il peut aussi être **lié à une source** à détruire (ci-dessous) : la source crevée, il s'arrête pour de bon.
 - Les monstres apparaissent **quand le premier joueur entre dans la salle**, pas au lancement : c'est plus léger, et ça évite qu'ils errent vers la Gueule.
+
+### Les sources : crever la Cuve
+**Le lore** (`Anatomie_Donjon.md` §3, `Gestation_des_Monstres.md`) : la Cuve est une piscine de mucus brut où le donjon déverse son Ichon. Des Slimes en émergent sans arrêt, c'est la « maternité ». Un liquide ne se casse pas, mais **ce qui l'alimente**, si. D'où l'idée :
+- au fond de la Cuve pulse une **Poche d'Ichon** (ou une veine nourricière), un objet à points de vie ;
+- **tant qu'elle vit, les Slimes reviennent** (`REPETE`) ;
+- **la crever** arrête la Cuve pour de bon, avec un gros jet de mucus, et laisse récolter de l'**Ichon**, la ressource que les récolteurs viennent chercher (`Economie_Donjon.md` : carburant de l'Imperium, gélifiant, béton organique).
+
+Côté jeu, c'est un vrai choix : **foncer** vers la poche sous la pression des Slimes, ou **éviter** la branche. La même mécanique sert aux **Chrysalides** du lore (des murs de cocons : en casser une libère un monstre incomplet mais agressif).
+
+Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]` en `REPETE` la cite avec une ligne `source cuve1`.
+
+*Il manque un Slime au bestiaire* : il faudra l'ajouter avant de coder la Cuve (tâche 4 ou 5).
 
 ## 4. Le générateur
 1. Il pose la Gueule à l'origine du monde du run.
@@ -169,15 +197,14 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 ## 7. Ordre de construction (tâches du jalon 2)
 1. **Le run en instance** : `/donjon entrer|quitter`, le chargement du monde de construction, **une seule salle copiée** (la Gueule), la mort, la sortie et la fermeture. C'est jouable tout de suite avec une salle de test.
 2. **L'outil de salles** : `/donjon salle …`, « Visu salles », la détection des Jigsaw et des panneaux, `config/donjons/<id>.json5`.
-3. **Le générateur** : assemblage, chevauchements, portes murées, graine, tailles.
-4. **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5`.
+3. **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles.
+4. **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5`, sources (Poche d'Ichon) et Slime.
 5. **Le Gardien** et le butin du Cœur. Puis les symbiotes-pièges (Claqueur, Bulbe Aigre).
 6. **Le groupe** (invitation, entrée commune, difficulté de 1 à 4 joueurs).
 7. **Le butin du donjon** : cristaux d'Éther, Cercles, artefacts, avec la **provenance** des objets (`design-loot.md` §10).
 
-Ce que tu construis, en parallèle : `worlds/donjon_caverne/` avec une Gueule, 3 ou 4 couloirs, 2 carrefours, 4 ou 5 salles, un Cœur. Ça fait 10 à 15 salles, soit une soirée ou deux : assez pour un donjon `PETIT` ou `MOYEN`.
+Ce que tu construis, en parallèle : `worlds/donjon_caverne/` avec une Gueule, 3 ou 4 couloirs, 1 ou 2 puits, 2 carrefours, 4 ou 5 salles, un Cœur, et 2 ou 3 `MUR`. Ça fait 15 à 20 pièces, soit une soirée ou deux : assez pour un donjon `PETIT` ou `MOYEN`.
 
 ## 8. Questions encore ouvertes
-1. **Un type `PUITS`** (un couloir vertical qui descend, avec une porte au plafond et une au sol) ? Les Jigsaw peuvent être tournés vers le haut ou le bas, et ça renforce l'idée qu'on s'enfonce vers le Cœur.
-2. **L'arrêt d'un `REPETE`** : à la sortie des joueurs seulement, ou aussi une limite totale ou une source à détruire ?
-3. **Les durées par taille** (§4) : ça correspond à ce que tu imagines ?
+- **Les durées par taille** (§4) : à caler quand il y aura assez de salles construites pour faire des runs.
+- **Les réglages exacts des panneaux** (§3) : à détailler avant la tâche 4.
