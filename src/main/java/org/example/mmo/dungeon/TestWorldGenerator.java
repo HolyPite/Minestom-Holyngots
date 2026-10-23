@@ -232,7 +232,7 @@ public final class TestWorldGenerator {
                 new Spec("salle_fond", RoomType.SALLE, 9, 6, 9, List.of(u, e, s), List.of()),
                 new Spec("escalier", RoomType.ESCALIER, 9, 12, 9, List.of(u, s, e), List.of()),
                 new Spec("cuve", RoomType.CUVE, 9, 5, 9, List.of(n),
-                        List.of(List.of("[source]", "poche_ichon", "nom cuve1"), List.of("[mob]", "slime 1", "repete 5s max 8", "source cuve1"))),
+                        List.of(List.of("[source]", "poche_ichon", "nom cuve1"), List.of("[mob]", "slime_ichon 1", "repete 5s max 8", "source cuve1"))),
                 new Spec("estomac", RoomType.ESTOMAC, 9, 5, 9, List.of(s), List.of(List.of("[piege]", "bulbe"))),
                 new Spec("coeur", RoomType.COEUR, 27, 9, 27, List.of(s), List.of(List.of("[gardien]", "sunken_guardian"))),
                 new Spec("mur_nord", RoomType.MUR, 5, 5, 1, List.of(n), List.of()),

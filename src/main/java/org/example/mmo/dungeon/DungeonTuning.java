@@ -50,6 +50,39 @@ public final class DungeonTuning {
         }
     }
 
+    public static final class MarkerDefaults {
+        @Comment("Rayon (en blocs) autour du panneau pour un [mob] unique sans « rayon ».")
+        public double uniqueRadius = 2;
+        @Comment("Pour un [mob] « repete » : secondes entre deux apparitions, s'il n'y a pas de nombre après « repete ».")
+        public int repeatSeconds = 20;
+        @Comment("Pour un [mob] « repete » : monstres en vie au maximum, sans « max ».")
+        public int repeatMax = 6;
+        @Comment("Pour un [mob] « repete » : rayon par défaut.")
+        public double repeatRadius = 3;
+        @Comment("Catégorie de butin.json5 d'un [coffre] qui ne précise que le nom de la table.")
+        public String chestCategory = "donjon";
+        @Comment("Palier de butin des coffres (1 = premier palier, comme /butin).")
+        public int chestTier = 1;
+
+        public MarkerDefaults() {}
+    }
+
+    /** A destructible source ({@code [source]} sign): an entity with hit points, still, that feeds repeated spawns. */
+    public static final class SourceKind {
+        @Comment("Nom affiché au-dessus.")
+        public String name = "Poche d'Ichon";
+        @Comment("Entité Minecraft qui la représente (minecraft:slime, minecraft:magma_cube…).")
+        public String entity = "minecraft:slime";
+        @Comment("Points de vie.")
+        public double health = 60;
+        @Comment("Taille, pour un slime ou un cube de magma (1 = petit, 4 = gros).")
+        public int size = 4;
+        @Comment("Message à tous les joueurs du run quand elle est détruite.")
+        public String destroyedMessage = "La Poche d'Ichon éclate : la Cuve se tait.";
+
+        public SourceKind() {}
+    }
+
     /** {@code "min-max"} or a single number; unreadable = {@code fallback}. */
     record Range(int min, int max) {
         static Range of(String text, int fallback) {
@@ -148,10 +181,28 @@ public final class DungeonTuning {
     public GroupWipe groupWipe = GroupWipe.ECHEC;
     @Comment("Un joueur qui tombe plus bas que ce nombre de blocs sous la salle la plus basse du run est ramené à la Gueule (porte ouverte sur le vide).")
     public int voidFallDepth = 24;
+    @Comment("Les panneaux marqueurs ([mob], [coffre], [source]...) : valeurs par défaut.")
+    public MarkerDefaults markers = new MarkerDefaults();
+    @Comment("Les types de source d'un panneau [source] (« [source] / poche_ichon / nom cuve1 »).")
+    public Map<String, SourceKind> sources = defaultSources();
     @Comment("Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.")
     public int generationAttempts = 300;
     @Comment("Les donjons, par identifiant (celui de /donjon entrer <id>).")
     public Map<String, Dungeon> dungeons = defaultDungeons();
+
+    private static Map<String, SourceKind> defaultSources() {
+        Map<String, SourceKind> map = new LinkedHashMap<>();
+        map.put("poche_ichon", new SourceKind());
+        return map;
+    }
+
+    SourceKind source(String kind) {
+        return sources == null || kind == null ? null : sources.get(kind);
+    }
+
+    static String number(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
+    }
 
     private static Map<DungeonSize, SizeRule> defaultSizes() {
         Map<DungeonSize, SizeRule> map = new LinkedHashMap<>();

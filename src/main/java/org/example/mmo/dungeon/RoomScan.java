@@ -64,8 +64,11 @@ record RoomScan(List<Door> doors, List<Marker> markers) {
      */
     record Door(Vec pos, Facing facing, String label, boolean valid) {}
 
-    /** A sign: its first line is the marker type ("[mob]"), the next ones its settings. */
-    record Marker(Vec pos, List<String> lines) {
+    /**
+     * A sign: its first line is the marker type ("[mob]"), the next ones its settings.
+     * @param facing the way its text faces (north, south, east, west): a chest put there faces the same way
+     */
+    record Marker(Vec pos, List<String> lines, String facing) {
         String kind() {
             return lines.isEmpty() ? "" : lines.getFirst().trim().toLowerCase(Locale.ROOT);
         }
@@ -95,7 +98,7 @@ record RoomScan(List<Door> doors, List<Marker> markers) {
                             doors.add(new Door(new Vec(x, y, z), f, label(b), onFace(box, x, y, z, f)));
                         } else if (b.name().endsWith("_sign")) {
                             List<String> lines = signLines(b);
-                            if (!lines.isEmpty()) markers.add(new Marker(new Vec(x, y, z), lines));
+                            if (!lines.isEmpty()) markers.add(new Marker(new Vec(x, y, z), lines, signFacing(b)));
                         }
                     }
                 }
@@ -123,8 +126,22 @@ record RoomScan(List<Door> doors, List<Marker> markers) {
         return name.equals("empty") ? "" : name.trim();
     }
 
+    /** Standing signs have a 0-15 rotation (0 = text facing south), wall and hanging signs a facing. */
+    static String signFacing(Block sign) {
+        String facing = sign.getProperty("facing");
+        if (facing != null) return facing;
+        String rotation = sign.getProperty("rotation");
+        int r = rotation == null ? 0 : Integer.parseInt(rotation);
+        return switch (Math.round(r / 4f) % 4) {
+            case 1 -> "west";
+            case 2 -> "north";
+            case 3 -> "east";
+            default -> "south";
+        };
+    }
+
     /** Non-empty lines of the sign's front, then back. */
-    private static List<String> signLines(Block sign) {
+    static List<String> signLines(Block sign) {
         CompoundBinaryTag nbt = sign.nbt();
         List<String> lines = new ArrayList<>();
         if (nbt == null) return lines;

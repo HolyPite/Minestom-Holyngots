@@ -11,7 +11,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * The blocks of one room, read once from the build world and pasted into run instances by their generator.
- * Side Jigsaws become the dungeon's wall block, vertical ones (holes) and signs (markers) become air: players never see them.
+ * Side Jigsaws become the dungeon's wall block, vertical ones (holes) and marker signs become air: players never see them.
  */
 record RoomSnapshot(String name, int sizeX, int sizeY, int sizeZ, Block[] blocks) {
 
@@ -48,7 +48,8 @@ record RoomSnapshot(String name, int sizeX, int sizeY, int sizeZ, Block[] blocks
             String o = b.getProperty("orientation");
             return o != null && (o.startsWith("up") || o.startsWith("down")) ? Block.AIR : wall;
         }
-        if (b.name().endsWith("_sign")) return Block.AIR;
+        // Marker signs vanish; a sign whose first line is not in brackets is decoration and stays.
+        if (b.name().endsWith("_sign") && MarkerSpec.parse(RoomScan.signLines(b)) != null) return Block.AIR;
         return b;
     }
 

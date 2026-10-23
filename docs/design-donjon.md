@@ -132,21 +132,24 @@ Les particules sont envoyées en « longue distance », sinon le client les coup
 - Les Jigsaw et les panneaux **disparaissent** dans la copie : les joueurs ne les voient jamais. Un Jigsaw de côté devient le bloc de mur (il est dans le sol du seuil), un Jigsaw vertical devient de l'air (il marque un trou).
 
 ## 3. Les marqueurs : ce qui vit dans une salle
-On place des **panneaux** dans la salle pendant la construction. La première ligne donne le type, les suivantes les réglages. *À détailler ensemble avant la tâche 4* ; voici la base :
+On place des **panneaux** dans la salle pendant la construction. **La première ligne donne le type, entre crochets** ; les lignes suivantes sont lues comme une suite de mots (un réglage peut donc passer d'une ligne à l'autre). Les accents et les majuscules ne comptent pas (`[Piège]`, `Répète`). **Un panneau dont la première ligne n'est pas entre crochets est un décor** : il reste dans le run. Les panneaux marqueurs disparaissent, sauf `[coffre]`, qui devient un coffre.
 
-| Panneau | Effet |
+*Format fixé le 2026-10-24 (tâche 4).* `/donjon salle verifier` montre comment chaque panneau a été compris et ce qui cloche.
+
+| Panneau (une ligne par case) | Effet |
 |---|---|
-| `[mob]` / `gregane 2-3` | 2 à 3 Grégane, une seule fois, à l'arrivée du groupe dans la salle |
-| `[mob]` / `rampant 2` / `repete 15s max 6` / `rayon 5` | Des Rampants qui reviennent : 2 toutes les 15 s, 6 en vie au maximum, dans un rayon de 5 blocs autour du panneau |
-| `[coffre]` / `caverne_salle` | Un coffre rempli par la table `donjon > caverne_salle` de `butin.json5` |
-| `[gardien]` / `<mob>` | Le Gardien, dans la salle du Cœur |
-| `[piege]` / `claqueur` ou `bulbe` | Un symbiote-piège (tâche 5) |
+| `[mob]` · `gregane 2-3` | 2 à 3 Grégane, **une seule fois**, quand le premier joueur entre dans la salle, autour du panneau (rayon 2 par défaut) |
+| `[mob]` · `rampant 2` · `repete 15s max 6` · `rayon 5` | Des Rampants qui **reviennent** : 2 toutes les 15 s, 6 en vie au maximum, dans un rayon de 5 blocs. En pause quand personne n'est dans la salle |
+| `[mob]` · `slime_ichon 1` · `repete 5s max 8` · `source cuve1` | Comme au-dessus, mais **s'arrête pour de bon** quand la source « cuve1 » est détruite |
+| `[coffre]` · `caverne_salle` | Un **coffre** à la place du panneau, tourné comme lui. Chaque joueur l'ouvre **une fois** et a son propre tirage (table `donjon > caverne_salle` de `butin.json5`, avec la roulette). `categorie/table` pour une autre catégorie |
+| `[source]` · `poche_ichon` · `nom cuve1` | Une **source** destructible (types dans `donjons.json5 → sources`) |
+| `[gardien]` · `sunken_guardian` | Le Gardien, qui apparaît à l'entrée dans la salle (sa victoire : tâche 5) |
+| `[piege]` · `claqueur` ou `bulbe` | Un symbiote-piège (tâche 5 ; pour l'instant signalé, sans effet) |
 
-- **Le mode d'apparition** est un choix : `UNIQUE` (par défaut) ou `REPETE`.
-  - En `REPETE`, il faut une **zone d'apparition**. Je propose, pour commencer, un **rayon autour du panneau**, qui tient sur une ligne.
-  - Si un rayon ne suffit pas (une salle en L), on pourra plus tard déclarer une zone nommée avec l'outil de salles, et le panneau la citera.
-  - **Quand s'arrête un `REPETE`** : il se met en pause quand plus aucun joueur n'est dans la salle. Il peut aussi être **lié à une source** à détruire (ci-dessous) : la source crevée, il s'arrête pour de bon.
-- Les monstres apparaissent **quand le premier joueur entre dans la salle**, pas au lancement : c'est plus léger, et ça évite qu'ils errent vers la Gueule.
+- **Les mots d'un `[mob]`** : l'id du monstre, puis un nombre ou `min-max` (1 par défaut), puis dans n'importe quel ordre `unique` (par défaut) ou `repete` suivi d'une durée (`15s` ou `15`), `max N`, `rayon N` (décimales acceptées), `source <nom>`. Un mot inconnu est ignoré et signalé.
+- **Les valeurs par défaut** sont dans `donjons.json5 → markers` : rayon d'un `[mob]` unique, durée, maximum et rayon d'un `repete`, catégorie et palier des coffres.
+- **Les monstres apparaissent quand le premier joueur entre dans la salle**, pas au lancement : c'est plus léger, et ça évite qu'ils errent vers la Gueule. Ils apparaissent sur une case libre (sol dessous, deux blocs d'air) dans le rayon, sinon sur le panneau.
+- **À l'entrée dans un run**, les admins voient le nombre de panneaux de chaque sorte et les problèmes (monstre ou table inconnus, source citée mais absente de la salle).
 
 ### Les sources : crever la Cuve
 **Le lore** (`Anatomie_Donjon.md` §3, `Gestation_des_Monstres.md`) : la Cuve est une piscine de mucus brut où le donjon déverse son Ichon. Des Slimes en émergent sans arrêt, c'est la « maternité ». Un liquide ne se casse pas, mais **ce qui l'alimente**, si. D'où l'idée :
@@ -156,9 +159,9 @@ On place des **panneaux** dans la salle pendant la construction. La première li
 
 Côté jeu, c'est un vrai choix : **foncer** vers la poche sous la pression des Slimes, ou **éviter** la branche. La même mécanique sert aux **Chrysalides** du lore (des murs de cocons : en casser une libère un monstre incomplet mais agressif).
 
-Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]` en `REPETE` la cite avec une ligne `source cuve1`.
+Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]` en `repete` la cite avec `source cuve1`. La Poche est une entité immobile avec des points de vie (`donjons.json5 → sources` : nom, entité, points de vie, taille, message). Crevée, elle éclate en mucus, un message prévient le groupe, et les apparitions liées s'arrêtent. *La récolte d'Ichon viendra avec l'objet Ichon.*
 
-*Il manque un Slime au bestiaire* : il faudra l'ajouter avant de coder la Cuve (tâche 4 ou 5).
+Le **Slime d'Ichon** (`slime_ichon`) est un premier monstre simple, à valeurs fixes, pour que la Cuve vive. Il rejoindra `bestiaire.json5` quand il aura une vraie fiche.
 
 ## 4. Le générateur
 1. Il pose la Gueule à l'origine du monde du run.
@@ -236,7 +239,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 1. ✅ *(2026-10-23)* **Le run en instance** : `/donjon entrer|rejoindre|quitter|liste`, `/donjon construire|recharger` (admin), le chargement du monde de construction en lecture seule, **une seule salle copiée** (la première `GUEULE` de `donjons.json5`, déclarée à la main en attendant l'outil, sinon une salle d'essai générée), la mort (retour à la Gueule, `groupWipe` = `ECHEC` ou `GUEULE`), le vide (ramené à la Gueule), la sortie et la fermeture.
 2. ✅ *(2026-10-23)* **L'outil de salles** : `/donjon salle coin1|coin2|ajouter|modifier|renommer|type|retirer|liste|aller|verifier|visu`, « Visu salles » (aussi dans le panneau admin), la détection des Jigsaw (orientation, étiquette, bien placés ou non) et des panneaux, le contrôle des chevauchements. Les salles s'enregistrent dans `donjons.json5` dès la commande.
 3. ✅ *(2026-10-23)* **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles. Testé hors du jeu sur le donjon d'essai : 50 graines par taille, sans échec ni chevauchement, environ 1 ms par génération.
-4. **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5`, sources (Poche d'Ichon) et Slime.
+4. ✅ *(2026-10-24)* **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5` (un tirage par joueur, avec la roulette), sources (Poche d'Ichon) et Slime d'Ichon. Le Gardien apparaît, sa victoire est la tâche 5.
 5. **Le Gardien** et le butin du Cœur. Puis les symbiotes-pièges (Claqueur, Bulbe Aigre).
 6. **Le groupe** (invitation, entrée commune, difficulté de 1 à 4 joueurs).
 7. **Le butin du donjon** : cristaux d'Éther, Cercles, artefacts, avec la **provenance** des objets (`design-loot.md` §10).
@@ -247,4 +250,3 @@ Ce que tu construis, en parallèle : `worlds/donjon_caverne/` avec une Gueule, 3
 
 ## 8. Questions encore ouvertes
 - **Les durées par taille** (§4) : à caler quand il y aura assez de salles construites pour faire des runs.
-- **Les réglages exacts des panneaux** (§3) : à détailler avant la tâche 4.

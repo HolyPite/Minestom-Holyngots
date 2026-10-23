@@ -15,7 +15,10 @@ import java.util.concurrent.CompletableFuture;
  * A declared room ready for the generator: its blocks and its well-placed doors, in coordinates relative
  * to the room's minimum corner (outer layer excluded). Misplaced Jigsaws are left out.
  */
-record RoomTemplate(String name, RoomType type, RoomSnapshot snapshot, List<Door> doors) {
+record RoomTemplate(String name, RoomType type, RoomSnapshot snapshot, List<Door> doors, List<Marker> markers) {
+
+    /** A marker sign, relative to the room's minimum corner. */
+    record Marker(Vec pos, MarkerSpec spec, List<String> warnings, String facing) {}
 
     /** @param pos relative to the room's minimum corner */
     record Door(Vec pos, Facing facing, String label) {
@@ -44,7 +47,13 @@ record RoomTemplate(String name, RoomType type, RoomSnapshot snapshot, List<Door
             List<Door> doors = scan.doors().stream().filter(RoomScan.Door::valid)
                     .map(d -> new Door(d.pos().sub(box.minX(), box.minY(), box.minZ()), d.facing(), d.label()))
                     .toList();
-            return new RoomTemplate(room.name, room.type, snap, doors);
+            List<Marker> markers = new java.util.ArrayList<>();
+            for (RoomScan.Marker m : scan.markers()) {
+                MarkerSpec.Parsed parsed = MarkerSpec.parse(m.lines());
+                if (parsed == null) continue;
+                markers.add(new Marker(m.pos().sub(box.minX(), box.minY(), box.minZ()), parsed.spec(), parsed.warnings(), m.facing()));
+            }
+            return new RoomTemplate(room.name, room.type, snap, doors, List.copyOf(markers));
         });
     }
 }

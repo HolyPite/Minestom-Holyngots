@@ -33,6 +33,9 @@
 - [ ] **Déconnexion dans un run** : on se reconnecte à sa dernière position dans le monde, sans perdre son inventaire.
 - [ ] **Le donjon d'essai** (`worlds/donjon_test`) : `/donjon construire test` montre les 19 cubes et la Visu les reconnaît ; ouvert en solo (fichiers `region/` copiés dans un monde superflat), les blocs, Jigsaw et panneaux sont là.
 - [ ] **Le générateur en jeu** sur le donjon d'essai : `/donjon entrer test PETIT|MOYEN|GRAND|GEANT`, salles raccordées porte contre porte, chaîne trappe → puits → fond praticable, escalier remontable sur une branche (échafaudage) et qui mène à un étage au-dessus, boucles praticables, pas de retour à la Gueule après deux puits de suite, portes libres bouchées (`MUR` ou blocs), même graine = même donjon, temps de chargement d'un `GEANT`.
+- [ ] **Les panneaux en jeu** (`/donjon entrer test`) : Grégane à l'entrée de `salle_combat`, Rampants qui reviennent dans `salle_essaim` (pause hors de la salle, 6 max), coffre de `salle_coffre` (un tirage par joueur, roulette, déjà fouillé), Poche d'Ichon de la `cuve` (points de vie, éclatement, Slimes qui s'arrêtent), Gardien du `coeur`.
+- [ ] **Le Slime d'Ichon** : taille, combat, dégâts ; équilibrage de la Cuve (5 s, 8 max).
+- [ ] **Coffre à plusieurs** : chacun son tirage, le coffre ne se vide pas pour les autres.
 - [ ] **L'outil de salles** dans un vrai monde de construction : `coin1`/`coin2` en visant, `ajouter`, `modifier`, `renommer`, `type`, `retirer`, `aller` ; `donjons.json5` bien réécrit.
 - [ ] **Détection des Jigsaw et des panneaux** : orientation lue (côtés, haut, bas), étiquette du champ « nom », texte des panneaux (format des panneaux de la 26.2).
 - [ ] **Visu salles** : arêtes visibles jusqu'à 64 blocs, couleurs par type, portes vertes/rouges avec flèche, sélection en blanc, chevauchements en flammes, noms flottants, barre d'action dans une salle ; pas de ralentissement avec beaucoup de salles.

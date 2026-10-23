@@ -351,6 +351,25 @@ public final class RoomTool {
                 player.sendMessage(Component.text("  ⚠ Jigsaw en " + text(d.pos()) + " tourné vers " + facing(d.facing())
                         + " : il n'est pas sur le bord " + side(d.facing()) + " de la salle (juste à l'intérieur de la marge).", NamedTextColor.YELLOW));
             }
+            List<String> sourceNames = new ArrayList<>();
+            for (RoomScan.Marker m : scan.markers()) {
+                MarkerSpec.Parsed p = MarkerSpec.parse(m.lines());
+                if (p != null && p.spec() instanceof MarkerSpec.Source s) sourceNames.add(s.name());
+            }
+            for (RoomScan.Marker m : scan.markers()) {
+                MarkerSpec.Parsed parsed = MarkerSpec.parse(m.lines());
+                if (parsed == null) continue;
+                String problem = MarkerSpec.problem(parsed.spec());
+                if (parsed.spec() instanceof MarkerSpec.Mob mob && mob.source() != null && !sourceNames.contains(mob.source())) {
+                    problem = "la source « " + mob.source() + " » n'est pas dans cette salle";
+                }
+                boolean bad = problem != null || !parsed.warnings().isEmpty();
+                Component line = Component.text("  " + (bad ? "⚠ " : "✔ ") + "Panneau en " + text(m.pos()) + " : " + MarkerSpec.describe(parsed.spec()),
+                        bad ? NamedTextColor.YELLOW : NamedTextColor.GRAY);
+                if (problem != null) line = line.append(Component.text(" — " + problem, NamedTextColor.YELLOW));
+                for (String w : parsed.warnings()) line = line.append(Component.text(" — " + w, NamedTextColor.YELLOW));
+                player.sendMessage(line);
+            }
             if (scan.doors().isEmpty() && room.type != RoomType.MUR) {
                 player.sendMessage(Component.text("  ⚠ Aucune porte : pose un Jigsaw dans le sol de chaque ouverture, tourné vers la sortie.", NamedTextColor.YELLOW));
             }

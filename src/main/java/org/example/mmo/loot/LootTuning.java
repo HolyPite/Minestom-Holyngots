@@ -146,7 +146,22 @@ public final class LootTuning {
         arena.put("vague", wave);
         Map<String, Map<String, LootTable>> m = new LinkedHashMap<>();
         m.put("arene", arena);
+        m.put("donjon", defaultDungeonTables());
         return m;
+    }
+
+    /** Chests of dungeon rooms ({@code [coffre]} signs, design-donjon §3). */
+    private static Map<String, LootTable> defaultDungeonTables() {
+        LootTable chest = new LootTable();
+        Money money = new Money();
+        money.baseCopper = 1500;
+        chest.draws.add(Draw.money(100, money));
+        chest.draws.add(Draw.item(60, List.of(Category.MATERIAL, Category.AMMO), List.of()));
+        chest.draws.add(Draw.item(15, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
+        chest.draws.add(Draw.circle(10));
+        Map<String, LootTable> dungeon = new LinkedHashMap<>();
+        dungeon.put("caverne_salle", chest);
+        return dungeon;
     }
 
     private static volatile LootTuning current = new LootTuning();

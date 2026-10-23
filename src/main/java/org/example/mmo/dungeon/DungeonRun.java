@@ -9,6 +9,7 @@ import net.minestom.server.instance.LightingChunk;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.generator.GenerationUnit;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +27,42 @@ final class DungeonRun {
 
     record Placement(RoomSnapshot room, Vec at) {}
 
+    /** A marker of the run, in run coordinates. */
+    record PlacedMarker(Vec pos, MarkerSpec spec) {}
+
+    /** A placed room: its box in the run and its markers; it wakes up when a player first walks in. */
+    static final class RunRoom {
+        final String name;
+        final DungeonTuning.RoomType type;
+        final DungeonTuning.Box box;
+        final List<PlacedMarker> markers;
+        volatile boolean active;
+
+        RunRoom(String name, DungeonTuning.RoomType type, DungeonTuning.Box box, List<PlacedMarker> markers) {
+            this.name = name;
+            this.type = type;
+            this.box = box;
+            this.markers = markers;
+        }
+    }
+
+    /** A {@code REPETE} mob sign of an awake room. */
+    static final class Spawner {
+        final RunRoom room;
+        final MarkerSpec.Mob spec;
+        final Vec pos;
+        final List<net.minestom.server.entity.LivingEntity> alive = new java.util.ArrayList<>();
+        long nextAt;
+        boolean stopped;
+
+        Spawner(RunRoom room, MarkerSpec.Mob spec, Vec pos, long nextAt) {
+            this.room = room;
+            this.spec = spec;
+            this.pos = pos;
+            this.nextAt = nextAt;
+        }
+    }
+
     final String dungeonId;
     final String dungeonName;
     final InstanceContainer instance;
@@ -36,15 +73,25 @@ final class DungeonRun {
     /** Floor of the lowest room: falling far below it means a door open on the void. */
     final int lowestY;
     final Set<UUID> players = ConcurrentHashMap.newKeySet();   // everyone who entered this run
+    final List<RunRoom> rooms;
+    final Map<Vec, MarkerSpec.Chest> chests = new HashMap<>();
+    final Map<Vec, Set<UUID>> looted = new ConcurrentHashMap<>();
+    final List<Spawner> spawners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final Set<String> destroyedSources = ConcurrentHashMap.newKeySet();
+    final List<net.minestom.server.entity.LivingEntity> spawned = new java.util.concurrent.CopyOnWriteArrayList<>();
     volatile long emptySinceMs = -1;
     volatile boolean failed;
 
-    DungeonRun(String dungeonId, String dungeonName, List<Placement> placements, Map<Vec, Block> fills, long seed) {
+    DungeonRun(String dungeonId, String dungeonName, List<Placement> placements, Map<Vec, Block> fills, long seed, List<RunRoom> rooms) {
         this.dungeonId = dungeonId;
         this.dungeonName = dungeonName;
         this.placements = List.copyOf(placements);
         this.fills = Map.copyOf(fills);
         this.seed = seed;
+        this.rooms = List.copyOf(rooms);
+        for (RunRoom room : rooms) {
+            for (PlacedMarker m : room.markers) if (m.spec() instanceof MarkerSpec.Chest c) chests.put(m.pos(), c);
+        }
         this.lowestY = placements.stream().mapToInt(p -> p.at().blockY()).min().orElse(ORIGIN.blockY());
         Placement first = placements.getFirst();
         this.arrival = first.room().arrival().add(first.at());

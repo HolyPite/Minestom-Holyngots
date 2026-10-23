@@ -35,6 +35,7 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -89,6 +90,12 @@ public final class DungeonService {
         MinecraftServer.getSchedulerManager().buildTask(DungeonService::tick).repeat(TaskSchedule.tick(10)).schedule();
         RoomTool.init();
         RoomVisualizer.init();
+        DungeonMarkers.init(gameNode);
+    }
+
+    /** The run whose instance this is, or null. */
+    static DungeonRun runAt(Instance instance) {
+        return instance == null ? null : runs.get(instance);
     }
 
     /** Id of the dungeon whose build world this is, or null. */
@@ -121,7 +128,7 @@ public final class DungeonService {
         plan(player, key, def, chosen, runSeed).thenAccept(plan -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
             loading.remove(player.getUuid());
             if (!player.isOnline()) return;
-            DungeonRun run = new DungeonRun(key, def.name, plan.placements(), plan.fills(), runSeed);
+            DungeonRun run = new DungeonRun(key, def.name, plan.placements(), plan.fills(), runSeed, plan.rooms());
             runs.put(run.instance, run);
             registry.registerGameplayInstance(run.instance);
             LOG.info("Dungeon run '{}' opened for {}: {} rooms, size {}, seed {}", key, player.getUsername(),
@@ -236,7 +243,8 @@ public final class DungeonService {
     /* runs                                                               */
     /* ------------------------------------------------------------------ */
 
-    private record Plan(List<DungeonRun.Placement> placements, Map<Vec, Block> fills, List<Component> report) {}
+    private record Plan(List<DungeonRun.Placement> placements, Map<Vec, Block> fills, List<DungeonRun.RunRoom> rooms,
+                        List<Component> report) {}
 
     private record Templates(int version, CompletableFuture<List<RoomTemplate>> rooms) {}
 
@@ -263,7 +271,9 @@ public final class DungeonService {
                 report.add(Component.text("Génération impossible (graine " + seed + ", " + size + ") : il manque des salles ou des portes"
                         + " compatibles. Le run n'a que la Gueule.", NamedTextColor.RED));
                 RoomTemplate gueule = rooms.stream().filter(t -> t.type() == RoomType.GUEULE).findFirst().orElseThrow();
-                return new Plan(List.of(new DungeonRun.Placement(gueule.snapshot(), DungeonRun.ORIGIN)), Map.of(), report);
+                Map<Vec, Block> fills = new HashMap<>();
+                DungeonRun.RunRoom only = runRoom(gueule, DungeonRun.ORIGIN, fills);
+                return new Plan(List.of(new DungeonRun.Placement(gueule.snapshot(), DungeonRun.ORIGIN)), fills, List.of(only), report);
             }
             List<DungeonRun.Placement> placements = layout.rooms().stream()
                     .map(p -> new DungeonRun.Placement(p.template.snapshot(), p.at)).toList();
@@ -280,12 +290,52 @@ public final class DungeonService {
             if (layout.filled() > 0 && !generator.has(RoomType.MUR)) {
                 report.add(Component.text("Aucun MUR déclaré : les portes inutilisées sont bouchées en " + def.wallBlock + ".", NamedTextColor.YELLOW));
             }
-            return new Plan(placements, layout.fills(), report);
+            Map<Vec, Block> fills = new HashMap<>(layout.fills());
+            List<DungeonRun.RunRoom> runRooms = layout.rooms().stream().filter(p -> p.role != DungeonGenerator.Role.WALL)
+                    .map(p -> runRoom(p.template, p.at, fills)).toList();
+            markerReport(layout.rooms().stream().map(p -> p.template).distinct().toList(), runRooms, report);
+            return new Plan(placements, fills, runRooms, report);
         });
     }
 
     private static Plan testPlan() {
-        return new Plan(List.of(new DungeonRun.Placement(RoomSnapshot.testRoom(), DungeonRun.ORIGIN)), Map.of(), List.of());
+        return new Plan(List.of(new DungeonRun.Placement(RoomSnapshot.testRoom(), DungeonRun.ORIGIN)), Map.of(), List.of(), List.of());
+    }
+
+    /** The room in run coordinates; its chests go into {@code fills} (a chest where the sign was, facing the same way). */
+    private static DungeonRun.RunRoom runRoom(RoomTemplate t, Vec at, Map<Vec, Block> fills) {
+        DungeonTuning.Box box = new DungeonTuning.Box(at.blockX(), at.blockY(), at.blockZ(),
+                at.blockX() + t.sizeX() - 1, at.blockY() + t.sizeY() - 1, at.blockZ() + t.sizeZ() - 1);
+        List<DungeonRun.PlacedMarker> markers = new ArrayList<>();
+        for (RoomTemplate.Marker m : t.markers()) {
+            if (m.spec() instanceof MarkerSpec.Invalid) continue;
+            Vec pos = m.pos().add(at);
+            markers.add(new DungeonRun.PlacedMarker(pos, m.spec()));
+            if (m.spec() instanceof MarkerSpec.Chest) fills.put(pos, Block.CHEST.withProperty("facing", m.facing()));
+        }
+        return new DungeonRun.RunRoom(t.name(), t.type(), box, List.copyOf(markers));
+    }
+
+    /** Counts the markers of the run by kind, then lists the problems of the rooms used (admins only). */
+    private static void markerReport(List<RoomTemplate> used, List<DungeonRun.RunRoom> rooms, List<Component> report) {
+        int mobs = 0, chests = 0, sources = 0, guardians = 0;
+        for (DungeonRun.RunRoom r : rooms) {
+            for (DungeonRun.PlacedMarker m : r.markers) {
+                switch (m.spec()) {
+                    case MarkerSpec.Mob x -> mobs++;
+                    case MarkerSpec.Chest x -> chests++;
+                    case MarkerSpec.Source x -> sources++;
+                    case MarkerSpec.Guardian x -> guardians++;
+                    default -> {}
+                }
+            }
+        }
+        report.add(Component.text("Panneaux : " + mobs + " apparition(s) de monstres, " + chests + " coffre(s), " + sources
+                + " source(s), " + guardians + " gardien(s).", NamedTextColor.GRAY));
+        List<String> problems = new ArrayList<>();
+        for (RoomTemplate t : used) problems.addAll(DungeonMarkers.problems(t));
+        for (String p : problems.stream().distinct().limit(8).toList()) report.add(Component.text("  ⚠ " + p, NamedTextColor.YELLOW));
+        if (problems.size() > 8) report.add(Component.text("  … et " + (problems.size() - 8) + " autre(s) : /donjon salle verifier", NamedTextColor.YELLOW));
     }
 
     /** Every declared room of the build world, read once and kept until a room changes or the world is reloaded. */
@@ -355,6 +405,7 @@ public final class DungeonService {
         long now = System.currentTimeMillis();
         DungeonTuning t = DungeonTuning.get();
         for (DungeonRun run : List.copyOf(runs.values())) {
+            DungeonMarkers.tick(run, now);
             if (run.instance.getPlayers().isEmpty()) {
                 if (run.emptySinceMs < 0) run.emptySinceMs = now;
                 long closeAfterMs = run.failed ? 0 : Math.max(0, t.closeEmptySeconds) * 1000L;
@@ -374,6 +425,7 @@ public final class DungeonService {
 
     private static void close(DungeonRun run) {
         runs.remove(run.instance);
+        DungeonMarkers.clear(run);
         registry.unregisterRuntimeInstance(run.instance);
         MinecraftServer.getInstanceManager().unregisterInstance(run.instance);
         LOG.info("Dungeon run '{}' closed{}", run.dungeonId, run.failed ? " (failed)" : "");
