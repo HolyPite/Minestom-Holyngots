@@ -2,6 +2,7 @@
 
 > Statut : **PROPOSITION révisée** (2026-10-23), à valider avant de coder. Jalon 2 (`vision-et-roadmap.md` §6).
 > Lore : `Aetheidos/World building/docs/Bestiaire/Anatomie_Donjon.md`, `Donjons_Vivants.md`, `Economie_Donjon.md`.
+> Catalogue des panneaux, avec des exemples : `panneaux-donjon.md`.
 
 ## Intention
 Le donjon est le **contenu-roi** (pilier 2). Un groupe de 1 à 4 joueurs entre par la Gueule, traverse un Labyrinthe différent à chaque fois, et finit au Cœur, où l'attend le Gardien. C'est là que se trouvent les meilleurs butins.

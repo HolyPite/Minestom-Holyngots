@@ -1,0 +1,140 @@
+# Panneaux de donjon — catalogue
+
+> Ce que les panneaux savent faire, avec des exemples à recopier. Les règles complètes sont dans `design-donjon.md` §3.
+> Vérifie un panneau en jeu avec `/donjon salle verifier <salle>` : chaque panneau y est décrit tel que le jeu l'a compris, avec ✔ ou ⚠.
+
+## Les règles en bref
+- **Ligne 1** : le type, entre crochets. Sans crochets, c'est un **panneau décoratif** : il reste dans le run.
+- **Lignes 2 à 4** : des mots, lus comme une seule phrase. Un réglage peut donc commencer sur une ligne et finir sur la suivante.
+- **Accents et majuscules** ne comptent pas : `[Mob]`, `Grégane` et `Répète` marchent.
+- **Un mot inconnu** est ignoré et signalé par `verifier`. Le panneau marche quand même.
+- **Une ligne fait environ 15 caractères** : c'est pour ça que les réglages sont courts.
+- **Le panneau disparaît** dans le run (sauf `[coffre]`, qui devient un coffre). Tu peux le poser debout ou au mur : seule sa position compte, et pour un coffre, son orientation.
+- **Rien ne se passe** tant qu'aucun joueur n'est entré dans la salle.
+
+Monstres disponibles aujourd'hui : `gregane`, `sac_vorbace`, `rampant`, `slime_ichon`, et les anciens `bandit_archer`, `bandit_skirmisher`, `bandit_slinger`, `cult_pyromancer`, `forest_wolf`, `knight_zombie`, `sunken_guardian`, `tidal_trident`.
+
+---
+
+## `[mob]` — des monstres
+
+### Une seule fois, à l'arrivée du groupe
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[mob]`<br>`gregane` | 1 Grégane, à 2 blocs au plus du panneau |
+| `[mob]`<br>`gregane 3` | 3 Grégane |
+| `[mob]`<br>`gregane 2-4` | Entre 2 et 4 Grégane, tiré au hasard à chaque run |
+| `[mob]`<br>`rampant 6`<br>`rayon 5` | 6 Rampants éparpillés dans un rayon de 5 blocs : une salle qui grouille |
+| `[mob]`<br>`sac_vorbace`<br>`rayon 0` | 1 Sac-Vorbace pile sur le panneau (utile dans une niche) |
+| `[mob]`<br>`bandit_archer 2`<br>`rayon 1,5` | 2 archers serrés sur une corniche (les décimales marchent, avec `,` ou `.`) |
+
+**Idées de mise en scène** :
+- une meute de Grégane derrière un virage : un panneau `gregane 3-5` dans le coin que le joueur ne voit pas en entrant ;
+- plusieurs panneaux dans la même salle pour des groupes séparés : deux archers en hauteur, des Grégane au sol ;
+- un `sac_vorbace` seul dans une grande salle vide, pour qu'il ait la place de charger.
+
+### Des vagues qui reviennent (`repete`)
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[mob]`<br>`rampant 2`<br>`repete` | 2 Rampants tout de suite, puis toutes les 20 s (valeur par défaut), 6 en vie au maximum |
+| `[mob]`<br>`rampant 2`<br>`repete 10s` | Toutes les 10 s |
+| `[mob]`<br>`rampant 1`<br>`repete 5s max 3` | Un filet continu, jamais plus de 3 à la fois |
+| `[mob]`<br>`gregane 2-3`<br>`repete 30s max 6`<br>`rayon 6` | Une salle qui se repeuple lentement si on y traîne |
+| `[mob]`<br>`slime_ichon 1`<br>`repete 4s max 10` | Un essaim de slimes : il faut avancer, pas camper |
+
+- Les apparitions sont **en pause quand personne n'est dans la salle** : rien ne s'accumule derrière le groupe, et la salle reprend quand on y revient.
+- `max` compte les monstres de **ce panneau** encore en vie. Tuer vite fait revenir plus vite.
+
+### Liées à une source à détruire (`source`)
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[mob]`<br>`slime_ichon 1`<br>`repete 5s max 8`<br>`source cuve1` | Les slimes reviennent tant que la source « cuve1 » vit, puis s'arrêtent pour de bon |
+
+La source doit être **dans la même salle** (sinon `verifier` prévient). Plusieurs `[mob]` peuvent citer la même source : la crever les arrête tous.
+
+---
+
+## `[source]` — un cœur à crever
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[source]`<br>`poche_ichon`<br>`nom cuve1` | Une Poche d'Ichon (gros slime immobile, 60 PV) nommée « cuve1 » |
+| `[source]`<br>`poche_ichon` | Pareil ; son nom est alors `poche_ichon` (`source poche_ichon` côté `[mob]`) |
+
+- À sa mort : éclaboussure de mucus, bruit, message au groupe (« La Poche d'Ichon éclate : la Cuve se tait. »), et tous les `[mob] … source <nom>` s'arrêtent.
+- **De nouveaux types** se créent dans `donjons.json5 → sources`, sans code : nom affiché, entité (`minecraft:slime`, `minecraft:magma_cube`…), points de vie, taille, message. Par exemple une `chrysalide` en cube de magma de 40 PV, ou un `nid` plus solide.
+
+**Idées** :
+- la Cuve classique : une Poche au fond du bassin, un `[mob] slime_ichon … source` de chaque côté, et le joueur doit traverser l'essaim ;
+- deux sources dans la même salle, chacune avec son propre essaim (`nom gauche`, `nom droite`) ;
+- une salle de nids : une source par alcôve, avec un `[mob] rampant 1 repete 8s max 3 source nidN` à côté de chacune.
+
+---
+
+## `[coffre]` — du butin
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[coffre]`<br>`caverne_salle` | Un coffre à la place du panneau, rempli par la table `donjon > caverne_salle` de `butin.json5` |
+| `[coffre]`<br>`arene/vague` | La catégorie avant le `/` : ici la table de l'arène (pour tester) |
+| `[coffre]`<br>`caverne_tresor` | Une table que tu crées dans `butin.json5 → categories → donjon` (copie `caverne_salle`, change les chances) |
+
+- **Chaque joueur l'ouvre une fois** et a son propre tirage, montré par la roulette : pas de dispute dans le groupe.
+- Le coffre est **tourné comme le panneau** : un panneau au mur donne un coffre adossé à ce mur.
+- Le palier des coffres est réglé dans `donjons.json5 → markers → chestTier`.
+
+**Idées** : un petit coffre (`caverne_salle`) en fond de branche pour récompenser l'exploration ; un coffre riche (`caverne_tresor`) gardé par un `[mob] … repete` ; un coffre au sommet d'un escalier, pour donner envie de monter.
+
+---
+
+## `[gardien]` — le boss du Cœur
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[gardien]`<br>`sunken_guardian` | Le Gardien apparaît quand le groupe entre dans la salle |
+
+*La suite arrive à la tâche 5* : barre de vie, butin du Cœur à sa mort, sortie du donjon. On pourra y ajouter des phases et des renforts (par exemple un `[mob] … repete` qui ne se déclenche qu'en phase 2).
+
+---
+
+## `[piege]` — les symbiotes (tâche 5)
+
+| Panneau | Ce qui se passera |
+|---|---|
+| `[piege]`<br>`claqueur` | Un Claqueur, la mâchoire cachée dans le sol |
+| `[piege]`<br>`bulbe` | Un Bulbe Aigre qui crache son gaz |
+
+Pour l'instant, ces panneaux sont seulement signalés par `verifier` et à l'entrée du run.
+
+---
+
+## Panneaux décoratifs
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `Ici reposent`<br>`les imprudents` | Reste tel quel dans le run, c'est du décor |
+| `→ La Cuve` | Pareil : sans crochets à la 1re ligne, le jeu n'y touche pas |
+
+---
+
+## Une salle complète, pour exemple : « la Cuve »
+```
+  [source]            [mob]               [mob]               [coffre]
+  poche_ichon         slime_ichon 1       slime_ichon 1       caverne_salle
+  nom cuve1           repete 5s max 6     repete 7s max 4
+                      source cuve1        rayon 4 source cuve1
+  (au fond du         (à gauche du        (à droite)          (derrière la Poche :
+   bassin)             bassin)                                  on doit la crever pour y aller)
+```
+
+## Ce qui pourrait venir ensuite
+Des idées pour élargir le système quand on en aura besoin, sans les coder maintenant :
+- `[mob] … total 20` : un nombre total d'apparitions, puis plus rien ;
+- `[mob] … phase 2` : des renforts qui n'arrivent qu'à une phase du Gardien ;
+- `[source] … drop ichon 3` : ce qu'on récolte en la crevant (quand l'objet Ichon existera) ;
+- `[spawn]` : le point d'arrivée exact dans la Gueule (aujourd'hui, la case libre la plus proche du centre) ;
+- `[sortie]` : où apparaît la sortie après la victoire ;
+- `[zone] nom` : une zone d'apparition nommée, pour les salles en L qu'un rayon couvre mal.
