@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Boss-bar Garde display for {@link MobTag#BOSS} mobs (normal mobs show their Garde only through
- * cues — see {@code docs/design-garde.md}). Shown to players within {@code garde.bossBarRadius}.
+ * cues — see {@code docs/design/combat/garde.md}). Shown to players within {@code garde.bossBarRadius}.
  */
 public final class GuardBarService {
 

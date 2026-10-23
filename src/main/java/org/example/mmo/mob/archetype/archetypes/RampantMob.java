@@ -10,7 +10,7 @@ import org.example.mmo.mob.bestiary.BestiaryTuning;
 import org.example.mmo.mob.bestiary.SwarmService;
 
 /**
- * Rampant — the swarm (docs/design-bestiaire-v1.md §3). Fragile and fast; its bite ignores armour
+ * Rampant — the swarm (docs/design/combat/bestiaire-v1.md §3). Fragile and fast; its bite ignores armour
  * (TRUE_DAMAGE). More crawl out of corpses near them ({@link SwarmService}).
  */
 public final class RampantMob {

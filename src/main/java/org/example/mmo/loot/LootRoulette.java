@@ -32,7 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Shows a {@link Drop} as a case-opening roulette in a 3-row chest (design {@code docs/design-loot.md}):
+ * Shows a {@link Drop} as a case-opening roulette in a 3-row chest (design {@code docs/design/butin.md}):
  * the middle row scrolls items sampled with the table's real odds and slows down onto the result, the
  * rows above and below show each column's rarity. The drop is rolled <em>before</em> — the roulette only
  * stages it. Esc, a disconnect or {@link #skip} end it at once; {@code onDone} always runs exactly once.

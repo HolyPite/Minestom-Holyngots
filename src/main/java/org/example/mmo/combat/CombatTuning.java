@@ -7,7 +7,7 @@ import org.example.config.ConfigService;
  * Combat feel values, loaded from {@code config/combat.json5} and reloadable with {@code /reloadconfig}.
  * Field initialisers are the defaults; {@link Comment}s become the descriptions in the file. Services
  * read {@link #get()} at use time, so a reload applies immediately. Design intent:
- * {@code docs/design-souffle-esquive.md}.
+ * {@code docs/design/combat/souffle-esquive.md}.
  */
 @Comment("""
         Réglages du combat. Modifie une valeur, sauvegarde, puis /reloadconfig en jeu.
@@ -19,7 +19,7 @@ public final class CombatTuning {
     public Souffle souffle = new Souffle();
     @Comment("=== ESQUIVE : touche « Échanger les mains » (F) ou double-tap ===")
     public Dodge dodge = new Dodge();
-    @Comment("=== GARDE : la résistance des mobs aux coups lourds (voir docs/design-garde.md) ===")
+    @Comment("=== GARDE : la résistance des mobs aux coups lourds (voir docs/design/combat/garde.md) ===")
     public Garde garde = new Garde();
 
     public static final class Souffle {

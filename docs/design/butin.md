@@ -2,7 +2,7 @@
 
 > Statut : **VALIDÉ** le 2026-10-14, implémenté (`mmo/loot/`, valeurs dans `config/butin.json5`).
 > Révision du 2026-10-16 : tables rangées par catégorie et faites de tirages, commande `/butin`, roulette (§1, §4, §8, §9, §10).
-> Première utilisation : le butin de l'arène (`design-arene.md` §4 bis). Le concept est pensé pour être **réutilisé** ailleurs : monstres, coffres, quêtes, boss.
+> Première utilisation : le butin de l'arène (`design/arene.md` §4 bis). Le concept est pensé pour être **réutilisé** ailleurs : monstres, coffres, quêtes, boss.
 
 ## Intention
 On veut un butin **lisible et réglable**. La plupart du temps des choses communes, parfois un frisson (un objet épique), très rarement un moment mémorable (un légendaire). Et plus on prend de risques, plus les chances montent.
@@ -134,7 +134,7 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
 4. Les taux sont des **pourcentages**.
 5. Le tirage est **en cascade du haut vers le bas**, et le multiplicateur s'applique à **toutes** les raretés : le plancher monte tout seul.
 6. (2026-10-16) Le butin est rangé en **catégories → tables → tirages**. N'importe quelle source peut avoir sa table sans code de tirage spécifique.
-7. (2026-10-16) **Commande de test générique** `/butin` et **roulette en coffre**. La roue en 3D est au Parking (`vision-et-roadmap.md` §7).
+7. (2026-10-16) **Commande de test générique** `/butin` et **roulette en coffre**. La roue en 3D est au Parking (`plan/vision-et-roadmap.md` §7).
 
 ## 8. Tester sans jouer : `/butin` (admin)
 - **`/butin liste`** : les catégories et leurs tables.

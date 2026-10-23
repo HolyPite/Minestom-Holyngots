@@ -60,7 +60,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * The Fosse de la Guilde (design {@code docs/design-arene.md}): one shared arena instance running
+ * The Fosse de la Guilde (design {@code docs/design/arene.md}): one shared arena instance running
  * endless waves. Players enter the gallery with {@code /arene}, start with the bell or
  * {@code /arene start}; whoever is in the gallery drops into the pit. A death sends you back to the
  * gallery until the next wave; the run ends when nobody is left in the pit.

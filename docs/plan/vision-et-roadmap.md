@@ -89,7 +89,7 @@ rituel de rang  ◄──   repérage de la Gueule d'un donjon
 - **Les pouvoirs à potions** (`FrenzyPower`, `BulwarkShieldPower`), qui n'ont aucun effet dans le moteur.
 - **Le contenu de test** : quêtes `Try`, `SpeedTrial`, `TheGrandTour`…, la zone `projectile_range`, l'arme admin en récompense. Ce qui sert encore au dev part derrière un mode dev.
 
-> **Méthode de suppression** : avant de supprimer, on pose un tag git `archive/pre-jalon-0`. Le code supprimé reste récupérable à tout moment (`git show archive/pre-jalon-0:<chemin>`) et `docs/archive.md` liste ce qui a été retiré et pourquoi. Le code mort laissé dans les sources coûte cher : il doit compiler à chaque montée de version, ClassGraph le scanne, et il brouille les recherches.
+> **Méthode de suppression** : avant de supprimer, on pose un tag git `archive/pre-jalon-0`. Le code supprimé reste récupérable à tout moment (`git show archive/pre-jalon-0:<chemin>`) et `docs/archive/code-retire.md` liste ce qui a été retiré et pourquoi. Le code mort laissé dans les sources coûte cher : il doit compiler à chaque montée de version, ClassGraph le scanne, et il brouille les recherches.
 
 ---
 
@@ -113,7 +113,7 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 - [x] Commit isolé de la montée de version Minestom 26.2 (+ normalisation des fins de ligne, `.gitattributes`).
 - [x] Permissions : `config/admins.json` (`AdminRegistry`), commandes dev et panneau admin réservés aux admins.
 - [x] Spawn déterministe, retour dans le *dernier monde* du joueur, messages corrompus de `TeleportUtils` → logs.
-- [x] Tag `archive/pre-jalon-0`, suppressions du §4 (arbre advancements, code mort, potions, contenu de test), `docs/archive.md`.
+- [x] Tag `archive/pre-jalon-0`, suppressions du §4 (arbre advancements, code mort, potions, contenu de test), `docs/archive/code-retire.md`.
 - [x] Modèle de branches : `master` stable + une branche par jalon (`jalon-N/<nom>`).
 - [x] Mise à jour de CLAUDE.md.
 
@@ -123,16 +123,16 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 - [x] **Souffle** : ressource, barre dédiée, esquive (dash court, i-frames brèves), coût des Cercles actifs (selon leur Source), paliers d'épuisement. *(à régler dans l'arène)*
 - [x] Cercles : renommage et lore des 6 gemmes existantes.
 - [x] 2 ou 3 nouveaux Cercles qui exploitent le Souffle : Pas-de-Vent, Contre-Taille, Rupture. *(à équilibrer dans l'arène)*
-- [x] **Garde** (ex-Stabilité) : lisible sans barre, Brèche qui immobilise et expose, barre de boss pour les Gardiens. Voir `design-garde.md`.
+- [x] **Garde** (ex-Stabilité) : lisible sans barre, Brèche qui immobilise et expose, barre de boss pour les Gardiens. Voir `design/combat/garde.md`.
 - [x] Bestiaire v1 : **Grégane** (meute), **Sac-Vorbace** (point faible, fuite), **Rampant** (essaim).
-- [x] Arène de test : la Fosse de la Guilde (`/arene`), vagues en boucle, voir `design-arene.md`.
+- [x] Arène de test : la Fosse de la Guilde (`/arene`), vagues en boucle, voir `design/arene.md`.
 
 **Critère de fin :** 10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer.
 
-> *2026-10-23* : critère **reporté** (pas encore de séance à plusieurs, ni assez d'équipement varié). On avance au jalon 2 ; les vérifications en attente sont listées dans `docs/a-tester.md`.
+> *2026-10-23* : critère **reporté** (pas encore de séance à plusieurs, ni assez d'équipement varié). On avance au jalon 2 ; les vérifications en attente sont listées dans `docs/plan/a-tester.md`.
 
 ### Jalon 2 — Le premier Donjon Vivant
-- [x] Système d'instances de donjon (création à la demande, fermeture à la fin, sortie et mort). *(2026-10-23 — `design-donjon.md` §7 tâche 1)*
+- [x] Système d'instances de donjon (création à la demande, fermeture à la fin, sortie et mort). *(2026-10-23 — `design/donjon.md` §7 tâche 1)*
 - [ ] Générateur par assemblage de salles + 10 à 15 salles construites. *(Générateur fait le 2026-10-23, testé sur le donjon d'essai ; restent les salles de la Caverne.)*
 - [ ] Symbiotes-pièges (Claqueur, Bulbe Aigre) et un **Gardien** (boss à phases, sur `MobAi.telegraphed`).
 - [ ] **Groupe** (invitation, entrée commune, difficulté adaptée de 1 à 4 joueurs).

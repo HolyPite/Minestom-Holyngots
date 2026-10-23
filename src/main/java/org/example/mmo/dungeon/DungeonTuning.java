@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Dungeon values, loaded from {@code config/donjons.json5} and reloadable with {@code /reloadconfig}
- * (applies to the next run). Design: {@code docs/design-donjon.md}.
+ * (applies to the next run). Design: {@code docs/design/donjon.md}.
  */
 @Comment("""
         Les donjons : un monde de construction par donjon (worlds/<monde>), et la liste de ses salles.

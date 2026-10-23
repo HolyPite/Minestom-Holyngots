@@ -52,7 +52,7 @@
     "fovBoost": 0.6
   },
 
-  // === GARDE : la résistance des mobs aux coups lourds (voir docs/design-garde.md) ===
+  // === GARDE : la résistance des mobs aux coups lourds (voir docs/design/combat/garde.md) ===
   "garde": {
     // Impact ajouté à chaque frappe au corps à corps du joueur, en plus de l'Impact de l'arme.
     "baseImpact": 10.0,

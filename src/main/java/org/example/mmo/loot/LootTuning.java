@@ -12,11 +12,11 @@ import java.util.Map;
 
 /**
  * Loot tables by rarity, loaded from {@code config/butin.json5} and reloadable with
- * {@code /reloadconfig}. Design: {@code docs/design-loot.md}. Tables are filed by category (who uses
+ * {@code /reloadconfig}. Design: {@code docs/design/butin.md}. Tables are filed by category (who uses
  * them: {@code arene}, later {@code coffre}, {@code boss}…) and name; each table is a list of draws.
  */
 @Comment("""
-        Le butin par rareté (fiche docs/design-loot.md). Modifie, sauvegarde, puis /reloadconfig.
+        Le butin par rareté (fiche docs/design/butin.md). Modifie, sauvegarde, puis /reloadconfig.
         Teste une table sans jouer : /butin simuler <catégorie> <table> [palier] [tirages], /butin tirer <catégorie> <table> [palier].
         Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.""")
 public final class LootTuning {

@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * Bestiary v1 values, loaded from {@code config/bestiaire.json5} and reloadable with {@code /reloadconfig}.
  * Stats apply to mobs spawned after a reload; mechanic values apply immediately.
- * Design: {@code docs/design-bestiaire-v1.md}.
+ * Design: {@code docs/design/combat/bestiaire-v1.md}.
  */
 @Comment("""
         Bestiaire v1 : Grégane, Sac-Vorbace, Rampant. Modifie, sauvegarde, puis /reloadconfig.

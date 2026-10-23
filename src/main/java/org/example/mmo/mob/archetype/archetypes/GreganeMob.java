@@ -17,7 +17,7 @@ import org.example.mmo.mob.bestiary.GrabService;
 import org.example.mmo.mob.bestiary.PackCourage;
 
 /**
- * Grégane — the pack (docs/design-bestiaire-v1.md §1). Flees when fewer than {@code packMin} kin are
+ * Grégane — the pack (docs/design/combat/bestiaire-v1.md §1). Flees when fewer than {@code packMin} kin are
  * near, attacks in numbers; every landed hit grabs (slows) the player until they dodge.
  */
 public final class GreganeMob {

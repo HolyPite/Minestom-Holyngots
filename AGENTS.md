@@ -33,7 +33,7 @@
 - Add JUnit tests under `src/test/java`; Gradle discovers them automatically via `./gradlew test`.
 - Cover registry edge cases (missing IDs, duplicate registrations), quest/NPC failure paths, loot roll boundaries, and mob behaviour selection when making gameplay changes.
 - After gameplay-impacting changes, run the shaded jar locally and walk through at least one affected quest/combat/mob scenario to confirm boss bars, drops, and persistence behave correctly.
-- Use the validation checklists in `docs/mobs-validation.md` and other docs when extending the mob system.
+- The old mob guides now live in `docs/archive/anciens-guides/` and are outdated; the mob system is documented in `CLAUDE.md`. `docs/README.md` indexes the docs.
 
 ## Workflow Notes
 - Register player-facing commands through `CommandRegister` and reuse the gating logic provided by `GameLifecycle` to scope them to game instances.

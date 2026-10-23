@@ -1,6 +1,6 @@
 # Système de Joyaux & Réputation — Design
 
-> **Jalon 1 (2026-10-13)** : les « joyaux » s'appellent désormais **Cercles** en jeu (lore Aetheidos), et chaque Cercle actif a une **Source** (Volonté / Ancre / Ambiant) — voir `design-souffle-esquive.md`. Le reste du document garde l'ancien terme.
+> **Jalon 1 (2026-10-13)** : les « joyaux » s'appellent désormais **Cercles** en jeu (lore Aetheidos), et chaque Cercle actif a une **Source** (Volonté / Ancre / Ambiant) — voir `design/combat/souffle-esquive.md`. Le reste du document garde l'ancien terme.
 
 > **Statut : design validé — MVP joyaux (Phases 1–4) implémenté dans `mmo/gem/`.** Concerne l'équipement, les effets passifs/actifs, l'activation des actifs (sans modificateur : les `n` touches de droite de la hotbar = tes `n` actifs, l'arme reste en main) et l'anti-swap hors-combat. **Pas encore construit** : fusion, acquisition (drops), effets scalés par rareté, et toute la piste réputation/rangs/rituels (les slots sont câblés à 8 débloqués). Les sections marquées *À trancher* restent ouvertes.
 >

@@ -1,6 +1,6 @@
 package org.example.mmo.combat.mechanic;
 
-/** Exhaustion tier of a player's Souffle (see {@code docs/design-souffle-esquive.md} §4). */
+/** Exhaustion tier of a player's Souffle (see {@code docs/design/combat/souffle-esquive.md} §4). */
 public enum SouffleState {
     /** Above the low threshold — no effect. */
     FRAIS,

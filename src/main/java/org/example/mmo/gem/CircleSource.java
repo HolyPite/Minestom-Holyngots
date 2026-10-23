@@ -2,7 +2,7 @@ package org.example.mmo.gem;
 
 /**
  * Where an active Circle draws its energy (Aetheidos, Grimoire des Cercles, step 1: the Source).
- * Decides whether casting costs the bearer's Souffle — see {@code docs/design-souffle-esquive.md} §3.
+ * Decides whether casting costs the bearer's Souffle — see {@code docs/design/combat/souffle-esquive.md} §3.
  */
 public enum CircleSource {
     /** Yod — the bearer's own vital force: costs Souffle. */

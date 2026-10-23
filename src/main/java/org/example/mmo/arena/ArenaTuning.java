@@ -12,7 +12,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Arena values, loaded from {@code config/arene.json5} and reloadable with {@code /reloadconfig}
- * (applies from the next wave). Design: {@code docs/design-arene.md}.
+ * (applies from the next wave). Design: {@code docs/design/arene.md}.
  */
 @Comment("""
         La Fosse de la Guilde (arène de test). Modifie, sauvegarde, puis /reloadconfig : effet dès la vague suivante.

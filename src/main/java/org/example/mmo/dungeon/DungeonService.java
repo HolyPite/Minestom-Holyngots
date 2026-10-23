@@ -45,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Dungeon runs (design {@code docs/design-donjon.md}). Each dungeon has a hand-built world
+ * Dungeon runs (design {@code docs/design/donjon.md}). Each dungeon has a hand-built world
  * {@code worlds/<world>}, loaded read-only on first use as a build instance ({@code /donjon construire}).
  * {@code /donjon entrer} lays out a run with {@link DungeonGenerator} over every declared room (or uses a
  * generated test room when no Gueule is declared) and pastes it into a fresh run instance. Death respawns at the Gueule; when the whole group is

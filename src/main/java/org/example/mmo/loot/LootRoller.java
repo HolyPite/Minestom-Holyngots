@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Rolls a {@link LootTable} (design {@code docs/design-loot.md}): each draw, {@code count} times, first
+ * Rolls a {@link LootTable} (design {@code docs/design/butin.md}): each draw, {@code count} times, first
  * passes its {@code chance}; money then comes from a formula with a margin, a Circle or an item from a
  * rarity drawn top-down (MYTHIC → … → UNCOMMON, else COMMON) and a random pick among the matching
  * GameItems. The roller only says what is won — the caller decides where it goes.

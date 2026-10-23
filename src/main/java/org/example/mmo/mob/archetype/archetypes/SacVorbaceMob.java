@@ -21,7 +21,7 @@ import org.example.mmo.mob.bestiary.SacVorbaceService;
 import java.time.Duration;
 
 /**
- * Sac-Vorbace — the weak point (docs/design-bestiaire-v1.md §2). Telegraphed charge + heavy bite;
+ * Sac-Vorbace — the weak point (docs/design/combat/bestiaire-v1.md §2). Telegraphed charge + heavy bite;
  * the dorsal pocket takes bonus damage from behind and bursts (→ zoglin); flees with its cargo at
  * low HP. Mechanics live in {@link SacVorbaceService}.
  */

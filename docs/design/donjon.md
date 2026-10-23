@@ -1,8 +1,8 @@
 # Le Donjon Vivant — fiche de design
 
-> Statut : **PROPOSITION révisée** (2026-10-23), à valider avant de coder. Jalon 2 (`vision-et-roadmap.md` §6).
+> Statut : **EN COURS** — validée le 2026-10-23, tâches 1 à 4 codées sur `jalon-2/donjon` (voir §7). Jalon 2 (`plan/vision-et-roadmap.md` §6).
 > Lore : `Aetheidos/World building/docs/Bestiaire/Anatomie_Donjon.md`, `Donjons_Vivants.md`, `Economie_Donjon.md`.
-> Catalogue des panneaux, avec des exemples : `panneaux-donjon.md`.
+> Catalogue des panneaux, avec des exemples : `guides/panneaux-donjon.md`.
 
 ## Intention
 Le donjon est le **contenu-roi** (pilier 2). Un groupe de 1 à 4 joueurs entre par la Gueule, traverse un Labyrinthe différent à chaque fois, et finit au Cœur, où l'attend le Gardien. C'est là que se trouvent les meilleurs butins.
@@ -173,7 +173,7 @@ Le **Slime d'Ichon** (`slime_ichon`) est un premier monstre simple, à valeurs f
 5. **Si la génération échoue** (pas de place, pas de salle compatible), il recommence avec une autre graine. Au bout de N échecs, il prévient dans la console, ce qui veut dire qu'il manque des salles ou des portes.
 - **Le vide** : un joueur qui tombe à plus de `voidFallDepth` blocs sous la salle la plus basse du run est ramené à la Gueule.
 - **La graine du run** est affichée aux admins : on peut rejouer exactement le même donjon (`/donjon entrer caverne <taille> <graine>`) pour corriger un bug de salle.
-- **Pas de rotation des salles en v1** : tu mets des portes sur plusieurs côtés. La rotation est au Parking (`vision-et-roadmap.md` §7).
+- **Pas de rotation des salles en v1** : tu mets des portes sur plusieurs côtés. La rotation est au Parking (`plan/vision-et-roadmap.md` §7).
 - **Une salle évite de se répéter** dans un même run tant qu'il en reste d'autres du même type.
 - **Le rythme** : après un couloir ou un puits, le générateur préfère une salle ou un carrefour ; après une salle, un couloir.
 - **Un seul exemplaire** de Gueule, de Cœur, de Cuve et d'Estomac par run. La première branche finit sur la Cuve et la deuxième sur l'Estomac, si le donjon en a. Les autres branches finissent de préférence sur une `SALLE` (un cul-de-sac à coffre).
@@ -243,7 +243,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 4. ✅ *(2026-10-24)* **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5` (un tirage par joueur, avec la roulette), sources (Poche d'Ichon) et Slime d'Ichon. Le Gardien apparaît, sa victoire est la tâche 5.
 5. **Le Gardien** et le butin du Cœur. Puis les symbiotes-pièges (Claqueur, Bulbe Aigre).
 6. **Le groupe** (invitation, entrée commune, difficulté de 1 à 4 joueurs).
-7. **Le butin du donjon** : cristaux d'Éther, Cercles, artefacts, avec la **provenance** des objets (`design-loot.md` §10).
+7. **Le butin du donjon** : cristaux d'Éther, Cercles, artefacts, avec la **provenance** des objets (`design/butin.md` §10).
 
 **Le donjon d'essai** (`/donjon entrer test`, `/donjon construire test`) : `worlds/donjon_test`, généré par `TestWorldGenerator` (voir CLAUDE.md). Ce sont 21 cubes de béton ouverts (arêtes et sol), **sur une grille de 9**, une couleur par type : Gueule vert clair, couloirs gris clair, puits cyan, escalier bleu (avec une colonne d'échafaudage), carrefours jaunes, salles bleu clair, Cuve magenta, Estomac orange, Cœur rouge, `MUR` marron (pleins, un par direction). Il a des portes sur les côtés, une chaîne `salle_trappe` → `puits` → `salle_fond` en vertical, et des panneaux d'exemple (`[mob]`, `[coffre]`, `[source]`, `[piege]`, `[gardien]`). Il sert à tester le générateur et les marqueurs sans construire.
 

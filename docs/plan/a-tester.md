@@ -9,9 +9,9 @@
 - **de l'équipement varié** : plus d'armes, d'armures et de Cercles par rareté (aujourd'hui, des objets d'essai comblent les raretés vides). Sans ça, le butin et les builds ne se testent qu'à moitié.
 
 ## Jalon 1 — critère de fin
-- [ ] **10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer** (`vision-et-roadmap.md` §6). *Reporté : on avance au jalon 2 en attendant.*
+- [ ] **10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer** (`plan/vision-et-roadmap.md` §6). *Reporté : on avance au jalon 2 en attendant.*
 
-## Arène (`design-arene.md`)
+## Arène (`design/arene.md`)
 - [ ] **Encaisser à plusieurs** : un joueur encaisse et remonte, l'autre continue. La partie se poursuit, chacun garde son butin, et le récapitulatif de fin est juste pour les deux.
 - [ ] **Mort d'un joueur en groupe** : il revient à la vague suivante et partage la récompense. Le groupe entier tombé = butins perdus.
 - [ ] **Difficulté à 2, 3 ou 4 joueurs** (`extraPlayerBonus`) : est-ce que ça reste jouable et tendu ?
@@ -20,13 +20,13 @@
 - [ ] **La carte construite à la main**, quand elle existera : chargement en lecture seule, positions de `place` (galerie, points d'entrée, portes, centre), lumières détectées.
 - [ ] **Le Sac-Vorbace qui se brise la garde contre un pilier** (point 2 de la fiche).
 
-## Butin et roulette (`design-loot.md`)
+## Butin et roulette (`design/butin.md`)
 - [ ] **Inventaire plein** à l'encaissement et avec `/butin tirer` : le surplus est mis de côté, puis rendu dès qu'une place se libère, y compris après une reconnexion.
 - [ ] **Roulette en groupe** : chacun a la sienne, et le choix « Encaisser ou continuer » n'arrive qu'après.
 - [ ] **Roulette coupée** par la vague suivante quand les calendriers de récompense et d'encaissement sont décalés (pause de 10 s) : rien n'est perdu.
 - [ ] **Équilibrage des raretés et des quantités** sur une vraie partie longue (vague 15 à 25) : chance par palier (`luckGrowthPerTier`), argent, quantités de munitions et de matériaux.
 
-## Donjon (`design-donjon.md`)
+## Donjon (`design/donjon.md`)
 - [ ] **Un run avec une vraie Gueule** construite en solo, copiée dans `worlds/donjon_caverne/` et déclarée dans `donjons.json5` : blocs, panneaux et coffres copiés, Jigsaw remplacés, point d'arrivée correct.
 - [ ] **Mort en groupe** : un joueur tombe et revient à la Gueule ; tout le groupe à terre = tout le monde ressort (`groupWipe` = `ECHEC`).
 - [ ] **`/donjon rejoindre`** à deux, puis fermeture du run 30 s après le départ du dernier.

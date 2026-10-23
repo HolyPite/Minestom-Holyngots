@@ -25,7 +25,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The <b>Garde</b> (stat {@code MAX_STABILITY}) — design: {@code docs/design-garde.md}.
+ * The <b>Garde</b> (stat {@code MAX_STABILITY}) — design: {@code docs/design/combat/garde.md}.
  * Impact ({@code STABILITY_BREAK}) wears it down; it is read through cues (sparks at
  * {@code sparkRatio}, stagger at {@code staggerRatio}) rather than a bar. When it breaks the mob
  * enters a <b>Brèche</b>: fully immobilised (no movement, no attack) and takes bonus damage.

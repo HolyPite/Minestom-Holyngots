@@ -1,6 +1,6 @@
 # Panneaux de donjon — catalogue
 
-> Ce que les panneaux savent faire, avec des exemples à recopier. Les règles complètes sont dans `design-donjon.md` §3.
+> Ce que les panneaux savent faire, avec des exemples à recopier. Les règles complètes sont dans `design/donjon.md` §3.
 > Vérifie un panneau en jeu avec `/donjon salle verifier <salle>` : chaque panneau y est décrit tel que le jeu l'a compris, avec ✔ ou ⚠.
 
 ## Les règles en bref
