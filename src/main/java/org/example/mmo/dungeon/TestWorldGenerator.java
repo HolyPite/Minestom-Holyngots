@@ -1,0 +1,211 @@
+package org.example.mmo.dungeon;
+
+import net.kyori.adventure.nbt.BinaryTag;
+import net.kyori.adventure.nbt.CompoundBinaryTag;
+import net.kyori.adventure.nbt.ListBinaryTag;
+import net.kyori.adventure.nbt.StringBinaryTag;
+import net.minestom.server.MinecraftServer;
+import net.minestom.server.instance.InstanceContainer;
+import net.minestom.server.instance.anvil.AnvilLoader;
+import net.minestom.server.instance.block.Block;
+import org.example.config.ConfigService;
+import org.example.mmo.dungeon.DungeonTuning.Dungeon;
+import org.example.mmo.dungeon.DungeonTuning.Room;
+import org.example.mmo.dungeon.DungeonTuning.RoomType;
+import org.example.mmo.dungeon.RoomScan.Facing;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+
+/**
+ * Dev tool: writes the test dungeon {@code worlds/donjon_test} — one open concrete cube per room
+ * (edges + floor, one colour per type), Jigsaw doors and marker signs — and declares its rooms as the
+ * {@code test} dungeon in {@code donjons.json5}. Run with the server stopped:
+ * {@code java -cp build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar org.example.mmo.dungeon.TestWorldGenerator}.
+ */
+public final class TestWorldGenerator {
+
+    private static final String WORLD = "donjon_test";
+    private static final int FLOOR_Y = 64;
+    private static final int GAP = 4;
+
+    private record Spec(String name, RoomType type, int sx, int sy, int sz, List<Facing> doors, List<List<String>> signs) {}
+
+    private TestWorldGenerator() {}
+
+    public static void main(String[] args) throws Exception {
+        MinecraftServer.init();
+        List<Spec> specs = specs();
+
+        Path folder = Path.of("worlds", WORLD);
+        if (Files.exists(folder)) {
+            try (Stream<Path> walk = Files.walk(folder)) {
+                walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+            }
+        }
+        InstanceContainer world = MinecraftServer.getInstanceManager().createInstanceContainer(new AnvilLoader(folder));
+
+        // Lay the rooms out in two rows along x, each box (margin included) GAP blocks from the next.
+        List<Room> rooms = new ArrayList<>();
+        List<int[]> origins = new ArrayList<>();
+        int x = 0, z = 0, rowDepth = 0;
+        for (Spec s : specs) {
+            if (x > 120) {
+                x = 0;
+                z += rowDepth + 2 + GAP;
+                rowDepth = 0;
+            }
+            origins.add(new int[]{x + 1, FLOOR_Y, z + 1});
+            Room r = new Room();
+            r.name = s.name();
+            r.type = s.type();
+            r.corner1 = x + " " + (FLOOR_Y - 1) + " " + z;
+            r.corner2 = (x + s.sx() + 1) + " " + (FLOOR_Y + s.sy()) + " " + (z + s.sz() + 1);
+            rooms.add(r);
+            x += s.sx() + 2 + GAP;
+            rowDepth = Math.max(rowDepth, s.sz());
+        }
+        int maxX = x + 200, maxZ = z + rowDepth + 2;
+
+        List<CompletableFuture<?>> loads = new ArrayList<>();
+        for (int cx = -1; cx <= (maxX >> 4) + 1; cx++) {
+            for (int cz = -1; cz <= (maxZ >> 4) + 1; cz++) loads.add(world.loadChunk(cx, cz));
+        }
+        CompletableFuture.allOf(loads.toArray(CompletableFuture[]::new)).join();
+
+        // Superflat ground, as in a default flat world.
+        for (int bx = -16; bx < ((maxX >> 4) + 2) * 16; bx++) {
+            for (int bz = -16; bz < ((maxZ >> 4) + 2) * 16; bz++) {
+                world.setBlock(bx, -64, bz, Block.BEDROCK);
+                world.setBlock(bx, -63, bz, Block.DIRT);
+                world.setBlock(bx, -62, bz, Block.DIRT);
+                world.setBlock(bx, -61, bz, Block.GRASS_BLOCK);
+            }
+        }
+
+        for (int i = 0; i < specs.size(); i++) build(world, specs.get(i), origins.get(i));
+        world.saveChunksToStorage().join();
+
+        DungeonTuning[] loaded = {new DungeonTuning()};
+        ConfigService.register("donjons.json5", DungeonTuning.class, t -> loaded[0] = t);
+        DungeonTuning tuning = loaded[0];
+        Dungeon d = new Dungeon("le Donjon d'essai", WORLD);
+        d.wallBlock = "minecraft:gray_concrete";
+        d.rooms = rooms;
+        tuning.dungeons.put("test", d);
+        String error = ConfigService.save("donjons.json5", tuning);
+        System.out.println(error == null
+                ? "OK : " + rooms.size() + " salles dans worlds/" + WORLD + ", donjon 'test' déclaré dans config/donjons.json5"
+                : "Monde écrit, mais donjons.json5 n'a pas pu être enregistré : " + error);
+        System.exit(0);
+    }
+
+    private static void build(InstanceContainer world, Spec s, int[] o) {
+        Block concrete = colour(s.type());
+        int ox = o[0], oy = o[1], oz = o[2];
+        for (int y = 0; y < s.sy(); y++) {
+            for (int z = 0; z < s.sz(); z++) {
+                for (int x = 0; x < s.sx(); x++) {
+                    boolean ex = x == 0 || x == s.sx() - 1, ey = y == 0 || y == s.sy() - 1, ez = z == 0 || z == s.sz() - 1;
+                    int onEdges = (ex ? 1 : 0) + (ey ? 1 : 0) + (ez ? 1 : 0);
+                    boolean solid = s.type() == RoomType.MUR || y == 0 || onEdges >= 2;
+                    if (solid) world.setBlock(ox + x, oy + y, oz + z, concrete);
+                }
+            }
+        }
+        for (Facing f : s.doors()) {
+            int cx = s.sx() / 2, cz = s.sz() / 2;
+            int[] p = switch (f) {
+                case NORTH -> new int[]{cx, 0, 0};
+                case SOUTH -> new int[]{cx, 0, s.sz() - 1};
+                case WEST -> new int[]{0, 0, cz};
+                case EAST -> new int[]{s.sx() - 1, 0, cz};
+                case UP -> new int[]{cx, s.sy() - 1, cz};
+                case DOWN -> new int[]{cx, 0, cz};
+            };
+            String orientation = f.vertical() ? f.name().toLowerCase() + "_north" : f.name().toLowerCase() + "_up";
+            CompoundBinaryTag nbt = CompoundBinaryTag.builder()
+                    .putString("id", "minecraft:jigsaw")
+                    .putString("name", "minecraft:empty")
+                    .putString("target", "minecraft:empty")
+                    .putString("pool", "minecraft:empty")
+                    .putString("final_state", "minecraft:air")
+                    .putString("joint", "rollable")
+                    .build();
+            world.setBlock(ox + p[0], oy + p[1], oz + p[2], Block.JIGSAW.withProperty("orientation", orientation).withNbt(nbt));
+        }
+        int sx = 2;
+        for (List<String> lines : s.signs()) {
+            List<BinaryTag> messages = new ArrayList<>();
+            for (int i = 0; i < 4; i++) messages.add(StringBinaryTag.stringBinaryTag(i < lines.size() ? lines.get(i) : ""));
+            CompoundBinaryTag front = CompoundBinaryTag.builder()
+                    .put("messages", ListBinaryTag.from(messages))
+                    .putString("color", "black")
+                    .putBoolean("has_glowing_text", false)
+                    .build();
+            List<BinaryTag> empty = List.of(StringBinaryTag.stringBinaryTag(""), StringBinaryTag.stringBinaryTag(""),
+                    StringBinaryTag.stringBinaryTag(""), StringBinaryTag.stringBinaryTag(""));
+            CompoundBinaryTag back = CompoundBinaryTag.builder()
+                    .put("messages", ListBinaryTag.from(empty))
+                    .putString("color", "black")
+                    .putBoolean("has_glowing_text", false)
+                    .build();
+            CompoundBinaryTag nbt = CompoundBinaryTag.builder()
+                    .putString("id", "minecraft:sign")
+                    .put("front_text", front)
+                    .put("back_text", back)
+                    .putBoolean("is_waxed", false)
+                    .build();
+            world.setBlock(ox + sx, oy + 1, oz + 2, Block.OAK_SIGN.withProperty("rotation", "0").withNbt(nbt));
+            sx += 2;
+        }
+    }
+
+    private static Block colour(RoomType type) {
+        return switch (type) {
+            case GUEULE -> Block.LIME_CONCRETE;
+            case COULOIR -> Block.LIGHT_GRAY_CONCRETE;
+            case PUITS -> Block.CYAN_CONCRETE;
+            case CARREFOUR -> Block.YELLOW_CONCRETE;
+            case SALLE -> Block.LIGHT_BLUE_CONCRETE;
+            case CUVE -> Block.MAGENTA_CONCRETE;
+            case ESTOMAC -> Block.ORANGE_CONCRETE;
+            case COEUR -> Block.RED_CONCRETE;
+            case MUR -> Block.BROWN_CONCRETE;
+        };
+    }
+
+    private static List<Spec> specs() {
+        Facing N = Facing.NORTH, S = Facing.SOUTH, E = Facing.EAST, W = Facing.WEST, U = Facing.UP, D = Facing.DOWN;
+        return List.of(
+                new Spec("gueule", RoomType.GUEULE, 9, 6, 9, List.of(S, E), List.of()),
+                new Spec("couloir_ns", RoomType.COULOIR, 3, 5, 11, List.of(N, S), List.of()),
+                new Spec("couloir_ew", RoomType.COULOIR, 11, 5, 3, List.of(E, W), List.of()),
+                new Spec("couloir_court", RoomType.COULOIR, 3, 5, 5, List.of(N, S), List.of()),
+                new Spec("carrefour_4", RoomType.CARREFOUR, 9, 6, 9, List.of(N, S, E, W), List.of()),
+                new Spec("carrefour_3", RoomType.CARREFOUR, 7, 6, 7, List.of(N, E, W), List.of()),
+                new Spec("salle_combat", RoomType.SALLE, 13, 7, 13, List.of(N, S),
+                        List.of(List.of("[mob]", "gregane 2-3"))),
+                new Spec("salle_essaim", RoomType.SALLE, 11, 6, 15, List.of(W, E, S),
+                        List.of(List.of("[mob]", "rampant 2", "repete 15s max 6", "rayon 5"))),
+                new Spec("salle_coffre", RoomType.SALLE, 9, 6, 9, List.of(N),
+                        List.of(List.of("[coffre]", "caverne_salle"))),
+                new Spec("salle_trappe", RoomType.SALLE, 9, 6, 9, List.of(W, D), List.of()),
+                new Spec("puits", RoomType.PUITS, 5, 12, 5, List.of(U, D), List.of()),
+                new Spec("salle_fond", RoomType.SALLE, 9, 6, 9, List.of(U, E), List.of()),
+                new Spec("cuve", RoomType.CUVE, 9, 5, 9, List.of(N),
+                        List.of(List.of("[source]", "poche_ichon", "nom cuve1"), List.of("[mob]", "slime 1", "repete 5s max 8", "source cuve1"))),
+                new Spec("estomac", RoomType.ESTOMAC, 7, 5, 7, List.of(S), List.of(List.of("[piege]", "bulbe"))),
+                new Spec("coeur", RoomType.COEUR, 15, 9, 15, List.of(S), List.of(List.of("[gardien]", "sunken_guardian"))),
+                new Spec("mur_nord", RoomType.MUR, 5, 5, 1, List.of(N), List.of()),
+                new Spec("mur_sud", RoomType.MUR, 5, 5, 1, List.of(S), List.of()),
+                new Spec("mur_ouest", RoomType.MUR, 1, 5, 5, List.of(W), List.of()),
+                new Spec("mur_est", RoomType.MUR, 1, 5, 5, List.of(E), List.of())
+        );
+    }
+}

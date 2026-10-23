@@ -220,6 +220,8 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 6. **Le groupe** (invitation, entrée commune, difficulté de 1 à 4 joueurs).
 7. **Le butin du donjon** : cristaux d'Éther, Cercles, artefacts, avec la **provenance** des objets (`design-loot.md` §10).
 
+**Le donjon d'essai** (`/donjon entrer test`, `/donjon construire test`) : `worlds/donjon_test`, généré par `TestWorldGenerator` (voir CLAUDE.md). Ce sont 19 cubes de béton ouverts (arêtes et sol), une couleur par type : Gueule vert clair, couloirs gris clair, puits cyan, carrefours jaunes, salles bleu clair, Cuve magenta, Estomac orange, Cœur rouge, `MUR` marron (pleins, un par direction). Il a des portes sur les côtés, une chaîne `salle_trappe` → `puits` → `salle_fond` en vertical, et des panneaux d'exemple (`[mob]`, `[coffre]`, `[source]`, `[piege]`, `[gardien]`). Il sert à tester le générateur et les marqueurs sans construire.
+
 Ce que tu construis, en parallèle : `worlds/donjon_caverne/` avec une Gueule, 3 ou 4 couloirs, 1 ou 2 puits, 2 carrefours, 4 ou 5 salles, un Cœur, et 2 ou 3 `MUR`. Ça fait 15 à 20 pièces, soit une soirée ou deux : assez pour un donjon `PETIT` ou `MOYEN`.
 
 ## 8. Questions encore ouvertes

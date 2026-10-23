@@ -20,6 +20,130 @@
       "wallBlock": "minecraft:stone",
       // Les salles du donjon, par exemple { "name": "entree", "type": "GUEULE", "corner1": "10 70 10", "corner2": "30 80 30" } (coins de la boîte, marge d'un bloc comprise). Pour l'instant, seule la première GUEULE est copiée (sinon, une salle d'essai générée).
       "rooms": []
+    },
+    "test": {
+      "name": "le Donjon d'essai",
+      "world": "donjon_test",
+      "wallBlock": "minecraft:gray_concrete",
+      "rooms": [
+        {
+          // Nom de la salle (unique dans le donjon).
+          "name": "gueule",
+          // Type : GUEULE, COULOIR, PUITS, CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
+          "type": "GUEULE",
+          // Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc "x y z" (F3). La couche extérieure est ignorée.
+          "corner1": "0 63 0",
+          "corner2": "10 70 10"
+        },
+        {
+          "name": "couloir_ns",
+          "type": "COULOIR",
+          "corner1": "15 63 0",
+          "corner2": "19 69 12"
+        },
+        {
+          "name": "couloir_ew",
+          "type": "COULOIR",
+          "corner1": "24 63 0",
+          "corner2": "36 69 4"
+        },
+        {
+          "name": "couloir_court",
+          "type": "COULOIR",
+          "corner1": "41 63 0",
+          "corner2": "45 69 6"
+        },
+        {
+          "name": "carrefour_4",
+          "type": "CARREFOUR",
+          "corner1": "50 63 0",
+          "corner2": "60 70 10"
+        },
+        {
+          "name": "carrefour_3",
+          "type": "CARREFOUR",
+          "corner1": "65 63 0",
+          "corner2": "73 70 8"
+        },
+        {
+          "name": "salle_combat",
+          "type": "SALLE",
+          "corner1": "78 63 0",
+          "corner2": "92 71 14"
+        },
+        {
+          "name": "salle_essaim",
+          "type": "SALLE",
+          "corner1": "97 63 0",
+          "corner2": "109 70 16"
+        },
+        {
+          "name": "salle_coffre",
+          "type": "SALLE",
+          "corner1": "114 63 0",
+          "corner2": "124 70 10"
+        },
+        {
+          "name": "salle_trappe",
+          "type": "SALLE",
+          "corner1": "0 63 21",
+          "corner2": "10 70 31"
+        },
+        {
+          "name": "puits",
+          "type": "PUITS",
+          "corner1": "15 63 21",
+          "corner2": "21 76 27"
+        },
+        {
+          "name": "salle_fond",
+          "type": "SALLE",
+          "corner1": "26 63 21",
+          "corner2": "36 70 31"
+        },
+        {
+          "name": "cuve",
+          "type": "CUVE",
+          "corner1": "41 63 21",
+          "corner2": "51 69 31"
+        },
+        {
+          "name": "estomac",
+          "type": "ESTOMAC",
+          "corner1": "56 63 21",
+          "corner2": "64 69 29"
+        },
+        {
+          "name": "coeur",
+          "type": "COEUR",
+          "corner1": "69 63 21",
+          "corner2": "85 73 37"
+        },
+        {
+          "name": "mur_nord",
+          "type": "MUR",
+          "corner1": "90 63 21",
+          "corner2": "96 69 23"
+        },
+        {
+          "name": "mur_sud",
+          "type": "MUR",
+          "corner1": "101 63 21",
+          "corner2": "107 69 23"
+        },
+        {
+          "name": "mur_ouest",
+          "type": "MUR",
+          "corner1": "112 63 21",
+          "corner2": "114 69 27"
+        },
+        {
+          "name": "mur_est",
+          "type": "MUR",
+          "corner1": "119 63 21",
+          "corner2": "121 69 27"
+        }
+      ]
     }
   }
 }
