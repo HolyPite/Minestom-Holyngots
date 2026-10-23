@@ -68,11 +68,26 @@ Le générateur suit l'anatomie du lore. Chaque salle construite porte un **type
 Ici : 9 salles sur le chemin principal, 3 branches, 15 salles en tout. Le joueur ne sait pas quelle sortie mène au Cœur : il faut explorer, et les branches cachent les coffres.
 
 ## 2. Construire un donjon : le monde de construction
-- **Un monde par donjon** : `worlds/donjon_<id>/`, par exemple `worlds/donjon_caverne/`. Tu y construis toutes les salles de ce donjon, n'importe où, espacées entre elles. Le jeu le lit **en lecture seule**, comme l'arène.
+- **Un monde par donjon** : `worlds/donjon_<id>/`, par exemple `worlds/donjon_caverne/`. Il contient toutes les salles de ce donjon, n'importe où, espacées entre elles. Le serveur le lit **en lecture seule**, comme l'arène.
+
+### La façon de travailler (validée)
+Minestom ne sait pas placer les blocs comme le jeu normal (orientation des escaliers, portes, barrières qui se connectent…). **On construit donc en solo**, et on déclare sur le serveur :
+1. **En solo** (Minecraft 26.2, créatif), un monde **superflat**. Tu construis les salles, avec leurs **Jigsaw** aux portes et leurs **panneaux** dedans.
+2. **Tu quittes la partie** (pour que tout soit enregistré) et tu copies le dossier du monde dans `worlds/donjon_caverne/`.
+3. **Sur le serveur**, `/donjon construire caverne` t'emmène dans le monde de construction, en créatif. Tu **déclares les salles** (ci-dessous), avec la Visu salles pour voir les boîtes.
+4. **`/donjon entrer caverne`** pour tester.
+
+Pour **retoucher une salle**, tu refais 1 et 2 avec le même monde : les salles ne bougent pas, donc leurs boîtes enregistrées restent bonnes. `/donjon recharger` relit le monde sans redémarrer.
+- Laisse **au moins 2 blocs** entre deux salles, et construis **en hauteur** (au-dessus de y = 0) pour avoir la place de creuser des puits.
+
+### La boîte et sa couche extérieure
+- **La boîte déclarée entoure la salle** : elle inclut une **couche extérieure** d'un bloc tout autour (de l'air sur les côtés, le sol du superflat dessous).
+- **Le jeu ignore cette couche** : seul l'intérieur de la boîte est copié, et c'est lui qui sert au contrôle de chevauchement. Deux salles peuvent ainsi être **collées** l'une à l'autre. Tu n'as pas à viser pile le mur, il suffit de prendre un bloc de marge.
+- **Les Jigsaw** sont donc sur la dernière couche de la salle elle-même (le seuil), juste à l'intérieur de la marge.
 
 ### Déclarer et modifier une salle
-On le fait en jeu, avec un outil admin, sans écrire de coordonnées à la main :
-1. `/donjon salle coin1` puis `/donjon salle coin2`, en visant les deux coins opposés de la salle (comme WorldEdit) ;
+On le fait sur le serveur, avec un outil admin, sans écrire de coordonnées à la main :
+1. `/donjon salle coin1` puis `/donjon salle coin2`, en visant les deux coins opposés de la boîte, marge comprise (comme WorldEdit) ;
 2. `/donjon salle ajouter <nom> <TYPE>`.
 
 **Une salle se modifie sans la redéclarer** :
@@ -88,17 +103,17 @@ Un interrupteur **« Visu salles »** dans le panneau admin, à côté de « Vis
 - **une couleur par type** (la Gueule en vert, le Cœur en rouge, les couloirs en gris, etc.) et le **nom de la salle** flotte au centre ;
 - les **portes** sont marquées par une colonne de particules et une flèche dans la direction de sortie ;
 - la **sélection en cours** (coin1 / coin2) est tracée en blanc, pour voir la boîte avant de l'ajouter ;
-- les **erreurs** sont tracées en rouge : une porte hors du bord de sa boîte, deux boîtes qui se chevauchent.
+- les **erreurs** sont tracées en rouge : une porte qui n'est pas sur le bord de la salle, deux salles qui se chevauchent.
 
 Les particules sont envoyées en « longue distance », sinon le client les coupe vers 32 blocs. Le tracé est rafraîchi toutes les demi-secondes, seulement pour toi.
 
 ### Les portes : un Jigsaw par porte
-- **Tu poses un seul bloc Jigsaw par porte** (le bloc « puzzle » de Minecraft), **dans le sol**, au milieu du seuil, **sur le bord de la boîte**, **tourné vers l'extérieur**. Son orientation donne la direction de la sortie.
+- **Tu poses un seul bloc Jigsaw par porte** (le bloc « puzzle » de Minecraft), **dans le sol**, au milieu du seuil, **sur le bord de la salle** (juste à l'intérieur de la marge), **tourné vers l'extérieur**. Son orientation donne la direction de la sortie.
 - **La taille de l'ouverture, c'est toi qui la construis** : 2 de large dans un boyau, 7 de large dans une grande salle. Le Jigsaw ne marque que le centre du seuil.
 - **À la génération**, deux salles se raccordent quand on peut placer leurs deux Jigsaw **face à face, collés l'un à l'autre** (comme dans Minecraft). Le seuil fait alors 2 blocs d'épaisseur, un de chaque salle.
 - **Si deux ouvertures n'ont pas la même taille**, le passage reste praticable mais on voit la marche. Pour l'éviter, tu peux écrire une **étiquette** dans le champ « nom » du Jigsaw (`etroite`, `large`…). Deux portes étiquetées ne se raccordent que si leur étiquette est la même, et une porte sans étiquette va avec tout.
 - **Une porte qui ne sert pas est bouchée par un `MUR`** : une petite construction à toi (éboulis, racines, paroi de chair…), déclarée comme une salle de type `MUR`, avec un seul Jigsaw. Le générateur la pose devant la porte comme une salle, avec le même contrôle de chevauchement et d'étiquette. On obtient un mur propre, dans le style du biome, au lieu d'un aplat de blocs.
-  - **Si aucun `MUR` ne rentre** (place, taille), le générateur remplit l'air de l'ouverture avec le bloc de mur du donjon (réglable : `stone`, `deepslate`…), en partant du Jigsaw, dans le plan du bord de la boîte. La console signale ces portes, pour savoir quel `MUR` construire.
+  - **Si aucun `MUR` ne rentre** (place, taille), le générateur remplit l'air de l'ouverture avec le bloc de mur du donjon (réglable : `stone`, `deepslate`…), en partant du Jigsaw, dans le plan du bord de la salle. La console signale ces portes, pour savoir quel `MUR` construire.
   - *Plus tard* : un `MUR` cassable qui cache une salle secrète.
 
 ### Les portes verticales (le `PUITS`)
