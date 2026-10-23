@@ -2,7 +2,7 @@
 
 Action-RPG MMO server built on [Minestom](https://github.com/Minestom/Minestom) (2026.10.07, Minecraft 26.2), Java 25, Gradle 9.8.1.
 
-> **Plan de jeu** : `docs/vision-et-roadmap.md` is the source of truth for *what* to build — pitch, 4 pillars, milestones (jalons) with playable exit criteria, and a "Parking" list for ideas that don't serve the current jalon. Check it before starting any feature; tick its checkboxes when a task lands. Removed code is listed in `docs/archive.md` (recoverable from git tags).
+> **Plan de jeu** : `docs/vision-et-roadmap.md` is the source of truth for *what* to build — pitch, 4 pillars, milestones (jalons) with playable exit criteria, and a "Parking" list for ideas that don't serve the current jalon. Check it before starting any feature; tick its checkboxes when a task lands. Removed code is listed in `docs/archive.md` (recoverable from git tags). **`docs/a-tester.md`** lists what is coded but not yet verified in game (multiplayer, full inventory, balance…): add a line whenever a feature lands without a full in-game test, tick it once verified.
 
 ---
 

@@ -129,6 +129,8 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 
 **Critère de fin :** 10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer.
 
+> *2026-10-23* : critère **reporté** (pas encore de séance à plusieurs, ni assez d'équipement varié). On avance au jalon 2 ; les vérifications en attente sont listées dans `docs/a-tester.md`.
+
 ### Jalon 2 — Le premier Donjon Vivant
 - [ ] Système d'instances de donjon (création à la demande, fermeture à la fin, sortie et mort).
 - [ ] Générateur par assemblage de salles + 10 à 15 salles construites.
