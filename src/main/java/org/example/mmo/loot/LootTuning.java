@@ -82,8 +82,8 @@ public final class LootTuning {
                 La première qui réussit l'emporte ; si aucune ne passe, c'est COMMON. Toutes sont multipliées par la chance du palier :
                 quand UNCOMMON dépasse 100 %, il devient le plancher, puis RARE, etc.""")
         public Map<Rarity, Double> rarityChances = defaultRarityChances();
-        @Comment("Multiplicateur de chance par palier (1er, 2e, 3e...). Au-delà de la liste, la dernière valeur est gardée.")
-        public List<Double> luckByTier = new ArrayList<>(List.of(1.0));
+        @Comment("Multiplicateur de chance à chaque palier (1.6 = ×1,6 par palier, cumulé : ×1 · ×1,6 · ×2,6 · ×4,1 · ×6,6 · ×10,5... ; 1 = pas de croissance).")
+        public double luckGrowthPerTier = 1.6;
         @Comment("""
                 Combien d'exemplaires sortent d'un coup, "min-max" ou un nombre fixe. Clé en MAJUSCULES = une catégorie d'objet
                 (AMMO, MATERIAL...), clé en minuscules = l'id d'un objet, qui l'emporte sur sa catégorie. Ce qui n'est pas listé sort à 1.""")
@@ -138,7 +138,6 @@ public final class LootTuning {
 
     private static Map<String, Map<String, LootTable>> defaultCategories() {
         LootTable wave = new LootTable();
-        wave.luckByTier = new ArrayList<>(List.of(1.0, 1.5, 3.0, 5.0, 8.0));
         wave.draws.add(Draw.money(100, new Money()));
         wave.draws.add(Draw.circle(30));
         wave.draws.add(Draw.item(60, List.of(Category.MATERIAL, Category.AMMO, Category.WEAPON, Category.ARMOR),

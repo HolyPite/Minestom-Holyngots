@@ -127,10 +127,8 @@ public final class LootRoller {
     }
 
     public static double luck(LootTable table, int tier) {
-        List<Double> list = table.luckByTier;
-        if (list == null || list.isEmpty()) return 1;
-        Double v = list.get(Math.min(Math.max(0, tier), list.size() - 1));
-        return v == null ? 1 : v;
+        double growth = table.luckGrowthPerTier > 0 ? table.luckGrowthPerTier : 1;
+        return Math.pow(growth, Math.max(0, tier));
     }
 
     private static long money(LootTuning.Money m, int tier) {

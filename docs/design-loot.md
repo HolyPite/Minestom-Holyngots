@@ -25,7 +25,7 @@ Le butin est rangé sur trois niveaux, dans `config/butin.json5 → categories` 
 | `items` | Facultatif : une liste précise d'ids, qui remplace le pool automatique. Avec un seul id, c'est un drop fixe |
 | `excluded` | Les ids retirés du pool |
 
-**Une table** porte aussi les **chances de rareté** et la **chance par palier** (`luckByTier`). Elles valent pour tous ses tirages de Cercle et d'objet.
+**Une table** porte aussi les **chances de rareté** et la **croissance de la chance par palier** (`luckGrowthPerTier`). Elles valent pour tous ses tirages de Cercle et d'objet.
 
 **Les quantités** (2026-10-23) : un tirage d'objet peut donner plusieurs exemplaires de ce qui sort. Sans ça, une munition ou un loot de monstre sortait à l'unité, ce qui ne valait rien.
 - La quantité dépend de **ce qui sort**, pas du tirage : un même tirage peut sortir une épée ou des flèches.
@@ -96,8 +96,9 @@ Avec ces exemples :
 
 2. **Un élément au hasard** dans la table de cette rareté.
 
-**La chance monte avec le risque.** Tous les taux sont multipliés par la chance du palier : `luckByTier` = ×1, ×1,5, ×3, ×5, ×8, puis la dernière valeur se répète.
-- Quand le peu commun dépasse 100 % (dès ×4), il réussit toujours : il devient **naturellement le plancher**, et le commun disparaît.
+**La chance monte avec le risque.** Tous les taux sont multipliés par la chance du palier : `luckGrowthPerTier^(palier − 1)`. Avec 1,6, ça donne ×1, ×1,6, ×2,6, ×4,1, ×6,6, ×10,5, ×16,8…
+- *Révision du 2026-10-23* : une liste fixe (`luckByTier` = ×1, ×1,5, ×3, ×5, ×8) plafonnait à ×8 dès le palier 5. Les longues parties n'avaient alors plus rien à gagner en rareté. La croissance continue sans limite, comme l'argent et les quantités.
+- Quand le peu commun dépasse 100 % (dès ×4, soit le palier 4 avec 1,6), il réussit toujours : il devient **naturellement le plancher**, et le commun disparaît.
 - Plus loin, c'est le rare qui devient le plancher, et ainsi de suite.
 
 **Une table vide descend d'un cran** (légendaire → épique → …), puis remonte s'il n'y a rien en dessous. On ne tombe jamais sur rien par accident. En attendant de vrais objets, des **objets d'essai** comblent les raretés vides :
