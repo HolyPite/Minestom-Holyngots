@@ -27,6 +27,20 @@ Le butin est rangé sur trois niveaux, dans `config/butin.json5 → categories` 
 
 **Une table** porte aussi les **chances de rareté** et la **chance par palier** (`luckByTier`). Elles valent pour tous ses tirages de Cercle et d'objet.
 
+**Les quantités** (2026-10-23) : un tirage d'objet peut donner plusieurs exemplaires de ce qui sort. Sans ça, une munition ou un loot de monstre sortait à l'unité, ce qui ne valait rien.
+- La quantité dépend de **ce qui sort**, pas du tirage : un même tirage peut sortir une épée ou des flèches.
+- La règle se met dans la table, `quantities` :
+  - une clé **en MAJUSCULES** est une **catégorie** d'objet (`AMMO`, `MATERIAL`…) et fixe la règle générale ;
+  - une clé **en minuscules** est l'**id d'un objet**, et l'emporte sur sa catégorie quand on veut être plus précis ;
+  - la valeur est `"min-max"`, ou un nombre seul pour une quantité fixe ;
+  - ce qui n'est pas listé sort à 1 (armes, armures, Cercles).
+- La quantité grandit avec le palier : `quantityGrowthPerTier` (1,2 = +20 % par palier, cumulé ; 1 = pas de croissance).
+- Par défaut, `AMMO` sort par 8 à 16 et `MATERIAL` par 1 à 3, avec une croissance de 1,2. Par exemple :
+```
+"quantities": { "AMMO": "8-16", "MATERIAL": "1-3", "wolf_pelt": "1" },
+"quantityGrowthPerTier": 1.2
+```
+
 **Le système ne répond qu'à une question : « qu'est-ce qu'on gagne ? »** Celui qui l'appelle décide du reste : quand on tire, quel palier, et où va le butin. L'arène le met dans le butin à encaisser, un coffre le mettra dans son inventaire.
 
 Exemples, pour plus tard :
@@ -123,7 +137,7 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
 
 ## 8. Tester sans jouer : `/butin` (admin)
 - **`/butin liste`** : les catégories et leurs tables.
-- **`/butin simuler <catégorie> <table> [palier] [tirages]`** : par défaut 1 000 tirages, sans animation. Pour chaque tirage de la table, elle affiche le taux obtenu, la répartition des raretés réellement sorties, et l'argent (moyenne, minimum, maximum), plus la part de récompenses vides. C'est l'outil pour régler les taux, avec `/reloadconfig` entre deux essais.
+- **`/butin simuler <catégorie> <table> [palier] [tirages]`** : par défaut 1 000 tirages, sans animation. Pour chaque tirage de la table, elle affiche le taux obtenu, la quantité moyenne, la répartition des raretés réellement sorties, et l'argent (moyenne, minimum, maximum), plus la part de récompenses vides. C'est l'outil pour régler les taux, avec `/reloadconfig` entre deux essais.
 - **`/butin tirer <catégorie> <table> [palier]`** : un vrai tirage, joué avec la roulette, puis donné au joueur (argent dans le porte-monnaie, objets dans l'inventaire ; le surplus est mis de côté).
 
 ## 9. La roulette (le coffre)
@@ -133,7 +147,7 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
 - **Le déroulé** suit les tirages de la table, **annoncés un par un** (retour de test du 2026-10-23 : les phases ne se distinguaient pas) :
   - le titre du coffre affiche la phase, par exemple « · 2/3 Cercle » ;
   - une case d'annonce présente ce qui va être tiré, avec sa chance (« Tirage 2/3 : cercle — 30 % de chance ») ;
-  - puis vient le tirage : un compteur pour l'argent, « Pas de Cercle cette fois » s'il rate, sinon la roulette ;
+  - puis vient le tirage : un compteur pour l'argent, « Pas de Cercle cette fois » s'il rate, sinon la roulette. Chaque case montre sa quantité, comme un vrai paquet ;
   - à la fin, une case **Résultat** montre tout ce qui a été gagné, côte à côte, avant que le coffre se ferme.
 - **Chaque vitre porte le nom de sa rareté** : la survoler explique la couleur.
 - **À l'arrêt**, le reste du coffre s'éteint et le résultat reste seul au centre, encadré par la couleur de sa rareté. *Avant, tout le coffre prenait cette couleur, et un résultat commun le rendait entièrement blanc, comme si les couleurs avaient disparu.* Le son grandit avec la rareté (simple tintement en commun, totem en légendaire, grondement en mythique).

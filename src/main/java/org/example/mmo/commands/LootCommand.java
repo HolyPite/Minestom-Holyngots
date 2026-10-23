@@ -15,6 +15,7 @@ import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.economy.Currency;
 import org.example.mmo.item.GameItem;
+import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.Rarity;
 import org.example.mmo.loot.LootRoller;
 import org.example.mmo.loot.LootRoulette;
@@ -97,7 +98,7 @@ public final class LootCommand extends Command {
     /* simulation ------------------------------------------------------- */
 
     private static final class DrawStats {
-        long launches, hits, copperSum, copperMin = Long.MAX_VALUE, copperMax;
+        long launches, hits, copperSum, copperMin = Long.MAX_VALUE, copperMax, amountSum;
         final Map<Rarity, Long> rarities = new EnumMap<>(Rarity.class);
     }
 
@@ -123,6 +124,7 @@ public final class LootCommand extends Command {
                     s.copperMax = Math.max(s.copperMax, p.copper());
                 } else if (p.item() != null) {
                     s.rarities.merge(p.item().rarity, 1L, Long::sum);
+                    s.amountSum += p.amount();
                 }
             }
         }
@@ -144,6 +146,8 @@ public final class LootCommand extends Command {
                         .append(Component.text(" · min ", NamedTextColor.GRAY)).append(Currency.formatComponent(s.copperMin))
                         .append(Component.text(" · max ", NamedTextColor.GRAY)).append(Currency.formatComponent(s.copperMax));
             } else if (s.hits > 0) {
+                double avg = s.amountSum / (double) s.hits;
+                if (avg > 1.0001) line.append(Component.text(", ×" + LootText.number(avg) + " en moyenne", NamedTextColor.WHITE));
                 line.append(Component.text(" —", NamedTextColor.GRAY));
                 for (Rarity r : Rarity.values()) {
                     Long c = s.rarities.get(r);
@@ -176,8 +180,8 @@ public final class LootCommand extends Command {
         PlayerData data = GameContext.get().playerDataService().get(player);
         if (data != null) data.currency += drop.copper();
         int setAside = 0;
-        for (LootRoller.Pull p : drop.pulls()) {
-            GameItem item = p.item();
+        for (String id : drop.items()) {
+            GameItem item = ItemRegistry.byId(id);
             if (item != null && !PendingItemService.give(player, item)) setAside++;
         }
         Component msg = Component.text("Tu reçois : ", NamedTextColor.GREEN).append(LootText.describe(drop.copper(), drop.items()));

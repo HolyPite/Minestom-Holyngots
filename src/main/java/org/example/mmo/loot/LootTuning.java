@@ -84,6 +84,12 @@ public final class LootTuning {
         public Map<Rarity, Double> rarityChances = defaultRarityChances();
         @Comment("Multiplicateur de chance par palier (1er, 2e, 3e...). Au-delà de la liste, la dernière valeur est gardée.")
         public List<Double> luckByTier = new ArrayList<>(List.of(1.0));
+        @Comment("""
+                Combien d'exemplaires sortent d'un coup, "min-max" ou un nombre fixe. Clé en MAJUSCULES = une catégorie d'objet
+                (AMMO, MATERIAL...), clé en minuscules = l'id d'un objet, qui l'emporte sur sa catégorie. Ce qui n'est pas listé sort à 1.""")
+        public Map<String, String> quantities = defaultQuantities();
+        @Comment("Multiplicateur de quantité à chaque palier (1.2 = +20 % par palier, cumulé ; 1 = pas de croissance).")
+        public double quantityGrowthPerTier = 1.2;
         @Comment("Les tirages de la table, lancés l'un après l'autre.")
         public List<Draw> draws = new ArrayList<>();
     }
@@ -120,6 +126,13 @@ public final class LootTuning {
         m.put(Rarity.EPIC, 0.5);
         m.put(Rarity.RARE, 5.0);
         m.put(Rarity.UNCOMMON, 25.0);
+        return m;
+    }
+
+    private static Map<String, String> defaultQuantities() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("AMMO", "8-16");
+        m.put("MATERIAL", "1-3");
         return m;
     }
 

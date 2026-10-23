@@ -228,11 +228,14 @@ public final class LootRoulette {
             int steps = Math.max(5, cfg.spinSteps);
             double luck = LootRoller.luck(drop.table(), drop.tier());
             GameItem[] strip = new GameItem[steps + 9];
+            ItemStack[] stacks = new ItemStack[strip.length];
             for (int i = 0; i < strip.length; i++) {
                 GameItem g = LootRoller.sample(drop.table(), pull.pool(), luck);
                 strip[i] = g != null ? g : pull.item();
+                stacks[i] = stack(strip[i], LootRoller.amount(drop.table(), strip[i], drop.tier()));
             }
             strip[steps + CENTRE] = pull.item();
+            stacks[steps + CENTRE] = stack(pull.item(), pull.amount());
             int slowest = Math.max(1, cfg.slowestStepTicks);
             for (int k = 0; k <= steps; k++) {
                 int offset = k;
@@ -242,12 +245,12 @@ public final class LootRoulette {
                 float pitch = 0.7f + 1.0f * (float) t;
                 frames.add(new Frame(() -> {
                     if (last) {
-                        reveal(pull.item());
+                        reveal(pull.item(), stacks[steps + CENTRE]);
                         return;
                     }
                     for (int c = 0; c < 9; c++) {
                         GameItem g = strip[offset + c];
-                        inventory.setItemStack(9 + c, g.toItemStack());
+                        inventory.setItemStack(9 + c, stacks[offset + c]);
                         ItemStack side = c == CENTRE ? MARKER : glass(g.rarity);
                         inventory.setItemStack(c, side);
                         inventory.setItemStack(18 + c, side);
@@ -258,10 +261,10 @@ public final class LootRoulette {
         }
 
         /** The result alone in the middle, framed by its rarity colour; the rest goes dark. */
-        void reveal(GameItem item) {
+        void reveal(GameItem item, ItemStack shown) {
             clearRows(UiTheme.FILLER);
             ItemStack frame = glass(item.rarity);
-            inventory.setItemStack(9 + CENTRE, item.toItemStack());
+            inventory.setItemStack(9 + CENTRE, shown);
             for (int slot : new int[]{CENTRE - 1, CENTRE, CENTRE + 1, 9 + CENTRE - 1, 9 + CENTRE + 1, 18 + CENTRE - 1, 18 + CENTRE, 18 + CENTRE + 1}) {
                 inventory.setItemStack(slot, frame);
             }
@@ -273,7 +276,7 @@ public final class LootRoulette {
             if (drop.pulls().size() < 2) return;
             List<ItemStack> won = new ArrayList<>();
             if (drop.copper() > 0) won.add(moneyIcon(drop.copper()));
-            for (Pull p : drop.pulls()) if (p.item() != null) won.add(p.item().toItemStack());
+            for (Pull p : drop.pulls()) if (p.item() != null) won.add(stack(p.item(), p.amount()));
             frames.add(new Frame(() -> {
                 inventory.setTitle(title.append(Component.text(" · Résultat")));
                 clearRows(UiTheme.FILLER);
@@ -303,6 +306,13 @@ public final class LootRoulette {
             case CERCLE -> "Cercle";
             case OBJET -> "Objet";
         };
+    }
+
+    /** The count shows on the slot (capped at 99, the client's limit); the real amount is in the name. */
+    private static ItemStack stack(GameItem item, int amount) {
+        ItemStack base = item.toItemStack();
+        if (amount <= 1) return base;
+        return base.withAmount(Math.min(99, amount));
     }
 
     private static ItemStack moneyIcon(long copper) {

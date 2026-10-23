@@ -32,9 +32,10 @@ public final class LootRoller {
 
     /**
      * One launch of a draw. {@code hit} false = the draw's chance failed (or its pool is empty).
-     * {@code pool} is what could have come out — the roulette shows it. {@code draw} = index in the table.
+     * {@code pool} is what could have come out — the roulette shows it. {@code draw} = index in the table,
+     * {@code amount} = how many copies of {@code item} (table {@code quantities}).
      */
-    public record Pull(int draw, DrawKind kind, boolean hit, long copper, @Nullable GameItem item, List<GameItem> pool) {}
+    public record Pull(int draw, DrawKind kind, boolean hit, long copper, @Nullable GameItem item, int amount, List<GameItem> pool) {}
 
     public record Drop(LootTable table, int tier, List<Pull> pulls) {
         public long copper() {
@@ -45,7 +46,10 @@ public final class LootRoller {
 
         public List<String> items() {
             List<String> ids = new ArrayList<>();
-            for (Pull p : pulls) if (p.item() != null) ids.add(p.item().id);
+            for (Pull p : pulls) {
+                if (p.item() == null) continue;
+                for (int i = 0; i < p.amount(); i++) ids.add(p.item().id);
+            }
             return ids;
         }
 
@@ -83,10 +87,10 @@ public final class LootRoller {
                 boolean passes = rnd.nextDouble() * 100 < draw.chance;
                 if (draw.type == DrawKind.ARGENT) {
                     long copper = passes ? money(draw.money != null ? draw.money : new LootTuning.Money(), tier) : 0;
-                    pulls.add(new Pull(d, DrawKind.ARGENT, copper > 0, copper, null, pool));
+                    pulls.add(new Pull(d, DrawKind.ARGENT, copper > 0, copper, null, 0, pool));
                 } else {
                     GameItem item = passes ? sample(table, pool, luck) : null;
-                    pulls.add(new Pull(d, draw.type, item != null, 0, item, pool));
+                    pulls.add(new Pull(d, draw.type, item != null, 0, item, item != null ? amount(table, item, tier) : 0, pool));
                 }
             }
         }
@@ -96,6 +100,30 @@ public final class LootRoller {
     /** A random item of the pool with the table's rarity odds — also used to fill the roulette strip. */
     public static @Nullable GameItem sample(LootTable table, List<GameItem> pool, double luck) {
         return pool.isEmpty() ? null : pick(pool, rollRarity(table, luck));
+    }
+
+    /**
+     * Copies of {@code item} for one pull: the item's own rule in {@code quantities}, else its category's, else 1;
+     * then × {@code quantityGrowthPerTier^tier}. Also used for the roulette strip.
+     */
+    public static int amount(LootTable table, GameItem item, int tier) {
+        Map<String, String> rules = table.quantities;
+        String rule = rules == null ? null : rules.get(item.id);
+        if (rule == null && rules != null && item.category != null) rule = rules.get(item.category.name());
+        if (rule == null) return 1;
+        int min, max;
+        try {
+            String[] parts = rule.trim().split("\\s*-\\s*");
+            min = Integer.parseInt(parts[0].trim());
+            max = parts.length > 1 ? Integer.parseInt(parts[1].trim()) : min;
+        } catch (RuntimeException e) {
+            LOG.warn("Loot table: unreadable quantity '{}' for {} (expected \"min-max\" or a number)", rule, item.id);
+            return 1;
+        }
+        if (max < min) max = min;
+        int base = ThreadLocalRandom.current().nextInt(Math.max(1, min), Math.max(1, max) + 1);
+        double growth = table.quantityGrowthPerTier > 0 ? table.quantityGrowthPerTier : 1;
+        return Math.max(1, (int) Math.round(base * Math.pow(growth, Math.max(0, tier))));
     }
 
     public static double luck(LootTable table, int tier) {
