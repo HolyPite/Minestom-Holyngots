@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
@@ -16,7 +17,9 @@ import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.event.entity.EntityDeathEvent;
+import net.minestom.server.network.packet.server.play.SetPassengersPacket;
 import net.minestom.server.timer.TaskSchedule;
+import org.example.mmo.combat.mechanic.StabilityManager;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.utils.TextStyles;
 
@@ -26,7 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Per-mob nameplate built from a single TextDisplay mounted as a passenger. At full HP the
- * display shows just the styled name; below max it shows {@code name\nhearts}. The vanilla
+ * display shows just the styled name; below max it shows {@code name\nhearts}. A mob with a
+ * Garde ({@code MAX_STABILITY}) gets a Garde line between the two once it is worn, and
+ * « BRÈCHE » while broken (design {@code docs/design/combat/garde.md}). The vanilla
  * {@code customName} is not used at all — it can't render newlines (single-line by design)
  * and passenger mounting would occlude it anyway. Call {@link #attach(LivingEntity)} once
  * per mob at spawn; the rest is handled by the damage listener and the periodic tick.
@@ -39,6 +44,9 @@ public final class MobHealthBarService {
     private static final int HEART_SEGMENTS = 10;
     private static final char HEART_FULL = '❤';   // U+2764
     private static final char HEART_EMPTY = '❣';  // U+2763
+    private static final int GUARD_SEGMENTS = 10;
+    private static final char GUARD_FULL = '◆';
+    private static final char GUARD_EMPTY = '◇';
     /** Offset above the carrier's passenger mount point (rough vanilla nameplate height). */
     private static final Vec TRANSLATION = new Vec(0, 0.5, 0);
     private static final Vec SCALE = new Vec(0.7, 0.7, 0.7);
@@ -77,6 +85,9 @@ public final class MobHealthBarService {
         meta.setText(nameOnly(victim));
 
         display.setNoGravity(true);
+        // Never shown on its own: the client must spawn it together with its mob, or the passenger link is lost
+        // (the nameplate then stays frozen where it was first seen). Viewers follow the mob, see Nameplate#syncViewers.
+        display.setAutoViewable(false);
         display.setInstance(victim.getInstance(), victim.getPosition())
                 .thenRun(() -> {
                     if (victim.isRemoved() || victim.isDead() || display.isRemoved()) {
@@ -117,6 +128,7 @@ public final class MobHealthBarService {
                 plate.dispose();
                 return true;
             }
+            plate.syncViewers();
             float max = HealthUtils.resolveMaxHealth(plate.victim);
             float hp = Math.max(0f, plate.victim.getHealth());
             plate.refresh(hp, max);
@@ -129,12 +141,28 @@ public final class MobHealthBarService {
                 TextStyles.MOB_START, TextStyles.MOB_END);
     }
 
-    private static Component nameWithBar(LivingEntity victim, float hp, float max) {
-        return Component.text()
-                .append(nameOnly(victim))
-                .append(Component.newline())
-                .append(renderBar(hp, max))
-                .build();
+    /** Name, then the Garde line once it is worn, then the hearts once hurt. */
+    private static Component render(LivingEntity victim, float hp, float max) {
+        TextComponent.Builder builder = Component.text().append(nameOnly(victim));
+        double guard = StabilityManager.guardRatio(victim);
+        if (guard >= 0 && (guard < 1 || StabilityManager.isInBreach(victim))) {
+            builder.append(Component.newline()).append(renderGuard(victim, guard));
+        }
+        if (max > 0f && hp < max) builder.append(Component.newline()).append(renderBar(hp, max));
+        return builder.build();
+    }
+
+    private static Component renderGuard(LivingEntity victim, double ratio) {
+        if (StabilityManager.isInBreach(victim)) {
+            return Component.text("BRÈCHE", NamedTextColor.GOLD).decorate(TextDecoration.BOLD);
+        }
+        int filled = (int) Math.round(ratio * GUARD_SEGMENTS);
+        if (ratio > 0 && filled == 0) filled = 1;
+        if (ratio < 1 && filled == GUARD_SEGMENTS) filled = GUARD_SEGMENTS - 1;
+        TextComponent.Builder builder = Component.text();
+        if (filled > 0) builder.append(Component.text(repeat(GUARD_FULL, filled), NamedTextColor.YELLOW));
+        if (filled < GUARD_SEGMENTS) builder.append(Component.text(repeat(GUARD_EMPTY, GUARD_SEGMENTS - filled), NamedTextColor.DARK_GRAY));
+        return builder.append(Component.text(" Garde", NamedTextColor.YELLOW)).build();
     }
 
     private static Component renderBar(float hp, float max) {
@@ -166,7 +194,7 @@ public final class MobHealthBarService {
     private static final class Nameplate {
         private final LivingEntity victim;
         private final Entity display;
-        private boolean showingBar;
+        private Component shown;
 
         private Nameplate(LivingEntity victim, Entity display) {
             this.victim = victim;
@@ -175,14 +203,23 @@ public final class MobHealthBarService {
 
         private void refresh(float hp, float max) {
             if (display.isRemoved()) return;
-            boolean wantBar = max > 0f && hp < max;
-            TextDisplayMeta meta = (TextDisplayMeta) display.getEntityMeta();
-            if (wantBar) {
-                meta.setText(nameWithBar(victim, hp, max));
-                showingBar = true;
-            } else if (showingBar) {
-                meta.setText(nameOnly(victim));
-                showingBar = false;
+            Component text = render(victim, hp, max);
+            if (text.equals(shown)) return;
+            ((TextDisplayMeta) display.getEntityMeta()).setText(text);
+            shown = text;
+        }
+
+        /** Shows the display to whoever sees its mob and does not see it yet, with the passenger link. */
+        private void syncViewers() {
+            if (display.isRemoved() || !victim.getPassengers().contains(display)) return;
+            for (Player viewer : victim.getViewers()) {
+                if (display.isViewer(viewer)) continue;
+                if (!display.addViewer(viewer)) {
+                    display.removeViewer(viewer);
+                    if (!display.addViewer(viewer)) continue;
+                }
+                viewer.sendPacket(new SetPassengersPacket(victim.getEntityId(),
+                        victim.getPassengers().stream().map(Entity::getEntityId).toList()));
             }
         }
 

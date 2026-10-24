@@ -12,7 +12,7 @@ La Stabilité existait mais restait **invisible** : personne ne savait qu'elle �
    - facteur de **charge**, la même que pour les dégâts (barre d'attaque) : sous **50 %** de charge, **aucun Impact** (le spam-clic n'entame jamais la Garde) ; de 50 % à la charge pleine, une montée en courbe (au carré : une frappe à 75 % compte pour ~25 %) ; **×1,5** dans la fenêtre parfaite ; **×1** au-delà ;
    - projectiles et attaques de mobs : l'Impact de l'attaquant, sans facteur ;
    - outils dédiés : *Cercle de Rupture* (onde de choc), *Cercle de Contre-Taille* (riposte).
-3. **Lecture sans barre** (mobs normaux) :
+3. **Lecture dans le comportement**, en plus de la ligne de Garde (point 6) :
    - **50 %** de la Garde entamée : étincelles et un tintement métallique ;
    - **80 %** : le mob **titube**, avec fumée et un grognement sourd ;
    - **100 %** : **garde brisée**, le mob entre en **Brèche**.
@@ -21,10 +21,10 @@ La Stabilité existait mais restait **invisible** : personne ne savait qu'elle �
    - il subit **+30 % de dégâts** de toutes les sources ;
    - le retour est fort : bouclier qui se brise, gerbe de particules, mot flottant **« BRÈCHE »**.
 5. **Récupération** : la Garde remonte (40/s) après **3 s** sans coup. En sortie de Brèche, elle repart à zéro.
-6. **Les boss** (`MobTag.BOSS`, futurs Gardiens de donjon) : là, une **vraie barre de Garde** s'affiche en barre de boss aux joueurs proches. Briser la garde d'un boss est le cœur du combat.
+6. **Une ligne de Garde dans l'étiquette** du mob, entre son nom et ses cœurs : `◆◆◆◆◆◆◇◇◇◇ Garde` en jaune, **cachée tant que la Garde est intacte**, affichée dès qu'elle s'use, et **« BRÈCHE »** pendant la Brèche. C'est la même chose pour les boss. *(2026-10-24 : remplace la barre de boss des `MobTag.BOSS`, qu'on confondait avec une barre de vie ; elle était invisible tant que la Garde était pleine, puis apparaissait.)*
 
 ## Valeurs (`combat.json5` → `garde`)
-`baseImpact` 10 · `minChargeForImpact` 0,5 · `chargeExponent` 2 · `perfectImpactFactor` 1,5 · `sparkRatio` 0,5 · `staggerRatio` 0,8 · `breachMs` 2000 · `breachDamageBonus` 0,3 · `regenDelayMs` 3000 · `regenPerSecond` 40 · `bossBarRadius` 32.
+`baseImpact` 10 · `minChargeForImpact` 0,5 · `chargeExponent` 2 · `perfectImpactFactor` 1,5 · `sparkRatio` 0,5 · `staggerRatio` 0,8 · `breachMs` 2000 · `breachDamageBonus` 0,3 · `regenDelayMs` 3000 · `regenPerSecond` 40.
 
 ## Plus tard (Parking)
 - Impact de base différent selon le type d'arme (dague, épée, masse) quand les armes auront un type.

@@ -55,7 +55,6 @@ import org.example.mmo.combat.mechanic.DodgeService;
 import org.example.mmo.combat.mechanic.RiposteBuff;
 import org.example.mmo.combat.mechanic.SouffleService;
 import org.example.mmo.combat.mechanic.StabilityManager;
-import org.example.mmo.combat.ui.GuardBarService;
 import org.example.mmo.mob.bestiary.GrabService;
 import org.example.mmo.mob.bestiary.SacVorbaceService;
 import org.example.mmo.mob.bestiary.SwarmService;
@@ -116,7 +115,6 @@ public final class GameLifecycle {
         DodgeService.init(gameNode);
         RiposteBuff.init(gameNode);
         StabilityManager.init(gameNode);
-        GuardBarService.init(gameNode);
         GrabService.init(gameNode);
         SacVorbaceService.init(gameNode);
         SwarmService.init(gameNode);

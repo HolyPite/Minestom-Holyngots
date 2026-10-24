@@ -32,11 +32,14 @@ import org.example.mmo.loot.LootRoulette;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobRegistry;
 import org.example.mmo.player.death.PlayerDeathService;
+import org.example.mmo.world.BlockInteractionHintService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -58,6 +61,17 @@ final class DungeonMarkers {
     private DungeonMarkers() {}
 
     static void init(EventNode<Event> gameNode) {
+        // Chests are per run (all runs share coordinates): the hint asks the run, per player.
+        BlockInteractionHintService.addResolver((player, instance, pos) -> {
+            DungeonRun run = DungeonService.runAt(instance);
+            if (run == null) return null;
+            Vec at = new Vec(pos.blockX(), pos.blockY(), pos.blockZ());
+            if (!run.chests.containsKey(at)) return null;
+            Set<UUID> done = run.looted.get(at);
+            return done != null && done.contains(player.getUuid())
+                    ? Component.text("Déjà fouillé", NamedTextColor.GRAY)
+                    : BlockInteractionHintService.hint("Fouiller", "Clic droit");
+        });
         gameNode.addListener(PlayerBlockInteractEvent.class, e -> {
             DungeonRun run = DungeonService.runAt(e.getInstance());
             if (run == null) return;

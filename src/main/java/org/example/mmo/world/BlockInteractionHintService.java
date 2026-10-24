@@ -15,7 +15,9 @@ import net.minestom.server.instance.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 
 public final class BlockInteractionHintService {
@@ -25,6 +27,13 @@ public final class BlockInteractionHintService {
 
     private static final Map<Key, Function<Player, Component>> BY_TYPE     = new HashMap<>();
     private static final Map<BlockVec, Function<Player, Component>> BY_POS = new HashMap<>();
+    private static final List<Resolver> RESOLVERS = new CopyOnWriteArrayList<>();
+
+    /** A hint that depends on the instance too (e.g. per-run dungeon chests): null when it has nothing to say. */
+    @FunctionalInterface
+    public interface Resolver {
+        @Nullable Component hint(Player player, Instance instance, Point pos);
+    }
 
     private BlockInteractionHintService() {}
 
@@ -44,6 +53,11 @@ public final class BlockInteractionHintService {
 
     public static void registerAt(Point pos, Function<Player, Component> hint) {
         BY_POS.put(BlockVec.of(pos), hint);
+    }
+
+    /** Asked before the position and type hints. */
+    public static void addResolver(Resolver resolver) {
+        RESOLVERS.add(resolver);
     }
 
     public static void unregisterAt(Point pos) {
@@ -71,6 +85,14 @@ public final class BlockInteractionHintService {
 
             Point target = raycast(player, instance);
             if (target == null) return;
+
+            for (Resolver resolver : RESOLVERS) {
+                Component hint = resolver.hint(player, instance, target);
+                if (hint != null) {
+                    player.sendActionBar(hint);
+                    return;
+                }
+            }
 
             // Position hint takes priority over type hint
             Function<Player, Component> hintFn = BY_POS.get(BlockVec.of(target));

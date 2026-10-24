@@ -22,9 +22,9 @@ import java.util.function.IntBinaryOperator;
  * Dev tool: sculpts the build world of the first biome, <b>la Caverne</b> ({@code worlds/donjon_caverne}, design
  * §6) — closed cave rooms on a 9-block grid, mineral near the Gueule, living (moss, roots, flesh) deeper, crystalline
  * around the Cœur, lit by invisible light blocks — and declares them as dungeon {@code caverne} in
- * {@code donjons.json5} (its other settings are kept). Also writes the singleplayer datapack ({@link DevWorld}).
- * Run with the server stopped:
- * {@code java -cp build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar org.example.mmo.dungeon.CaverneWorldGenerator}.
+ * {@code donjons.json5} (its other settings are kept). With the argument {@code datapack}, also writes the
+ * singleplayer datapack ({@link DevWorld}). Run with the server stopped:
+ * {@code java -cp build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar org.example.mmo.dungeon.CaverneWorldGenerator [datapack]}.
  *
  * <p>Rules every room follows so the generator can chain them: side doors have their Jigsaw in the floor row
  * {@link #D} (3 wide × 3 high opening above it), at an offset ≡ 4 (mod 9) along the face; vertical doors open a
@@ -173,9 +173,11 @@ public final class CaverneWorldGenerator {
             }
         }
         world.save();
-        Path pack = world.writeDatapack("caverne", recipes.size() + " salles de la Caverne construites autour de 0 64 0.");
-        System.out.println("Datapack pour le solo : " + pack.toAbsolutePath()
-                + " (à copier dans <monde>/datapacks/, puis /reload et /function donjon:caverne)");
+        if (List.of(args).contains("datapack")) {
+            Path pack = world.writeDatapack("caverne", recipes.size() + " salles de la Caverne construites autour de 0 64 0.");
+            System.out.println("Datapack pour le solo : " + pack.toAbsolutePath()
+                    + " (à copier dans <monde>/datapacks/, puis /reload et /function donjon:caverne)");
+        }
 
         String error = DevWorld.declare("caverne", "la Caverne", WORLD, "minecraft:stone", rooms);
         System.out.println(error == null
@@ -293,6 +295,12 @@ public final class CaverneWorldGenerator {
             boolean alongX = f.dz != 0;
             list.add(murRecipe("eboulis_" + side(f), Style.MINERAL, f, alongX));
             list.add(murRecipe("racines_" + side(f), Style.VIVANT, f, alongX));
+        }
+        // Floor and ceiling plugs: under an unused floor hole (door facing up), over an unused ceiling hole.
+        for (Style style : List.of(Style.MINERAL, Style.VIVANT)) {
+            String prefix = style == Style.MINERAL ? "eboulis_" : "racines_";
+            list.add(new R(prefix + "sol", RoomType.MUR, style, 3, 2, 3).up(1, 1));
+            list.add(new R(prefix + "plafond", RoomType.MUR, style, 3, 2, 3).down(1, 1));
         }
         return list;
     }
@@ -1167,8 +1175,13 @@ public final class CaverneWorldGenerator {
                 }
             }
         }
-        // Rough face: a few hollows in the layer facing the door, roots or dripstone hanging in them.
         int[] face = jigsawPos(r, door);
+        if (f.vertical()) {
+            // A floor or ceiling plug: solid, its Jigsaw (air in a run) leaves a small dent in the middle.
+            c.set(face[0], face[1], face[2], jigsaw(f));
+            return c;
+        }
+        // Rough face: a few hollows in the layer facing the door, roots or dripstone hanging in them.
         for (int y = 1; y < r.sy - 1; y++) {
             for (int a = 1; a < 4; a++) {
                 int x = f.dz != 0 ? a : face[0], z = f.dx != 0 ? a : face[2];

@@ -26,5 +26,11 @@ git checkout -b exploration archive/pre-jalon-0
 | Commandes `/npcdialog`, `/npc_interact` | Routes internes des boutons de dialogue PNJ (`run_command`) | Visibles dans l'autocomplétion des joueurs. Les boutons envoient maintenant un clic custom (`DialogAction.Custom` → `PlayerCustomClickEvent`). `/npc_interact` n'était plus appelée nulle part. |
 | `combat/util/CombatTags`, `utils/Explosion/Explosions`, `utils/Tables`, `utils/List` | Des utilitaires | Jamais référencés. |
 
+## La barre de boss de la Garde — tag `archive/garde-barre-boss` (2026-10-24)
+
+| Retiré | Ce que c'était | Pourquoi |
+|---|---|---|
+| `combat/ui/GuardBarService`, `combat.json5 → garde.bossBarRadius` | Une barre de boss « Garde » / « BRÈCHE » pour les mobs `MobTag.BOSS`, montrée aux joueurs à moins de 32 blocs | Confondue avec une barre de vie. La Garde est maintenant une ligne de l'étiquette de chaque mob (`MobHealthBarService`), boss compris. |
+
 ### Reporté (pas supprimé)
 - **XP et niveaux** (`PlayerData.level/experience`, `grantExperience`, `ExperienceReward`, `QuestStep.requiredLevel`) : ils seront **remplacés** par la réputation et les rangs au jalon 3 plutôt que supprimés maintenant, car le verrou de niveau des quêtes deviendra un verrou de rang.

@@ -201,6 +201,7 @@ Glossaire des symboles. **Réutiliser** avant d'en inventer un nouveau ; un symb
 | `─` | Filet séparateur (ligne) | séparation de blocs dans un lore d'item (en `DARK_GRAY`) |
 | `✔` | Validé · sélectionné | onglet/option actif (« ✔ Onglet affiché », en `GREEN`) |
 | `×` | Multiplicateur · quantité | « ×10 », « Acheté 3× », suffixe de combo `×N` |
+| `◆` `◇` | Garde (pleine · entamée) | ligne de Garde de l'étiquette d'un mob, 10 segments en `YELLOW` / `DARK_GRAY` (comme les cœurs `❤` `❣` de la ligne de vie) ; « BRÈCHE » en or gras quand elle casse |
 
 **Règles d'emploi**
 

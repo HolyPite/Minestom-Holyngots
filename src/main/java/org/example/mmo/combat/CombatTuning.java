@@ -91,8 +91,6 @@ public final class CombatTuning {
         public long regenDelayMs = 3_000;
         @Comment("Garde récupérée par seconde après ce délai.")
         public double regenPerSecond = 40.0;
-        @Comment("Distance à laquelle la barre de Garde d'un boss s'affiche (blocs).")
-        public double bossBarRadius = 32.0;
     }
 
     private static volatile CombatTuning current = new CombatTuning();

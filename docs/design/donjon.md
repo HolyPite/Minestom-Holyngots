@@ -226,7 +226,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 
 **Idée pour lui donner du sens sans système en plus** : on construit les salles avec un **dégradé**. Elles sont minérales près de la Gueule, de plus en plus *vivantes* en s'enfonçant (mousse, vrilles, blocs de chair), et cristallines autour du Cœur (améthyste, calcite : les cristaux d'Éther). Le lore est raconté par la construction seule.
 
-**Construite le 2026-10-24** par un générateur (`CaverneWorldGenerator`, voir CLAUDE.md) : 42 pièces dans `worlds/donjon_caverne`, déclarées comme donjon `caverne`, et le même monde en datapack pour le solo (`/function donjon:caverne`). Quatre styles de roche : **minéral** (pierre, tuf, stalactites, toiles), **vivant** (mousse, racines, lianes à baies lumineuses, azalées), **cristal** (calcite, améthyste et ses pousses) et **chair** (verrues, champilampes, vrilles pleureuses). La lumière vient de blocs de lumière invisibles.
+**Construite le 2026-10-24** par un générateur (`CaverneWorldGenerator`, voir CLAUDE.md) : 46 pièces dans `worlds/donjon_caverne`, déclarées comme donjon `caverne`, et le même monde en datapack pour le solo (`/function donjon:caverne`). Quatre styles de roche : **minéral** (pierre, tuf, stalactites, toiles), **vivant** (mousse, racines, lianes à baies lumineuses, azalées), **cristal** (calcite, améthyste et ses pousses) et **chair** (verrues, champilampes, vrilles pleureuses). La lumière vient de blocs de lumière invisibles.
 
 | Pièces | Ce qu'elles ont de particulier |
 |---|---|
@@ -237,7 +237,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 | 2 puits | Racines, et un puits de cristal de 22 blocs |
 | 2 escaliers | Un **escalier en colimaçon** en demi-marches autour d'un puits ouvert, un palier, puis une échelle par le trou du plafond |
 | Cuve, Estomac, Cœur | La Cuve et sa fosse de mucus ; l'Estomac tout en chair, avec ses pièges ; le Cœur, une géode géante avec un **cœur de chair** à moitié enfoncé dans le mur du fond |
-| 8 `MUR` | Éboulis ou racines, un par côté |
+| 12 `MUR` | Éboulis ou racines, un par côté, plus un bouchon de **sol** (sous une trappe inutile) et un de **plafond** (au-dessus d'un trou du plafond inutile) dans chaque style *(ajoutés le 2026-10-24 : avant, ces trous étaient bouchés d'une plaque de pierre)* |
 
 Les règles qui permettent de les enchaîner : les portes de côté sont toutes dans la même rangée du sol, avec une ouverture de 3×3, et calées sur la grille de 9. Un trou dans le sol a une échelle sur son bord ouest, dans la même colonne que l'échelle de l'escalier du dessous : on remonte d'un escalier sans sauter. Le tour de chaque salle est plein, sauf les ouvertures : une porte inutile est murée proprement. Testé hors du jeu : 200 donjons (50 graines par taille), sans échec ni chevauchement, avec des boucles.
 

@@ -309,6 +309,30 @@
           "type": "MUR",
           "corner1": "71 63 105",
           "corner2": "75 70 111"
+        },
+        {
+          "name": "eboulis_sol",
+          "type": "MUR",
+          "corner1": "80 63 105",
+          "corner2": "84 66 109"
+        },
+        {
+          "name": "eboulis_plafond",
+          "type": "MUR",
+          "corner1": "89 63 105",
+          "corner2": "93 66 109"
+        },
+        {
+          "name": "racines_sol",
+          "type": "MUR",
+          "corner1": "98 63 105",
+          "corner2": "102 66 109"
+        },
+        {
+          "name": "racines_plafond",
+          "type": "MUR",
+          "corner1": "107 63 105",
+          "corner2": "111 66 109"
         }
       ],
       // Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.
