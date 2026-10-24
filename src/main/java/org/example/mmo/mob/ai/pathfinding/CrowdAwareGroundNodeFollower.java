@@ -1,6 +1,8 @@
 package org.example.mmo.mob.ai.pathfinding;
 
+import net.minestom.server.collision.BoundingBox;
 import net.minestom.server.collision.CollisionUtils;
+import net.minestom.server.collision.PhysicsResult;
 import net.minestom.server.coordinate.Point;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
@@ -75,10 +77,40 @@ public final class CrowdAwareGroundNodeFollower extends GroundNodeFollower {
         final float yaw = PositionUtils.getLookYaw(dxLook, dzLook);
         final float pitch = PositionUtils.getLookPitch(dxLook, dyLook, dzLook);
 
-        final var physicsResult = CollisionUtils.handlePhysics(entity, new Vec(speedX, 0, speedZ));
-        entity.refreshPosition(physicsResult.newPosition().asPos().withView(yaw, pitch));
-        // Swimming against a bank: hop out of the water.
-        if ((physicsResult.collisionX() || physicsResult.collisionZ()) && WaterMovement.swimming(entity)) WaterMovement.hop(entity);
+        final Vec move = new Vec(speedX, 0, speedZ);
+        final PhysicsResult physicsResult = CollisionUtils.handlePhysics(entity, move);
+        Pos next = physicsResult.newPosition().asPos();
+        if (physicsResult.collisionX() || physicsResult.collisionZ()) {
+            if (WaterMovement.swimming(entity)) WaterMovement.hop(entity); // against a bank: hop out of the water
+            else {
+                Pos stepped = stepUp(position, move);
+                if (stepped != null && flatDistanceSq(stepped, position) > flatDistanceSq(next, position) + 1e-6) next = stepped;
+            }
+        }
+        entity.refreshPosition(next.withView(yaw, pitch));
+    }
+
+    /**
+     * Minestom has no step height: a mob walking into a carpet edge (1/16 of a block) stops dead.
+     * Like vanilla: lift by up to {@link FirePermissiveGroundNodeGenerator#STEP}, move, settle back down.
+     */
+    private Pos stepUp(Pos position, Vec move) {
+        final Instance instance = entity.getInstance();
+        if (instance == null) return null;
+        final BoundingBox box = entity.getBoundingBox();
+        final PhysicsResult up = CollisionUtils.handlePhysics(instance, box, position,
+                new Vec(0, FirePermissiveGroundNodeGenerator.STEP, 0), null, false);
+        final double lifted = up.newPosition().y() - position.y();
+        if (lifted < 1e-3) return null;
+        final PhysicsResult along = CollisionUtils.handlePhysics(instance, box, up.newPosition().asPos(), move, null, false);
+        final PhysicsResult down = CollisionUtils.handlePhysics(instance, box, along.newPosition().asPos(),
+                new Vec(0, -lifted, 0), null, false);
+        return down.newPosition().asPos();
+    }
+
+    private static double flatDistanceSq(Pos a, Pos b) {
+        final double dx = a.x() - b.x(), dz = a.z() - b.z();
+        return dx * dx + dz * dz;
     }
 
     @Override

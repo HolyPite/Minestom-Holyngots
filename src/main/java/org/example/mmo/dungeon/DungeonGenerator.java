@@ -2,6 +2,7 @@ package org.example.mmo.dungeon;
 
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.instance.block.Block;
+import net.minestom.server.instance.block.BlockFace;
 import org.example.mmo.dungeon.DungeonTuning.Box;
 import org.example.mmo.dungeon.DungeonTuning.Range;
 import org.example.mmo.dungeon.DungeonTuning.RoomType;
@@ -347,7 +348,11 @@ final class DungeonGenerator {
             return false;
         }
 
-        /** Fills the opening around a door with the wall block, in the plane of the room's face. */
+        /**
+         * Fills the opening around a door, in the plane of the room's face (no room for a MUR: a neighbour is right
+         * behind). Each cell copies the nearest plain rock of the face around the opening, so the patch blends into
+         * the wall; the wall block only when there is none.
+         */
         void fill(Placed p, int d) {
             Door door = p.template.doors().get(d);
             Facing f = door.facing();
@@ -355,17 +360,35 @@ final class DungeonGenerator {
             RoomTemplate t = p.template;
             ArrayDeque<Vec> queue = new ArrayDeque<>();
             Set<Vec> seen = new HashSet<>();
+            List<Vec> open = new ArrayList<>();
+            List<Vec> rock = new ArrayList<>();
             queue.add(start);
             seen.add(start);
             while (!queue.isEmpty() && seen.size() <= FILL_LIMIT) {
                 Vec c = queue.poll();
-                if (t.solidAt(c.blockX(), c.blockY(), c.blockZ())) continue;
-                fills.put(c.add(p.at), wall);
+                if (t.solidAt(c.blockX(), c.blockY(), c.blockZ())) {
+                    if (plainRock(t.snapshot().get(c.blockX(), c.blockY(), c.blockZ()))) rock.add(c);
+                    continue;
+                }
+                open.add(c);
                 for (Vec n : planeNeighbours(c, f)) {
                     if (n.blockX() < 0 || n.blockY() < 0 || n.blockZ() < 0
                             || n.blockX() >= t.sizeX() || n.blockY() >= t.sizeY() || n.blockZ() >= t.sizeZ()) continue;
                     if (seen.add(n)) queue.add(n);
                 }
+            }
+            for (Vec c : open) {
+                Block block = wall;
+                double best = Double.MAX_VALUE;
+                for (Vec k : rock) {
+                    // Ties broken by a hash of both cells: a speckle, not stripes; deterministic.
+                    double dist = k.distanceSquared(c) + ((k.hashCode() * 31 + c.hashCode()) & 0xff) / 1024.0;
+                    if (dist < best) {
+                        best = dist;
+                        block = t.snapshot().get(k.blockX(), k.blockY(), k.blockZ());
+                    }
+                }
+                fills.put(c.add(p.at), block);
             }
         }
 
@@ -390,6 +413,11 @@ final class DungeonGenerator {
         <T> void shuffle(List<T> list) {
             java.util.Collections.shuffle(list, r);
         }
+    }
+
+    /** A full rock block worth copying: solid, no state (no stairs, slabs, logs), no block entity. */
+    private static boolean plainRock(Block b) {
+        return b.solid() && !b.liquid() && b.properties().isEmpty() && !b.hasNbt() && b.registry().collisionShape().isFaceFull(BlockFace.TOP);
     }
 
     private static List<Vec> planeNeighbours(Vec c, Facing f) {

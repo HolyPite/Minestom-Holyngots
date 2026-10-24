@@ -110,7 +110,7 @@ public final class MobSpawnService {
     private void applyAi(MobArchetype archetype, LivingEntity entity) {
         if (entity instanceof EntityCreature creature) {
             creature.getNavigator().setNodeFollower(() -> new CrowdAwareGroundNodeFollower(creature));
-            creature.getNavigator().setNodeGenerator(FirePermissiveGroundNodeGenerator::new);
+            creature.getNavigator().setNodeGenerator(() -> new FirePermissiveGroundNodeGenerator(archetype.water()));
         }
         archetype.aiFactory().ifPresent(factory -> {
             if (!(entity instanceof EntityAI aiEntity)) {

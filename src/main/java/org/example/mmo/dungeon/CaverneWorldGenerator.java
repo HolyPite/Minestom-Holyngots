@@ -45,8 +45,11 @@ public final class CaverneWorldGenerator {
     /** Side door: {@code a} = position along the face, {@code b} = floor row. Vertical door: {@code a} = x, {@code b} = z. */
     private record DoorSpec(Facing facing, int a, int b) {}
 
-    /** CENTRE / MUR / FOND: a standing sign on the floor; PAROI: a wall sign high on a wall (a Bulbe Aigre). */
-    private enum Where { CENTRE, MUR, FOND, PAROI }
+    /**
+     * CENTRE / MUR / FOND: a standing sign on the floor; PASSAGE: on the way between two doors, away from them and
+     * from the arrival (a Claqueur: off the path, nobody steps on it); PAROI: a wall sign high on a wall (a Bulbe Aigre).
+     */
+    private enum Where { CENTRE, MUR, FOND, PASSAGE, PAROI }
 
     private record SignSpec(Where where, List<String> lines) {}
 
@@ -197,6 +200,7 @@ public final class CaverneWorldGenerator {
         // --- La Gueule: a wide mineral mouth, teeth of dripstone all around, a guild camp by the wall.
         list.add(new R("gueule", RoomType.GUEULE, Style.MINERAL, 18, 12, 18).s(13).e(4).w(13).headroom(5)
                 .sign(Where.MUR, "Ici, la roche", "respire.", "", "— la Guilde")
+                .sign(Where.PASSAGE, "[piege]", "claqueur")
                 .dress(c -> teeth(c))
                 .dress(c -> camp(c)));
 
@@ -204,7 +208,7 @@ public final class CaverneWorldGenerator {
         list.add(new R("couloir_galets", RoomType.COULOIR, Style.MINERAL, 7, 9, 9).n(3).s(3).walls(1));
         list.add(new R("couloir_racines", RoomType.COULOIR, Style.VIVANT, 7, 9, 18).n(3).s(3).walls(1)
                 .sign(Where.CENTRE, "[mob]", "rampant 1-2")
-                .sign(Where.MUR, "[piege]", "claqueur"));
+                .sign(Where.PASSAGE, "[piege]", "claqueur"));
         list.add(new R("couloir_ardoise", RoomType.COULOIR, Style.MINERAL, 9, 9, 7).w(3).e(3).walls(1));
         list.add(new R("couloir_geode", RoomType.COULOIR, Style.CRISTAL, 18, 9, 7).w(3).e(3).walls(1));
         list.add(new R("coude_nord_est", RoomType.COULOIR, Style.MINERAL, 9, 9, 9).n(4).e(4).walls(1));
@@ -250,7 +254,7 @@ public final class CaverneWorldGenerator {
                 .shape(c -> mounds(c, 5))
                 .dress(c -> rim(c, 4, 13))
                 .sign(Where.CENTRE, "[mob]", "sac_vorbace 1")
-                .sign(Where.MUR, "[piege]", "claqueur"));
+                .sign(Where.PASSAGE, "[piege]", "claqueur"));
         list.add(new R("salle_chute", RoomType.SALLE, Style.CRISTAL, 18, 13, 18).e(4).n(13).up(13, 13).headroom(5)
                 .shape(c -> pool(c, 13, 13, 2.6))
                 .sign(Where.CENTRE, "[mob]", "rampant 3"));
@@ -290,7 +294,7 @@ public final class CaverneWorldGenerator {
                 .sign(Where.PAROI, "[piege]", "bulbe")
                 .sign(Where.PAROI, "[piege]", "bulbe")
                 .sign(Where.CENTRE, "[piege]", "claqueur")
-                .sign(Where.FOND, "[piege]", "claqueur"));
+                .sign(Where.PASSAGE, "[piege]", "claqueur"));
         list.add(new R("coeur", RoomType.COEUR, Style.CRISTAL, 27, 17, 27).s(13).walls(3).headroom(6).flat()
                 .shape(c -> pillars(c, 4, 29))
                 .dress(c -> heart(c))
@@ -822,6 +826,8 @@ public final class CaverneWorldGenerator {
                             case CENTRE -> Math.hypot(x - cx, z - cz) + noise + (c.onPath(x, z) ? 1.5 : 0);
                             case MUR -> c.wallDistance(x, y, z) == 1 && !c.onPath(x, z) && doorDist > 3 ? noise - doorDist * 0.3 : Double.MAX_VALUE;
                             case FOND -> !c.onPath(x, z) && c.wallDistance(x, y, z) <= 2 ? noise - doorDist : Double.MAX_VALUE;
+                            case PASSAGE -> c.onPath(x, z) && doorDist > 3 && Math.hypot(x - cx, z - cz) > 3
+                                    ? noise - Math.min(doorDist, 6) * 0.3 : Double.MAX_VALUE;
                             case PAROI -> Math.hypot(x - cx, z - cz) * 0.3 + noise * 3;
                         };
                         if (score < bestScore) {

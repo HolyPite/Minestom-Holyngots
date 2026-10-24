@@ -28,6 +28,8 @@
 - [ ] **Équilibrage des raretés et des quantités** sur une vraie partie longue (vague 15 à 25) : chance par palier (`luckGrowthPerTier`), argent, quantités de munitions et de matériaux.
 
 ## Donjon (`design/donjon.md`)
+- [ ] **Les Claqueurs sur le chemin** (placement `PASSAGE`) : celui de la Gueule (vers la porte ouest), du couloir des racines, de la salle de l'éboulement et de l'Estomac se marchent dessus sans les chercher.
+- [ ] **Les bouchons en roche** : une porte qu'aucun MUR ne peut boucher (salle voisine collée) est murée avec la roche de la paroi autour, plus de plaque de pierre unie.
 - [ ] **La victoire** (tuer le Gardien du Cœur) : titre, les Rampants/Slimes « repete » s'arrêtent, roulette du butin du Cœur (`caverne_coeur`, palier = taille), colonne de lumière « Sortie » qui fait sortir, rappels 60/30/10 s puis renvoi dehors ; à deux : chacun son tirage, celui qui est mort le reçoit à sa réapparition.
 - [ ] **Le Claqueur** : la poussière qui le trahit, la morsure (crocs, dégâts), l'immobilisation et l'esquive qui libère, le réarmement 10 s après ; les monstres passent dessus sans rien déclencher.
 - [ ] **Le Bulbe Aigre** : bloc de miel sur le mur, gonflement quand on approche, nuage acide (dégâts, durée), le frapper le fait éclater, les monstres immunisés.
@@ -56,6 +58,8 @@
 - [ ] **Souffle et esquive** (`combat.json5`) : coûts, régénération, épuisement, esquive parfaite.
 - [ ] **Garde et Brèche** (`combat.json5 → garde`) : la ligne `◆◇ Garde` de l'étiquette (cachée tant qu'elle est intacte, « BRÈCHE » quand elle casse, boss compris), durée de la Brèche.
 - [ ] **Les monstres flottent** : une Grégane dans le lac ou un bassin de la Caverne remonte, nage vers toi et ressort sur la berge ; le Gardien (`COULE`) marche au fond.
+  - *2026-10-25 :* ils flottaient mais s'agitaient sur place sans avancer (le chemin passait par le fond, d'où la berge est inaccessible, et l'eau était refusée par le pathfinder). Le chemin passe maintenant en surface. À revérifier.
+- [ ] **Les tapis de mousse** (et neige fine, plantes) : les monstres marchent dessus et les traversent, au lieu de s'arrêter au bord.
 - [ ] **L'étiquette suit son monstre** : s'éloigner d'un monstre jusqu'à ne plus le voir, puis revenir (aussi à deux joueurs, l'un arrivant après l'autre) — le nom et les cœurs restent au-dessus de lui.
 - [ ] **Les 3 Cercles du Souffle** : Pas-de-Vent, Contre-Taille, Rupture.
 - [ ] **Le bestiaire v1** (`bestiaire.json5`) : Grégane (meute, agrippement), Sac-Vorbace (charge, point faible, fuite), Rampant (essaim).
