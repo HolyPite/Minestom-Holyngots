@@ -64,6 +64,7 @@ public final class MobArchetype {
     private final DamageType meleeDamageType;
     private final DamageElement meleeElement;
     private final BiConsumer<LivingEntity, LivingEntity> onMeleeHit;
+    private final WaterMovement water;
 
     private MobArchetype(Builder builder) {
         this.id = builder.id;
@@ -83,6 +84,7 @@ public final class MobArchetype {
         this.meleeDamageType = builder.meleeDamageType;
         this.meleeElement = builder.meleeElement;
         this.onMeleeHit = builder.onMeleeHit;
+        this.water = builder.water;
     }
 
     public String id() {
@@ -121,6 +123,11 @@ public final class MobArchetype {
 
     public DamageElement meleeElement() {
         return meleeElement;
+    }
+
+    /** What the mob does in water (default {@link WaterMovement#FLOTTE}). */
+    public WaterMovement water() {
+        return water;
     }
 
     /** Called after one of this mob's basic melee hits lands: (attacker, victim). */
@@ -200,6 +207,7 @@ public final class MobArchetype {
         private DamageType meleeDamageType = DamageType.PHYSICAL;
         private DamageElement meleeElement = DamageElement.NEUTRAL;
         private BiConsumer<LivingEntity, LivingEntity> onMeleeHit;
+        private WaterMovement water = WaterMovement.FLOTTE;
 
         private Builder(String id, String name, EntityType entityType) {
             this.name = Objects.requireNonNull(name, "name");
@@ -290,6 +298,12 @@ public final class MobArchetype {
         public Builder meleeDamage(DamageType type, DamageElement element) {
             this.meleeDamageType = type;
             this.meleeElement = element;
+            return this;
+        }
+
+        /** What the mob does in water: {@link WaterMovement#FLOTTE} (default) or {@link WaterMovement#COULE}. */
+        public Builder water(WaterMovement movement) {
+            this.water = movement;
             return this;
         }
 

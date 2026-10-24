@@ -51,6 +51,7 @@
 ## Combat — à régler dans l'arène
 - [ ] **Souffle et esquive** (`combat.json5`) : coûts, régénération, épuisement, esquive parfaite.
 - [ ] **Garde et Brèche** (`combat.json5 → garde`) : la ligne `◆◇ Garde` de l'étiquette (cachée tant qu'elle est intacte, « BRÈCHE » quand elle casse, boss compris), durée de la Brèche.
+- [ ] **Les monstres flottent** : une Grégane dans le lac ou un bassin de la Caverne remonte, nage vers toi et ressort sur la berge ; le Gardien (`COULE`) marche au fond.
 - [ ] **L'étiquette suit son monstre** : s'éloigner d'un monstre jusqu'à ne plus le voir, puis revenir (aussi à deux joueurs, l'un arrivant après l'autre) — le nom et les cœurs restent au-dessus de lui.
 - [ ] **Les 3 Cercles du Souffle** : Pas-de-Vent, Contre-Taille, Rupture.
 - [ ] **Le bestiaire v1** (`bestiaire.json5`) : Grégane (meute, agrippement), Sac-Vorbace (charge, point faible, fuite), Rampant (essaim).

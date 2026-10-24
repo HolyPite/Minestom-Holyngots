@@ -298,6 +298,7 @@ public final class MyMob {
 | Lifecycle hooks | `.onSpawn(Consumer<LivingEntity>)`, `.onDamaged(BiConsumer<LivingEntity,Damage>)`, `.onDeath(BiConsumer<LivingEntity,Entity>)`, `.onMeleeHit(BiConsumer<mob,victim>)` (after each landed basic melee hit) |
 | Config-driven | `.tunedStats(Supplier<Map<StatType,Double>>)` (merged over `.stat`, read at each spawn via `resolvedStats()`), `.movementSpeed(DoubleSupplier)` — use them with a config POJO (e.g. `BestiaryTuning`) so `/reloadconfig` affects new spawns |
 | Melee damage | `.meleeDamage(DamageType, DamageElement)` — type of the basic melee hit (default PHYSICAL/NEUTRAL), read by `CombatListener` |
+| Water | `.water(WaterMovement)` — `FLOTTE` (default: rises to the surface and bobs, hops out onto a bank) or `COULE` (walks the bottom; `sunken_guardian`). Minestom has no fluid physics: `WaterMovement.tick` (from `MobAiService`'s tick) pushes floating mobs up while their feet are in water; `CrowdAwareGroundNodeFollower` hops when swimming against a bank or towards a higher path point, and counts a path point on the bottom as reached from the surface above it |
 | One-shot reaction | `.onLowHealth(ratio, Consumer<LivingEntity>)` — fires once at HP threshold |
 | Escape hatches | `.behaviour(Function<LivingEntity, MobBehaviour>)`, `.entityFactory(MobEntityFactory)` |
 | Terminal | `.build()` — returns archetype; `.register()` — build + register |

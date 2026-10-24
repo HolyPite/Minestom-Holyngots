@@ -6,6 +6,7 @@ import org.example.mmo.item.datas.StatType;
 import org.example.mmo.item.skill.SkillTrigger;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobTag;
+import org.example.mmo.mob.WaterMovement;
 import org.example.mmo.mob.ai.MobAi;
 import org.example.mmo.mob.loot.loots.SunkenGuardianLoot;
 import org.example.mmo.mob.loot.loots.SunkenGuardianQuestLoot;
@@ -16,6 +17,7 @@ import java.time.Duration;
 public final class SunkenGuardianMob {
 
     public static final MobArchetype ARCHETYPE = MobArchetype.builder("sunken_guardian", "Gardien des ruines", EntityType.DROWNED)
+            .water(WaterMovement.COULE)
             .stat(StatType.HEALTH, 60)
             .stat(StatType.ARMOR, 18)
             .stat(StatType.ATTACK, 18)

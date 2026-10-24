@@ -45,6 +45,7 @@ public final class MobAiService {
             if (instance == null) {
                 return;
             }
+            WaterMovement.tick(event.getEntity(), instance.archetype());
             long tick = event.getEntity().getAliveTicks();
             invoke(instance.behaviours(), behaviour -> behaviour.onTick(instance, tick));
         });

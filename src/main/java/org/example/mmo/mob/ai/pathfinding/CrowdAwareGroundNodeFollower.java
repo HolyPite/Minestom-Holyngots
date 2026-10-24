@@ -10,6 +10,7 @@ import net.minestom.server.entity.pathfinding.followers.GroundNodeFollower;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.utils.position.PositionUtils;
 import org.example.mmo.mob.MobMetadataKeys;
+import org.example.mmo.mob.WaterMovement;
 
 /**
  * Ground node follower that adds boid-style separation against other mobs on top of the
@@ -76,6 +77,24 @@ public final class CrowdAwareGroundNodeFollower extends GroundNodeFollower {
 
         final var physicsResult = CollisionUtils.handlePhysics(entity, new Vec(speedX, 0, speedZ));
         entity.refreshPosition(physicsResult.newPosition().asPos().withView(yaw, pitch));
+        // Swimming against a bank: hop out of the water.
+        if ((physicsResult.collisionX() || physicsResult.collisionZ()) && WaterMovement.swimming(entity)) WaterMovement.hop(entity);
+    }
+
+    @Override
+    public void jump(Point point, Point target) {
+        if (WaterMovement.swimming(entity)) WaterMovement.hop(entity);
+        else super.jump(point, target);
+    }
+
+    /** A swimming mob floats above path points laid on the bottom: same column is enough. */
+    @Override
+    public boolean isAtPoint(Point point) {
+        if (WaterMovement.swimming(entity)) {
+            Pos p = entity.getPosition();
+            return p.blockX() == point.blockX() && p.blockZ() == point.blockZ() && Math.abs(p.y() - point.y()) < 3;
+        }
+        return super.isAtPoint(point);
     }
 
     private Vec computeSeparation(Pos position) {
