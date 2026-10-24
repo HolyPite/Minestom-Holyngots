@@ -75,7 +75,8 @@ final class DungeonGenerator {
     }
 
     private static final int MIN_Y = -60, MAX_Y = 300, FILL_LIMIT = 512;
-    private static final Set<RoomType> PATH_TYPES = Set.of(RoomType.COULOIR, RoomType.PUITS, RoomType.ESCALIER, RoomType.CARREFOUR, RoomType.SALLE);
+    // A list, not Set.of: its iteration order changes from one JVM to the next, and a seed must give the same run after a restart.
+    private static final List<RoomType> PATH_TYPES = List.of(RoomType.COULOIR, RoomType.PUITS, RoomType.ESCALIER, RoomType.CARREFOUR, RoomType.SALLE);
     private static final Map<RoomType, Integer> MAX_PER_RUN = Map.of(RoomType.GUEULE, 1, RoomType.COEUR, 1, RoomType.CUVE, 1, RoomType.ESTOMAC, 1);
 
     private final List<RoomTemplate> templates;
@@ -162,7 +163,7 @@ final class DungeonGenerator {
                 List<RoomType> types = last ? (end != null ? List.of(end) : List.of(RoomType.SALLE)) : pathTypes(current);
                 List<Placed> from = current == null ? starts : List.of(current);
                 Placed next = attach(from, types, Role.BRANCH);
-                if (next == null && last) next = attach(from, PATH_TYPES.stream().toList(), Role.BRANCH);
+                if (next == null && last) next = attach(from, PATH_TYPES, Role.BRANCH);
                 if (next == null) return current != null;
                 current = next;
             }

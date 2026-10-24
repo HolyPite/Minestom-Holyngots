@@ -51,7 +51,7 @@ playerdata/
 # subsequent edits during playtests should not pollute git status)
 worlds/**/region/*.mca
 # Datapack written by TestWorldGenerator (rebuilt each run)
-worlds/donjon_test/datapacks/
+worlds/*/datapacks/
 
 ### Server config ###
 # Who is admin is per deployment; tuning files (combat.json, ...) are versioned.

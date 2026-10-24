@@ -9,7 +9,7 @@
 - **de l'équipement varié** : plus d'armes, d'armures et de Cercles par rareté (aujourd'hui, des objets d'essai comblent les raretés vides). Sans ça, le butin et les builds ne se testent qu'à moitié.
 
 ## Jalon 1 — critère de fin
-- [ ] **Le datapack du donjon d'essai en solo** (`worlds/donjon_test/datapacks/donjon_test` → `<monde>/datapacks/`, `/reload`, `/function donjon:test`) : le pack est accepté par la version solo, les 21 salles apparaissent avec leurs Jigsaw et le texte des panneaux.
+- [x] **Le datapack du donjon d'essai en solo** (`worlds/donjon_test/datapacks/donjon_test` → `<monde>/datapacks/`, `/reload`, `/function donjon:test`) : le pack est accepté par la version solo, les 21 salles apparaissent avec leurs Jigsaw et le texte des panneaux.
 - [ ] **10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer** (`plan/vision-et-roadmap.md` §6). *Reporté : on avance au jalon 2 en attendant.*
 
 ## Arène (`design/arene.md`)
@@ -28,6 +28,10 @@
 - [ ] **Équilibrage des raretés et des quantités** sur une vraie partie longue (vague 15 à 25) : chance par palier (`luckGrowthPerTier`), argent, quantités de munitions et de matériaux.
 
 ## Donjon (`design/donjon.md`)
+- [ ] **La Caverne en jeu** (`/donjon entrer caverne PETIT|MOYEN|GRAND|GEANT`) : la lumière des blocs de lumière (assez claire ? trop ?), les portes raccordées sans marche ni trou, l'escalier en colimaçon dans les deux sens (demi-marches, palier, échelle par le trou du plafond jusqu'à l'échelle de la trappe au-dessus), les trappes et leur échelle, les bassins sous les trous du plafond, les pentes en demi-marches, les murs `MUR` devant les portes inutiles, l'arrivée au centre de la Gueule.
+- [ ] **La Caverne, monstres et coffres** : les Grégane, Rampants et Sac-Vorbace des panneaux trouvent de la place pour apparaître (mousse, racines) ; les coffres des caches et du lac ; la Cuve (Poche + Slimes) ; le Gardien du Cœur devant le cœur de chair.
+- [ ] **La Caverne en solo** : `/function donjon:caverne` construit les 42 salles en 2 étapes ; les arbres d'azalée ne perdent pas leurs feuilles, le gravier ne tombe pas, l'eau ne coule pas hors des bassins.
+- [ ] **Même graine après un redémarrage** : un run noté (graine + taille) redonne le même donjon une fois le serveur relancé.
 - [ ] **Un run avec une vraie Gueule** construite en solo, copiée dans `worlds/donjon_caverne/` et déclarée dans `donjons.json5` : blocs, panneaux et coffres copiés, Jigsaw remplacés, point d'arrivée correct.
 - [ ] **Mort en groupe** : un joueur tombe et revient à la Gueule ; tout le groupe à terre = tout le monde ressort (`groupWipe` = `ECHEC`).
 - [ ] **`/donjon rejoindre`** à deux, puis fermeture du run 30 s après le départ du dernier.

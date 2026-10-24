@@ -52,8 +52,265 @@
       "world": "donjon_caverne",
       // Bloc qui remplace les Jigsaw de côté et mure les portes inutilisées quand aucune salle MUR ne rentre.
       "wallBlock": "minecraft:stone",
+
       // Les salles du donjon, par exemple { "name": "entree", "type": "GUEULE", "corner1": "10 70 10", "corner2": "30 80 30" } (coins de la boîte, marge d'un bloc comprise). Sans GUEULE déclarée, une salle d'essai est générée.
-      "rooms": [],
+      "rooms": [
+        {
+          // Nom de la salle (unique dans le donjon).
+          "name": "gueule",
+          // Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (passage vertical qu'on peut remonter : seul passage vertical permis sur une branche ; sa porte du haut peut mener aux étages au-dessus), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
+          "type": "GUEULE",
+          // Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc "x y z" (F3). La couche extérieure est ignorée.
+          "corner1": "0 63 0",
+          "corner2": "19 76 19"
+        },
+        {
+          "name": "couloir_galets",
+          "type": "COULOIR",
+          "corner1": "24 63 0",
+          "corner2": "32 73 10"
+        },
+        {
+          "name": "couloir_racines",
+          "type": "COULOIR",
+          "corner1": "37 63 0",
+          "corner2": "45 73 19"
+        },
+        {
+          "name": "couloir_ardoise",
+          "type": "COULOIR",
+          "corner1": "50 63 0",
+          "corner2": "60 73 8"
+        },
+        {
+          "name": "couloir_geode",
+          "type": "COULOIR",
+          "corner1": "65 63 0",
+          "corner2": "84 73 8"
+        },
+        {
+          "name": "coude_nord_est",
+          "type": "COULOIR",
+          "corner1": "89 63 0",
+          "corner2": "99 73 10"
+        },
+        {
+          "name": "coude_sud_ouest",
+          "type": "COULOIR",
+          "corner1": "104 63 0",
+          "corner2": "114 73 10"
+        },
+        {
+          "name": "coude_nord_ouest",
+          "type": "COULOIR",
+          "corner1": "119 63 0",
+          "corner2": "129 73 10"
+        },
+        {
+          "name": "coude_sud_est",
+          "type": "COULOIR",
+          "corner1": "134 63 0",
+          "corner2": "144 73 10"
+        },
+        {
+          "name": "pente_nord_sud",
+          "type": "COULOIR",
+          "corner1": "149 63 0",
+          "corner2": "157 77 19"
+        },
+        {
+          "name": "pente_ouest_est",
+          "type": "COULOIR",
+          "corner1": "0 63 24",
+          "corner2": "19 77 32"
+        },
+        {
+          "name": "carrefour_piliers",
+          "type": "CARREFOUR",
+          "corner1": "24 63 24",
+          "corner2": "43 75 43"
+        },
+        {
+          "name": "carrefour_racines",
+          "type": "CARREFOUR",
+          "corner1": "48 63 24",
+          "corner2": "67 75 43"
+        },
+        {
+          "name": "carrefour_etroit",
+          "type": "CARREFOUR",
+          "corner1": "72 63 24",
+          "corner2": "82 73 34"
+        },
+        {
+          "name": "salle_stalagmites",
+          "type": "SALLE",
+          "corner1": "87 63 24",
+          "corner2": "106 77 43"
+        },
+        {
+          "name": "salle_lac",
+          "type": "SALLE",
+          "corner1": "111 63 24",
+          "corner2": "139 78 43"
+        },
+        {
+          "name": "salle_mousse",
+          "type": "SALLE",
+          "corner1": "144 63 24",
+          "corner2": "163 76 43"
+        },
+        {
+          "name": "salle_racines",
+          "type": "SALLE",
+          "corner1": "0 63 48",
+          "corner2": "19 76 67"
+        },
+        {
+          "name": "salle_essaim",
+          "type": "SALLE",
+          "corner1": "24 63 48",
+          "corner2": "43 73 58"
+        },
+        {
+          "name": "salle_gouffre",
+          "type": "SALLE",
+          "corner1": "48 63 48",
+          "corner2": "67 76 67"
+        },
+        {
+          "name": "salle_eboulement",
+          "type": "SALLE",
+          "corner1": "72 63 48",
+          "corner2": "91 75 67"
+        },
+        {
+          "name": "salle_chute",
+          "type": "SALLE",
+          "corner1": "96 63 48",
+          "corner2": "115 77 67"
+        },
+        {
+          "name": "salle_haute",
+          "type": "SALLE",
+          "corner1": "120 63 48",
+          "corner2": "139 80 67"
+        },
+        {
+          "name": "cache_nord",
+          "type": "SALLE",
+          "corner1": "144 63 48",
+          "corner2": "154 72 58"
+        },
+        {
+          "name": "cache_sud",
+          "type": "SALLE",
+          "corner1": "0 63 72",
+          "corner2": "10 72 82"
+        },
+        {
+          "name": "cache_est",
+          "type": "SALLE",
+          "corner1": "15 63 72",
+          "corner2": "25 72 82"
+        },
+        {
+          "name": "cache_ouest",
+          "type": "SALLE",
+          "corner1": "30 63 72",
+          "corner2": "40 72 82"
+        },
+        {
+          "name": "puits_racines",
+          "type": "PUITS",
+          "corner1": "45 63 72",
+          "corner2": "53 80 80"
+        },
+        {
+          "name": "puits_cristal",
+          "type": "PUITS",
+          "corner1": "58 63 72",
+          "corner2": "66 86 80"
+        },
+        {
+          "name": "escalier_taille",
+          "type": "ESCALIER",
+          "corner1": "71 63 72",
+          "corner2": "81 80 82"
+        },
+        {
+          "name": "escalier_moussu",
+          "type": "ESCALIER",
+          "corner1": "86 63 72",
+          "corner2": "96 80 82"
+        },
+        {
+          "name": "cuve",
+          "type": "CUVE",
+          "corner1": "101 63 72",
+          "corner2": "120 75 91"
+        },
+        {
+          "name": "estomac",
+          "type": "ESTOMAC",
+          "corner1": "125 63 72",
+          "corner2": "144 74 91"
+        },
+        {
+          "name": "coeur",
+          "type": "COEUR",
+          "corner1": "149 63 72",
+          "corner2": "177 81 100"
+        },
+        {
+          "name": "eboulis_nord",
+          "type": "MUR",
+          "corner1": "0 63 105",
+          "corner2": "6 70 109"
+        },
+        {
+          "name": "racines_nord",
+          "type": "MUR",
+          "corner1": "11 63 105",
+          "corner2": "17 70 109"
+        },
+        {
+          "name": "eboulis_sud",
+          "type": "MUR",
+          "corner1": "22 63 105",
+          "corner2": "28 70 109"
+        },
+        {
+          "name": "racines_sud",
+          "type": "MUR",
+          "corner1": "33 63 105",
+          "corner2": "39 70 109"
+        },
+        {
+          "name": "eboulis_est",
+          "type": "MUR",
+          "corner1": "44 63 105",
+          "corner2": "48 70 111"
+        },
+        {
+          "name": "racines_est",
+          "type": "MUR",
+          "corner1": "53 63 105",
+          "corner2": "57 70 111"
+        },
+        {
+          "name": "eboulis_ouest",
+          "type": "MUR",
+          "corner1": "62 63 105",
+          "corner2": "66 70 111"
+        },
+        {
+          "name": "racines_ouest",
+          "type": "MUR",
+          "corner1": "71 63 105",
+          "corner2": "75 70 111"
+        }
+      ],
       // Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.
       "defaultSize": "MOYEN",
       // Chance (en %) de chercher une boucle à chaque salle posée et à chaque porte libre : deux chemins qui se rejoignent. 0 = arbre sans boucle.
@@ -92,11 +349,8 @@
       "wallBlock": "minecraft:gray_concrete",
       "rooms": [
         {
-          // Nom de la salle (unique dans le donjon).
           "name": "gueule",
-          // Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (passage vertical qu'on peut remonter : seul passage vertical permis sur une branche ; sa porte du haut peut mener aux étages au-dessus), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
           "type": "GUEULE",
-          // Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc "x y z" (F3). La couche extérieure est ignorée.
           "corner1": "0 63 0",
           "corner2": "10 70 10"
         },

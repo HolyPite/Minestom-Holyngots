@@ -226,6 +226,21 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 
 **Idée pour lui donner du sens sans système en plus** : on construit les salles avec un **dégradé**. Elles sont minérales près de la Gueule, de plus en plus *vivantes* en s'enfonçant (mousse, vrilles, blocs de chair), et cristallines autour du Cœur (améthyste, calcite : les cristaux d'Éther). Le lore est raconté par la construction seule.
 
+**Construite le 2026-10-24** par un générateur (`CaverneWorldGenerator`, voir CLAUDE.md) : 42 pièces dans `worlds/donjon_caverne`, déclarées comme donjon `caverne`, et le même monde en datapack pour le solo (`/function donjon:caverne`). Quatre styles de roche : **minéral** (pierre, tuf, stalactites, toiles), **vivant** (mousse, racines, lianes à baies lumineuses, azalées), **cristal** (calcite, améthyste et ses pousses) et **chair** (verrues, champilampes, vrilles pleureuses). La lumière vient de blocs de lumière invisibles.
+
+| Pièces | Ce qu'elles ont de particulier |
+|---|---|
+| `gueule` | Une grande bouche minérale, des crocs de stalactites tout autour, un campement de la Guilde (tonneaux, lanterne) et un panneau de bienvenue |
+| 10 couloirs | Droits, en coude dans les quatre sens, deux **pentes** qui montent de 4 blocs en demi-marches |
+| 3 carrefours | À piliers, à racines de palétuvier, et un petit carrefour de cristal à 4 portes |
+| 13 salles | Forêt de stalagmites, **lac souterrain** avec des chaussées, salle moussue avec un **arbre d'azalée**, salle de racines (Sac-Vorbace), nid de Rampants, deux salles avec une **trappe** dans le sol, deux salles d'arrivée sous un trou du plafond (avec un bassin), et 4 **caches à coffre** à une seule porte (une par côté, pour finir les branches) |
+| 2 puits | Racines, et un puits de cristal de 22 blocs |
+| 2 escaliers | Un **escalier en colimaçon** en demi-marches autour d'un puits ouvert, un palier, puis une échelle par le trou du plafond |
+| Cuve, Estomac, Cœur | La Cuve et sa fosse de mucus ; l'Estomac tout en chair, avec ses pièges ; le Cœur, une géode géante avec un **cœur de chair** à moitié enfoncé dans le mur du fond |
+| 8 `MUR` | Éboulis ou racines, un par côté |
+
+Les règles qui permettent de les enchaîner : les portes de côté sont toutes dans la même rangée du sol, avec une ouverture de 3×3, et calées sur la grille de 9. Un trou dans le sol a une échelle sur son bord ouest, dans la même colonne que l'échelle de l'escalier du dessous : on remonte d'un escalier sans sauter. Le tour de chaque salle est plein, sauf les ouvertures : une porte inutile est murée proprement. Testé hors du jeu : 200 donjons (50 graines par taille), sans échec ni chevauchement, avec des boucles.
+
 **Propositions de biomes pour la suite**, toutes tirées du lore :
 
 | Biome | Ambiance | Particularité de jeu possible |
@@ -247,7 +262,7 @@ Pour ce jalon, une **caverne classique** : pierre, ardoise des abîmes, mousse, 
 
 **Le donjon d'essai** (`/donjon entrer test`, `/donjon construire test`) : `worlds/donjon_test`, généré par `TestWorldGenerator` (voir CLAUDE.md). Ce sont 21 cubes de béton ouverts (arêtes et sol), **sur une grille de 9**, une couleur par type : Gueule vert clair, couloirs gris clair, puits cyan, escalier bleu (avec une colonne d'échafaudage), carrefours jaunes, salles bleu clair, Cuve magenta, Estomac orange, Cœur rouge, `MUR` marron (pleins, un par direction). Il a des portes sur les côtés, une chaîne `salle_trappe` → `puits` → `salle_fond` en vertical, et des panneaux d'exemple (`[mob]`, `[coffre]`, `[source]`, `[piege]`, `[gardien]`). Il sert à tester le générateur et les marqueurs sans construire.
 
-Ce que tu construis, en parallèle : `worlds/donjon_caverne/` avec une Gueule, 3 ou 4 couloirs, 1 ou 2 puits, 1 escalier, 2 carrefours, 4 ou 5 salles, un Cœur, et 2 ou 3 `MUR`. Ça fait 15 à 20 pièces, soit une soirée ou deux : assez pour un donjon `PETIT` ou `MOYEN`.
+**La Caverne** (`/donjon entrer caverne`, `/donjon construire caverne`) : le premier vrai donjon, généré (§6). On peut retoucher ses salles en solo avec le datapack, puis recopier les régions dans `worlds/donjon_caverne/` : les déclarations restent valables tant qu'on ne déplace pas les salles. **Attention : relancer `CaverneWorldGenerator` réécrit le monde** et efface ces retouches.
 
 ## 8. Questions encore ouvertes
 - **Les durées par taille** (§4) : à caler quand il y aura assez de salles construites pour faire des runs.
