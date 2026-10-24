@@ -83,6 +83,11 @@ final class DungeonMarkers {
             openChest(e.getPlayer(), run, at, chest);
         });
         gameNode.addListener(EntityDeathEvent.class, e -> {
+            if (Boolean.TRUE.equals(e.getEntity().getTag(GUARDIAN))) {
+                DungeonRun run = DungeonService.runAt(e.getEntity().getInstance());
+                if (run != null) DungeonVictory.win(run, e.getEntity().getPosition());
+                return;
+            }
             String name = e.getEntity().getTag(SOURCE);
             DungeonRun run = name == null ? null : DungeonService.runAt(e.getEntity().getInstance());
             if (run == null || !run.destroyedSources.add(name)) return;
@@ -138,7 +143,11 @@ final class DungeonMarkers {
                     int n = mob.count().pick(ThreadLocalRandom.current());
                     for (int i = 0; i < n; i++) spawnMob(run, mob.mob(), m.pos(), mob.radius());
                 }
-                case MarkerSpec.Mob mob -> run.spawners.add(new DungeonRun.Spawner(room, mob, m.pos(), now));
+                case MarkerSpec.Mob mob -> {
+                    // A won dungeon starves: no more repeated spawns.
+                    if (run.victoryAtMs < 0) run.spawners.add(new DungeonRun.Spawner(room, mob, m.pos(), now));
+                }
+                case MarkerSpec.Trap trap -> DungeonTraps.arm(run, trap.kind(), m.pos());
                 case MarkerSpec.Guardian g -> {
                     LivingEntity boss = spawnMob(run, g.mob(), m.pos(), 0);
                     if (boss != null) boss.setTag(GUARDIAN, true);

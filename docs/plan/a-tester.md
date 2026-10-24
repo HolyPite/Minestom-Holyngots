@@ -28,6 +28,10 @@
 - [ ] **Équilibrage des raretés et des quantités** sur une vraie partie longue (vague 15 à 25) : chance par palier (`luckGrowthPerTier`), argent, quantités de munitions et de matériaux.
 
 ## Donjon (`design/donjon.md`)
+- [ ] **La victoire** (tuer le Gardien du Cœur) : titre, les Rampants/Slimes « repete » s'arrêtent, roulette du butin du Cœur (`caverne_coeur`, palier = taille), colonne de lumière « Sortie » qui fait sortir, rappels 60/30/10 s puis renvoi dehors ; à deux : chacun son tirage, celui qui est mort le reçoit à sa réapparition.
+- [ ] **Le Claqueur** : la poussière qui le trahit, la morsure (crocs, dégâts), l'immobilisation et l'esquive qui libère, le réarmement 10 s après ; les monstres passent dessus sans rien déclencher.
+- [ ] **Le Bulbe Aigre** : bloc de miel sur le mur, gonflement quand on approche, nuage acide (dégâts, durée), le frapper le fait éclater, les monstres immunisés.
+- [ ] **Équilibrage du butin du Cœur** (`butin.json5 → donjon > caverne_coeur`) et des pièges (`donjons.json5 → traps`).
 - [ ] **Les bouchons de sol et de plafond** de la Caverne : une trappe ou un trou de plafond inutile est fermé par de l'éboulis ou des racines, plus par une plaque de pierre (petit creux au milieu, c'est normal).
 - [ ] **« Déjà fouillé »** en visant un coffre de donjon qu'on a ouvert ; « Fouiller [Clic droit] » sinon, et pour les autres joueurs.
 - [ ] **Le Gardien du Cœur** apparaît à l'entrée dans la salle *(corrigé le 2026-10-24 : les veines de chair recouvraient son panneau)*.

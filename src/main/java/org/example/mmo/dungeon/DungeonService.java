@@ -91,6 +91,11 @@ public final class DungeonService {
         RoomTool.init();
         RoomVisualizer.init();
         DungeonMarkers.init(gameNode);
+        DungeonTraps.init(gameNode);
+    }
+
+    static java.util.Collection<DungeonRun> runs() {
+        return runs.values();
     }
 
     /** The run whose instance this is, or null. */
@@ -128,7 +133,7 @@ public final class DungeonService {
         plan(player, key, def, chosen, runSeed).thenAccept(plan -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
             loading.remove(player.getUuid());
             if (!player.isOnline()) return;
-            DungeonRun run = new DungeonRun(key, def.name, plan.placements(), plan.fills(), runSeed, plan.rooms());
+            DungeonRun run = new DungeonRun(key, def.name, chosen, plan.placements(), plan.fills(), runSeed, plan.rooms());
             runs.put(run.instance, run);
             registry.registerGameplayInstance(run.instance);
             LOG.info("Dungeon run '{}' opened for {}: {} rooms, size {}, seed {}", key, player.getUsername(),
@@ -312,13 +317,14 @@ public final class DungeonService {
             Vec pos = m.pos().add(at);
             markers.add(new DungeonRun.PlacedMarker(pos, m.spec()));
             if (m.spec() instanceof MarkerSpec.Chest) fills.put(pos, Block.CHEST.withProperty("facing", m.facing()));
+            if (m.spec() instanceof MarkerSpec.Trap(MarkerSpec.TrapKind kind) && kind == MarkerSpec.TrapKind.BULBE) fills.put(pos, DungeonTraps.BULBE_BLOCK);
         }
         return new DungeonRun.RunRoom(t.name(), t.type(), box, List.copyOf(markers));
     }
 
     /** Counts the markers of the run by kind, then lists the problems of the rooms used (admins only). */
     private static void markerReport(List<RoomTemplate> used, List<DungeonRun.RunRoom> rooms, List<Component> report) {
-        int mobs = 0, chests = 0, sources = 0, guardians = 0;
+        int mobs = 0, chests = 0, sources = 0, guardians = 0, traps = 0;
         for (DungeonRun.RunRoom r : rooms) {
             for (DungeonRun.PlacedMarker m : r.markers) {
                 switch (m.spec()) {
@@ -326,12 +332,13 @@ public final class DungeonService {
                     case MarkerSpec.Chest x -> chests++;
                     case MarkerSpec.Source x -> sources++;
                     case MarkerSpec.Guardian x -> guardians++;
+                    case MarkerSpec.Trap x -> traps++;
                     default -> {}
                 }
             }
         }
         report.add(Component.text("Panneaux : " + mobs + " apparition(s) de monstres, " + chests + " coffre(s), " + sources
-                + " source(s), " + guardians + " gardien(s).", NamedTextColor.GRAY));
+                + " source(s), " + guardians + " gardien(s), " + traps + " piège(s).", NamedTextColor.GRAY));
         List<String> problems = new ArrayList<>();
         for (RoomTemplate t : used) problems.addAll(DungeonMarkers.problems(t));
         for (String p : problems.stream().distinct().limit(8).toList()) report.add(Component.text("  ⚠ " + p, NamedTextColor.YELLOW));
@@ -406,9 +413,10 @@ public final class DungeonService {
         DungeonTuning t = DungeonTuning.get();
         for (DungeonRun run : List.copyOf(runs.values())) {
             DungeonMarkers.tick(run, now);
+            DungeonVictory.tick(run, now);
             if (run.instance.getPlayers().isEmpty()) {
                 if (run.emptySinceMs < 0) run.emptySinceMs = now;
-                long closeAfterMs = run.failed ? 0 : Math.max(0, t.closeEmptySeconds) * 1000L;
+                long closeAfterMs = run.failed || run.victoryAtMs >= 0 ? 0 : Math.max(0, t.closeEmptySeconds) * 1000L;
                 if (now - run.emptySinceMs >= closeAfterMs) close(run);
                 continue;
             }
@@ -426,9 +434,10 @@ public final class DungeonService {
     private static void close(DungeonRun run) {
         runs.remove(run.instance);
         DungeonMarkers.clear(run);
+        DungeonVictory.clear(run);
         registry.unregisterRuntimeInstance(run.instance);
         MinecraftServer.getInstanceManager().unregisterInstance(run.instance);
-        LOG.info("Dungeon run '{}' closed{}", run.dungeonId, run.failed ? " (failed)" : "");
+        LOG.info("Dungeon run '{}' closed{}", run.dungeonId, run.failed ? " (failed)" : run.victoryAtMs >= 0 ? " (won)" : "");
     }
 
     private static String ids() {

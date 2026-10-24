@@ -20,9 +20,9 @@ import java.util.Locale;
  * [mob]      rampant 2 / repete 15s max 6 / rayon 5   2 every 15 s, 6 alive at most, within 5 blocks
  *            … source cuve1                    stops for good when the source "cuve1" is destroyed
  * [coffre]   caverne_salle  (or cat/table)      a chest rolled from butin.json5 (category "donjon" by default)
- * [gardien]  sunken_guardian                   the Guardian (task 5)
+ * [gardien]  sunken_guardian                   the Guardian: its death is the victory
  * [source]   poche_ichon / nom cuve1           a destructible source (kinds in donjons.json5 → sources)
- * [piege]    claqueur | bulbe                  a trap (task 5)
+ * [piege]    claqueur | bulbe                  a symbiote trap (DungeonTraps)
  * </pre>
  * Accents and case do not matter ({@code [Piège]}, {@code Répète}).
  */
@@ -38,7 +38,10 @@ sealed interface MarkerSpec {
 
     record Source(String kind, String name) implements MarkerSpec {}
 
-    record Trap(String kind) implements MarkerSpec {}
+    /** The symbiote traps of the lore: a jaw in the floor, an acid pustule on a wall or ceiling. */
+    enum TrapKind { CLAQUEUR, BULBE }
+
+    record Trap(TrapKind kind) implements MarkerSpec {}
 
     /** A bracketed first line that could not be read. */
     record Invalid(String problem) implements MarkerSpec {}
@@ -85,7 +88,15 @@ sealed interface MarkerSpec {
                 if (!rest.isEmpty()) warnings.add("mots ignorés : " + String.join(" ", rest));
                 yield new Source(words.getFirst(), name);
             }
-            case "piege" -> words.isEmpty() ? new Invalid("[piege] sans type (claqueur, bulbe)") : new Trap(words.getFirst());
+            case "piege" -> {
+                if (words.isEmpty()) yield new Invalid("[piege] sans type (claqueur, bulbe)");
+                if (words.size() > 1) warnings.add("mots ignorés : " + String.join(" ", words.subList(1, words.size())));
+                yield switch (words.getFirst()) {
+                    case "claqueur" -> new Trap(TrapKind.CLAQUEUR);
+                    case "bulbe", "bulbe_aigre" -> new Trap(TrapKind.BULBE);
+                    default -> new Invalid("piège inconnu : " + words.getFirst() + " (claqueur, bulbe)");
+                };
+            }
             default -> new Invalid("type de panneau inconnu : [" + kind + "] (mob, coffre, gardien, source, piege)");
         };
         return new Parsed(spec, warnings);
@@ -158,7 +169,7 @@ sealed interface MarkerSpec {
             case Chest c -> LootTuning.get().table(c.category(), c.table()) == null
                     ? "table de butin inconnue : " + c.category() + " > " + c.table() : null;
             case Source s -> DungeonTuning.get().source(s.kind()) == null ? "type de source inconnu : " + s.kind() : null;
-            case Trap t -> "pièges pas encore codés (tâche 5) : " + t.kind();
+            case Trap t -> null;
             case Invalid inv -> inv.problem();
         };
     }
@@ -172,7 +183,7 @@ sealed interface MarkerSpec {
             case Chest c -> "coffre " + c.category() + " > " + c.table();
             case Guardian g -> "gardien " + g.mob();
             case Source s -> "source " + s.kind() + " « " + s.name() + " »";
-            case Trap t -> "piège " + t.kind();
+            case Trap t -> t.kind() == TrapKind.CLAQUEUR ? "piège : Claqueur (au sol)" : "piège : Bulbe Aigre (un bloc de miel à la place du panneau)";
             case Invalid inv -> "illisible";
         };
     }

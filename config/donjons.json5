@@ -25,6 +25,43 @@
     "chestTier": 1
   },
 
+  // La victoire, quand le Gardien du Cœur tombe.
+  "victory": {
+    // Secondes avant que le donjon se referme après la victoire : ceux qui sont encore dedans sont renvoyés dehors.
+    "closeSeconds": 120,
+    // Rayon (en blocs) de la colonne de lumière de sortie qui apparaît là où le Gardien est tombé : y entrer fait sortir du donjon.
+    "exitRadius": 1.2
+  },
+
+  // Les symbiotes-pièges des panneaux [piege].
+  "traps": {
+    // Le Claqueur : une dalle de chair calcifiée au sol, qui se referme sur qui marche dessus.
+    "claqueur": {
+      // Dégâts de la morsure.
+      "damage": 12.0,
+      // Secondes d'immobilisation (une esquive libère tout de suite).
+      "rootSeconds": 1.5,
+      // Secondes avant qu'il se réarme.
+      "rearmSeconds": 10.0,
+      // Un peu de poussière s'échappe de la dalle toutes les N secondes en moyenne : l'indice pour le repérer.
+      "dustEverySeconds": 3.0
+    },
+
+    // Le Bulbe Aigre : une pustule sur un mur ou au plafond, qui éclate en nuage acide quand on s'approche.
+    "bulbe": {
+      // Distance (en blocs) à laquelle la chaleur d'un joueur le fait gonfler.
+      "triggerRadius": 2.5,
+      // Secondes entre le gonflement et l'éclatement : le temps de reculer.
+      "fuseSeconds": 1.0,
+      // Rayon (en blocs) du nuage acide.
+      "cloudRadius": 3.0,
+      // Durée du nuage, en secondes.
+      "cloudSeconds": 5.0,
+      // Dégâts par seconde aux joueurs dans le nuage (les monstres du donjon y sont immunisés).
+      "damagePerSecond": 4.0
+    }
+  },
+
   // Les types de source d'un panneau [source] (« [source] / poche_ichon / nom cuve1 »).
   "sources": {
     "poche_ichon": {
@@ -52,6 +89,8 @@
       "world": "donjon_caverne",
       // Bloc qui remplace les Jigsaw de côté et mure les portes inutilisées quand aucune salle MUR ne rentre.
       "wallBlock": "minecraft:stone",
+      // Table du butin du Cœur (dans la catégorie des coffres, markers.chestCategory), tirée par chaque joueur du run à la victoire. Palier : PETIT 0, MOYEN 1, GRAND 2, GEANT 3.
+      "heartTable": "caverne_coeur",
 
       // Les salles du donjon, par exemple { "name": "entree", "type": "GUEULE", "corner1": "10 70 10", "corner2": "30 80 30" } (coins de la boîte, marge d'un bloc comprise). Sans GUEULE déclarée, une salle d'essai est générée.
       "rooms": [
@@ -371,6 +410,7 @@
       "name": "le Donjon d'essai",
       "world": "donjon_test",
       "wallBlock": "minecraft:gray_concrete",
+      "heartTable": "caverne_coeur",
       "rooms": [
         {
           "name": "gueule",

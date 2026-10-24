@@ -45,7 +45,8 @@ public final class CaverneWorldGenerator {
     /** Side door: {@code a} = position along the face, {@code b} = floor row. Vertical door: {@code a} = x, {@code b} = z. */
     private record DoorSpec(Facing facing, int a, int b) {}
 
-    private enum Where { CENTRE, MUR, FOND }
+    /** CENTRE / MUR / FOND: a standing sign on the floor; PAROI: a wall sign high on a wall (a Bulbe Aigre). */
+    private enum Where { CENTRE, MUR, FOND, PAROI }
 
     private record SignSpec(Where where, List<String> lines) {}
 
@@ -202,7 +203,8 @@ public final class CaverneWorldGenerator {
         // --- Couloirs
         list.add(new R("couloir_galets", RoomType.COULOIR, Style.MINERAL, 7, 9, 9).n(3).s(3).walls(1));
         list.add(new R("couloir_racines", RoomType.COULOIR, Style.VIVANT, 7, 9, 18).n(3).s(3).walls(1)
-                .sign(Where.CENTRE, "[mob]", "rampant 1-2"));
+                .sign(Where.CENTRE, "[mob]", "rampant 1-2")
+                .sign(Where.MUR, "[piege]", "claqueur"));
         list.add(new R("couloir_ardoise", RoomType.COULOIR, Style.MINERAL, 9, 9, 7).w(3).e(3).walls(1));
         list.add(new R("couloir_geode", RoomType.COULOIR, Style.CRISTAL, 18, 9, 7).w(3).e(3).walls(1));
         list.add(new R("coude_nord_est", RoomType.COULOIR, Style.MINERAL, 9, 9, 9).n(4).e(4).walls(1));
@@ -232,10 +234,12 @@ public final class CaverneWorldGenerator {
                 .sign(Where.FOND, "[coffre]", "caverne_salle"));
         list.add(new R("salle_mousse", RoomType.SALLE, Style.VIVANT, 18, 12, 18).n(13).s(4).e(13).headroom(5)
                 .dress(c -> azaleaTree(c))
-                .sign(Where.CENTRE, "[mob]", "gregane 2-3"));
+                .sign(Where.CENTRE, "[mob]", "gregane 2-3")
+                .sign(Where.PAROI, "[piege]", "bulbe"));
         list.add(new R("salle_racines", RoomType.SALLE, Style.VIVANT, 18, 12, 18).e(4).w(4).s(13).headroom(5)
                 .dress(c -> rootPillars(c, 6))
-                .sign(Where.CENTRE, "[mob]", "sac_vorbace 1"));
+                .sign(Where.CENTRE, "[mob]", "sac_vorbace 1")
+                .sign(Where.PAROI, "[piege]", "bulbe"));
         list.add(new R("salle_essaim", RoomType.SALLE, Style.VIVANT, 18, 9, 9).w(4).e(4).walls(1)
                 .dress(c -> bones(c))
                 .sign(Where.CENTRE, "[mob]", "rampant 2", "repete 15s max 6", "rayon 5"));
@@ -245,7 +249,8 @@ public final class CaverneWorldGenerator {
         list.add(new R("salle_eboulement", RoomType.SALLE, Style.VIVANT, 18, 11, 18).s(4).w(13).down(4, 13)
                 .shape(c -> mounds(c, 5))
                 .dress(c -> rim(c, 4, 13))
-                .sign(Where.CENTRE, "[mob]", "sac_vorbace 1"));
+                .sign(Where.CENTRE, "[mob]", "sac_vorbace 1")
+                .sign(Where.MUR, "[piege]", "claqueur"));
         list.add(new R("salle_chute", RoomType.SALLE, Style.CRISTAL, 18, 13, 18).e(4).n(13).up(13, 13).headroom(5)
                 .shape(c -> pool(c, 13, 13, 2.6))
                 .sign(Where.CENTRE, "[mob]", "rampant 3"));
@@ -282,7 +287,9 @@ public final class CaverneWorldGenerator {
                 .sign(Where.CENTRE, "[mob]", "slime_ichon 1", "repete 5s max 8", "rayon 4 source cuve1"));
         list.add(new R("estomac", RoomType.ESTOMAC, Style.CHAIR, 18, 10, 18).s(13).walls(3)
                 .dress(c -> veins(c, 0.08))
-                .sign(Where.CENTRE, "[piege]", "bulbe")
+                .sign(Where.PAROI, "[piege]", "bulbe")
+                .sign(Where.PAROI, "[piege]", "bulbe")
+                .sign(Where.CENTRE, "[piege]", "claqueur")
                 .sign(Where.FOND, "[piege]", "claqueur"));
         list.add(new R("coeur", RoomType.COEUR, Style.CRISTAL, 27, 17, 27).s(13).walls(3).headroom(6).flat()
                 .shape(c -> pillars(c, 4, 29))
@@ -793,8 +800,18 @@ public final class CaverneWorldGenerator {
             for (int y = 1; y < c.sy - 2; y++) {
                 for (int z = 1; z < c.sz - 1; z++) {
                     for (int x = 1; x < c.sx - 1; x++) {
-                        if (!c.free(x, y, z) || !c.air(x, y + 1, z) || !c.solid(x, y - 1, z)) continue;
-                        if (c.get(x, y - 1, z).name().contains("slab")) continue;
+                        if (!c.free(x, y, z) || !c.air(x, y + 1, z)) continue;
+                        Facing wall = null;
+                        if (s.where() == Where.PAROI) {
+                            // Two blocks or more above the floor, against a wall.
+                            if (!c.air(x, y - 1, z) || !c.air(x, y - 2, z) || c.solid(x, y - 3, z) && c.solid(x, y - 2, z)) continue;
+                            for (Facing f : List.of(Facing.NORTH, Facing.SOUTH, Facing.EAST, Facing.WEST)) {
+                                if (c.solid(x + f.dx, y, z + f.dz) && !c.kept(x + f.dx, y, z + f.dz)) wall = f;
+                            }
+                            if (wall == null || c.clearanceDown(x, y - 1, z) > 6) continue;
+                        } else {
+                            if (!c.solid(x, y - 1, z) || c.get(x, y - 1, z).name().contains("slab")) continue;
+                        }
                         boolean far = true;
                         for (int[] p : placed) if (Math.abs(p[0] - x) + Math.abs(p[2] - z) < 3) far = false;
                         if (!far) continue;
@@ -805,10 +822,11 @@ public final class CaverneWorldGenerator {
                             case CENTRE -> Math.hypot(x - cx, z - cz) + noise + (c.onPath(x, z) ? 1.5 : 0);
                             case MUR -> c.wallDistance(x, y, z) == 1 && !c.onPath(x, z) && doorDist > 3 ? noise - doorDist * 0.3 : Double.MAX_VALUE;
                             case FOND -> !c.onPath(x, z) && c.wallDistance(x, y, z) <= 2 ? noise - doorDist : Double.MAX_VALUE;
+                            case PAROI -> Math.hypot(x - cx, z - cz) * 0.3 + noise * 3;
                         };
                         if (score < bestScore) {
                             bestScore = score;
-                            best = new int[]{x, y, z};
+                            best = new int[]{x, y, z, wall == null ? -1 : wall.ordinal()};
                         }
                     }
                 }
@@ -817,13 +835,23 @@ public final class CaverneWorldGenerator {
                 System.out.println("Pas de place pour le panneau " + s.lines() + " dans " + r.name);
                 continue;
             }
-            double yaw = Math.toDegrees(Math.atan2(-(cx - best[0]), cz - best[2]));
-            int rotation = Math.floorMod(Math.round(yaw / 22.5), 16);
-            if (best[0] == cx && best[2] == cz) rotation = 0;
-            c.set(best[0], best[1], best[2], sign(rotation, s.lines()));
+            if (best[3] >= 0) {
+                // A wall sign faces away from its wall.
+                c.set(best[0], best[1], best[2], wallSign(Facing.values()[best[3]].opposite(), s.lines()));
+            } else {
+                double yaw = Math.toDegrees(Math.atan2(-(cx - best[0]), cz - best[2]));
+                int rotation = Math.floorMod(Math.round(yaw / 22.5), 16);
+                if (best[0] == cx && best[2] == cz) rotation = 0;
+                c.set(best[0], best[1], best[2], sign(rotation, s.lines()));
+            }
             for (int dy = 0; dy <= 1; dy++) c.keep(best[0], best[1] + dy, best[2]);
             placed.add(best);
         }
+    }
+
+    private static Block wallSign(Facing facing, List<String> lines) {
+        Block standing = sign(0, lines);
+        return Block.SPRUCE_WALL_SIGN.withProperty("facing", facing.name().toLowerCase()).withNbt(standing.nbt());
     }
 
     private static Block sign(int rotation, List<String> lines) {

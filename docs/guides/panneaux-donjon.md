@@ -94,20 +94,20 @@ La source doit être **dans la même salle** (sinon `verifier` prévient). Plusi
 
 | Panneau | Ce qui se passe |
 |---|---|
-| `[gardien]`<br>`sunken_guardian` | Le Gardien apparaît quand le groupe entre dans la salle |
+| `[gardien]`<br>`sunken_guardian` | Le Gardien apparaît quand le groupe entre dans la salle. **Sa mort est la victoire** : titre « Le Cœur est à découvert », les apparitions répétées s'arrêtent dans tout le donjon, chaque joueur tire le butin du Cœur (avec la roulette), une colonne de lumière « Sortie » s'ouvre là où il est tombé, et le donjon se referme 2 minutes plus tard |
 
-*La suite arrive à la tâche 5* : barre de vie, butin du Cœur à sa mort, sortie du donjon. On pourra y ajouter des phases et des renforts (par exemple un `[mob] … repete` qui ne se déclenche qu'en phase 2).
+Un seul `[gardien]` par Cœur. Plus tard, on pourra y ajouter des phases et des renforts (par exemple un `[mob] … repete` qui ne se déclenche qu'en phase 2).
 
 ---
 
-## `[piege]` — les symbiotes (tâche 5)
+## `[piege]` — les symbiotes
 
-| Panneau | Ce qui se passera |
+| Panneau | Ce qui se passe |
 |---|---|
-| `[piege]`<br>`claqueur` | Un Claqueur, la mâchoire cachée dans le sol |
-| `[piege]`<br>`bulbe` | Un Bulbe Aigre qui crache son gaz |
+| `[piege]`<br>`claqueur` | **Un panneau posé au sol.** La case du panneau cache un Claqueur : rien ne se voit, sauf un peu de poussière qui s'échappe du sol de temps en temps. Le premier joueur qui marche dessus se fait mordre (des crocs surgissent) et reste **immobilisé** un instant ; une esquive le libère. Il se réarme au bout de 10 s |
+| `[piege]`<br>`bulbe` | **Un panneau accroché à un mur** (ou suspendu au plafond). Il devient un **bloc de miel**, la pustule. Un joueur qui passe à moins de 2,5 blocs la fait gonfler, et elle éclate 1 s plus tard en **nuage acide** (3 blocs de rayon, 5 s). Usage unique ; la frapper la fait éclater tout de suite |
 
-Pour l'instant, ces panneaux sont seulement signalés par `verifier` et à l'entrée du run.
+Les monstres du donjon ne déclenchent jamais les pièges et ne craignent pas le nuage : un Bulbe dans une salle pleine de Grégane, c'est un piège dans le piège. Valeurs dans `donjons.json5 → traps`.
 
 ---
 

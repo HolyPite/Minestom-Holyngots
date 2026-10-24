@@ -20,7 +20,7 @@ Une fiche par système : l'intention, les règles, les choix faits et les questi
 | [`design/arene.md`](design/arene.md) | La Fosse de la Guilde (vagues, butin en jeu, encaisser) | 1 | Validé, codé |
 | [`design/butin.md`](design/butin.md) | Le butin par rareté, les tables, la roulette | 1 | Validé, codé |
 | [`design/cercles-et-reputation.md`](design/cercles-et-reputation.md) | Les Cercles (ex-joyaux) et la réputation qui remplacera les niveaux | 1 → 3 | Cercles codés, réputation à venir |
-| [`design/donjon.md`](design/donjon.md) | Le Donjon Vivant : salles, générateur, panneaux, runs | 2 | En cours (tâches 1 à 4 faites) |
+| [`design/donjon.md`](design/donjon.md) | Le Donjon Vivant : salles, générateur, panneaux, runs | 2 | En cours (tâches 1 à 5 faites) |
 
 ## `guides/` — les références d'usage
 | Guide | Pour qui, pour quoi |

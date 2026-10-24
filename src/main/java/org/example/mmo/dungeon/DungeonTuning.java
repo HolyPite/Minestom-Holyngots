@@ -67,6 +67,54 @@ public final class DungeonTuning {
         public MarkerDefaults() {}
     }
 
+    /** Victory: the Guardian of the Cœur falls (design §5). */
+    public static final class Victory {
+        @Comment("Secondes avant que le donjon se referme après la victoire : ceux qui sont encore dedans sont renvoyés dehors.")
+        public int closeSeconds = 120;
+        @Comment("Rayon (en blocs) de la colonne de lumière de sortie qui apparaît là où le Gardien est tombé : y entrer fait sortir du donjon.")
+        public double exitRadius = 1.2;
+
+        public Victory() {}
+    }
+
+    /** The symbiote traps of {@code [piege]} signs (design §3). */
+    public static final class Traps {
+        @Comment("Le Claqueur : une dalle de chair calcifiée au sol, qui se referme sur qui marche dessus.")
+        public Claqueur claqueur = new Claqueur();
+        @Comment("Le Bulbe Aigre : une pustule sur un mur ou au plafond, qui éclate en nuage acide quand on s'approche.")
+        public Bulbe bulbe = new Bulbe();
+
+        public Traps() {}
+    }
+
+    public static final class Claqueur {
+        @Comment("Dégâts de la morsure.")
+        public double damage = 12;
+        @Comment("Secondes d'immobilisation (une esquive libère tout de suite).")
+        public double rootSeconds = 1.5;
+        @Comment("Secondes avant qu'il se réarme.")
+        public double rearmSeconds = 10;
+        @Comment("Un peu de poussière s'échappe de la dalle toutes les N secondes en moyenne : l'indice pour le repérer.")
+        public double dustEverySeconds = 3;
+
+        public Claqueur() {}
+    }
+
+    public static final class Bulbe {
+        @Comment("Distance (en blocs) à laquelle la chaleur d'un joueur le fait gonfler.")
+        public double triggerRadius = 2.5;
+        @Comment("Secondes entre le gonflement et l'éclatement : le temps de reculer.")
+        public double fuseSeconds = 1.0;
+        @Comment("Rayon (en blocs) du nuage acide.")
+        public double cloudRadius = 3.0;
+        @Comment("Durée du nuage, en secondes.")
+        public double cloudSeconds = 5;
+        @Comment("Dégâts par seconde aux joueurs dans le nuage (les monstres du donjon y sont immunisés).")
+        public double damagePerSecond = 4;
+
+        public Bulbe() {}
+    }
+
     /** A destructible source ({@code [source]} sign): an entity with hit points, still, that feeds repeated spawns. */
     public static final class SourceKind {
         @Comment("Nom affiché au-dessus.")
@@ -133,6 +181,8 @@ public final class DungeonTuning {
         public String world = "donjon_caverne";
         @Comment("Bloc qui remplace les Jigsaw de côté et mure les portes inutilisées quand aucune salle MUR ne rentre.")
         public String wallBlock = "minecraft:stone";
+        @Comment("Table du butin du Cœur (dans la catégorie des coffres, markers.chestCategory), tirée par chaque joueur du run à la victoire. Palier : PETIT 0, MOYEN 1, GRAND 2, GEANT 3.")
+        public String heartTable = "caverne_coeur";
         @Comment("Les salles du donjon, par exemple { \"name\": \"entree\", \"type\": \"GUEULE\", \"corner1\": \"10 70 10\", \"corner2\": \"30 80 30\" } (coins de la boîte, marge d'un bloc comprise). Sans GUEULE déclarée, une salle d'essai est générée.")
         public List<Room> rooms = new ArrayList<>();
         @Comment("Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.")
@@ -183,6 +233,10 @@ public final class DungeonTuning {
     public int voidFallDepth = 24;
     @Comment("Les panneaux marqueurs ([mob], [coffre], [source]...) : valeurs par défaut.")
     public MarkerDefaults markers = new MarkerDefaults();
+    @Comment("La victoire, quand le Gardien du Cœur tombe.")
+    public Victory victory = new Victory();
+    @Comment("Les symbiotes-pièges des panneaux [piege].")
+    public Traps traps = new Traps();
     @Comment("Les types de source d'un panneau [source] (« [source] / poche_ichon / nom cuve1 »).")
     public Map<String, SourceKind> sources = defaultSources();
     @Comment("Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.")

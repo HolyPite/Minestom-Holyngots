@@ -87,6 +87,64 @@
             "count": 1
           }
         ]
+      },
+      "caverne_coeur": {
+        "rarityChances": {
+          "MYTHIC": 0.05,
+          "LEGENDARY": 0.5,
+          "EPIC": 3.0,
+          "RARE": 15.0,
+          "UNCOMMON": 50.0
+        },
+        "luckGrowthPerTier": 1.6,
+        "quantities": {
+          "AMMO": "8-16",
+          "MATERIAL": "1-3"
+        },
+        "quantityGrowthPerTier": 1.2,
+        "draws": [
+          {
+            "type": "ARGENT",
+            "chance": 100.0,
+            "count": 1,
+            "money": {
+              "baseCopper": 8000,
+              "growthPerTier": 1.4,
+              "margin": 0.25
+            }
+          },
+          {
+            "type": "CERCLE",
+            "chance": 100.0,
+            "count": 1
+          },
+          {
+            "type": "OBJET",
+            "chance": 60.0,
+            "count": 1,
+            "itemCategories": [
+              "WEAPON",
+              "ARMOR"
+            ],
+            "excluded": [
+              "admin_slayer"
+            ]
+          },
+          {
+            "type": "OBJET",
+            "chance": 80.0,
+            "count": 1,
+            "itemCategories": [
+              "MATERIAL",
+              "AMMO"
+            ]
+          },
+          {
+            "type": "CERCLE",
+            "chance": 25.0,
+            "count": 1
+          }
+        ]
       }
     },
     "arene": {

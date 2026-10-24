@@ -81,9 +81,23 @@ final class DungeonRun {
     final List<net.minestom.server.entity.LivingEntity> spawned = new java.util.concurrent.CopyOnWriteArrayList<>();
     volatile long emptySinceMs = -1;
     volatile boolean failed;
+    final DungeonTuning.DungeonSize size;
+    final long openedAtMs = System.currentTimeMillis();
+    /** When the Guardian fell, or -1 (see {@link DungeonVictory}). */
+    volatile long victoryAtMs = -1;
+    /** Where the column of light out of the dungeon stands, once won. */
+    volatile Vec exit;
+    volatile net.minestom.server.entity.Entity exitLabel;
+    /** Players who still have to get the Cœur's loot (handed out once they are not dying). */
+    final Set<UUID> heartLoot = ConcurrentHashMap.newKeySet();
+    /** Last closing reminder sent (seconds left), so each is sent once. */
+    volatile int lastReminder = Integer.MAX_VALUE;
+    final List<DungeonTraps.Trap> traps = new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    DungeonRun(String dungeonId, String dungeonName, List<Placement> placements, Map<Vec, Block> fills, long seed, List<RunRoom> rooms) {
+    DungeonRun(String dungeonId, String dungeonName, DungeonTuning.DungeonSize size, List<Placement> placements, Map<Vec, Block> fills,
+               long seed, List<RunRoom> rooms) {
         this.dungeonId = dungeonId;
+        this.size = size;
         this.dungeonName = dungeonName;
         this.placements = List.copyOf(placements);
         this.fills = Map.copyOf(fills);

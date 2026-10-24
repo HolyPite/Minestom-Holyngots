@@ -150,7 +150,7 @@ public final class LootTuning {
         return m;
     }
 
-    /** Chests of dungeon rooms ({@code [coffre]} signs, design-donjon §3). */
+    /** Chests of dungeon rooms ({@code [coffre]} signs, design-donjon §3) and the Cœur's loot (§5). */
     private static Map<String, LootTable> defaultDungeonTables() {
         LootTable chest = new LootTable();
         Money money = new Money();
@@ -159,8 +159,20 @@ public final class LootTuning {
         chest.draws.add(Draw.item(60, List.of(Category.MATERIAL, Category.AMMO), List.of()));
         chest.draws.add(Draw.item(15, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
         chest.draws.add(Draw.circle(10));
+        // The Cœur, rolled by each player when the Guardian falls (tier = run size): richer, a Circle guaranteed.
+        LootTable heart = new LootTable();
+        heart.rarityChances = new java.util.EnumMap<>(Map.of(Rarity.MYTHIC, 0.05, Rarity.LEGENDARY, 0.5, Rarity.EPIC, 3.0,
+                Rarity.RARE, 15.0, Rarity.UNCOMMON, 50.0));
+        Money heartMoney = new Money();
+        heartMoney.baseCopper = 8000;
+        heart.draws.add(Draw.money(100, heartMoney));
+        heart.draws.add(Draw.circle(100));
+        heart.draws.add(Draw.item(60, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
+        heart.draws.add(Draw.item(80, List.of(Category.MATERIAL, Category.AMMO), List.of()));
+        heart.draws.add(Draw.circle(25));
         Map<String, LootTable> dungeon = new LinkedHashMap<>();
         dungeon.put("caverne_salle", chest);
+        dungeon.put("caverne_coeur", heart);
         return dungeon;
     }
 

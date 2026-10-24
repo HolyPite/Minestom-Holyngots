@@ -144,8 +144,8 @@ On place des **panneaux** dans la salle pendant la construction. **La première 
 | `[mob]` · `slime_ichon 1` · `repete 5s max 8` · `source cuve1` | Comme au-dessus, mais **s'arrête pour de bon** quand la source « cuve1 » est détruite |
 | `[coffre]` · `caverne_salle` | Un **coffre** à la place du panneau, tourné comme lui. Chaque joueur l'ouvre **une fois** et a son propre tirage (table `donjon > caverne_salle` de `butin.json5`, avec la roulette). `categorie/table` pour une autre catégorie |
 | `[source]` · `poche_ichon` · `nom cuve1` | Une **source** destructible (types dans `donjons.json5 → sources`) |
-| `[gardien]` · `sunken_guardian` | Le Gardien, qui apparaît à l'entrée dans la salle (sa victoire : tâche 5) |
-| `[piege]` · `claqueur` ou `bulbe` | Un symbiote-piège (tâche 5 ; pour l'instant signalé, sans effet) |
+| `[gardien]` · `sunken_guardian` | Le Gardien, qui apparaît à l'entrée dans la salle ; sa mort est la victoire (§5) |
+| `[piege]` · `claqueur` (au sol) ou `bulbe` (sur un mur ou au plafond) | Un symbiote-piège : la mâchoire cachée dans le sol (morsure et immobilisation, une esquive libère, se réarme) ou la pustule (bloc de miel) qui éclate en nuage acide quand on s'approche (usage unique). Les monstres ne les déclenchent pas et sont immunisés |
 
 - **Les mots d'un `[mob]`** : l'id du monstre, puis un nombre ou `min-max` (1 par défaut), puis dans n'importe quel ordre `unique` (par défaut) ou `repete` suivi d'une durée (`15s` ou `15`), `max N`, `rayon N` (décimales acceptées), `source <nom>`. Un mot inconnu est ignoré et signalé.
 - **Les valeurs par défaut** sont dans `donjons.json5 → markers` : rayon d'un `[mob]` unique, durée, maximum et rayon d'un `repete`, catégorie et palier des coffres.
@@ -216,9 +216,12 @@ Seul le nombre de salles change (valeurs réglables par donjon dans `config/donj
   - `/donjon rejoindre <joueur>` te met dans le run d'un autre, avant qu'il soit trop avancé. C'est provisoire, jusqu'au système de groupe (tâche 6).
 - **L'inventaire** : le run est rattaché au groupe « jeu », comme l'arène. On garde son équipement, et rien n'est perdu au retour. Jeter un objet est bloqué (il disparaîtrait à la fermeture).
 - **La mort** : on réapparaît à la **Gueule** après le délai habituel. Les monstres déjà tués le restent. *Si tout le groupe est mort en même temps*, le run **échoue** : tout le monde est renvoyé au monde.
-- **Le Cœur** : tuer le Gardien ouvre le **butin du Cœur** (table `donjon > caverne_coeur`, avec la roulette) et fait apparaître une **sortie**. Le run est réussi.
+- **Le Cœur** *(codé le 2026-10-24)* : le Gardien tombé, c'est la **victoire** :
+  - tout le run voit « **Le Cœur est à découvert** », et les apparitions répétées s'arrêtent dans tout le donjon (sans Gardien, il s'affame) ; les monstres déjà là restent ;
+  - **chaque joueur du run** tire le **butin du Cœur**, avec la roulette : la table `heartTable` du donjon (`donjon > caverne_coeur`), au palier de la taille (PETIT 0, MOYEN 1, GRAND 2, GÉANT 3). Un joueur mort à ce moment-là le reçoit à sa réapparition, un joueur ailleurs dans le donjon le reçoit aussi ;
+  - une **colonne de lumière « Sortie »** s'ouvre là où le Gardien est tombé : y entrer fait sortir du donjon.
 - **Sortir** : `/donjon quitter`, ou la sortie du Cœur. On revient là où on était avant d'entrer.
-- **La fermeture** : le monde du run est détruit quand il est vide, après 30 s, ou 2 minutes après la victoire.
+- **La fermeture** : le monde du run est détruit quand il est vide (après 30 s, tout de suite après une victoire ou un échec), ou `victory.closeSeconds` (2 minutes) après la victoire, avec des rappels à 60, 30 et 10 s : ceux qui sont encore dedans sont renvoyés dehors.
 - **Ce qu'on garde (validé)** : tout ce qui entre dans l'inventaire est **gardé**, même en cas de mort ou d'échec. Ce qui reste au sol est perdu à la fermeture. Il n'y a pas de butin « à risque » comme dans l'arène.
 
 ## 6. Premier biome : la Caverne
@@ -256,7 +259,7 @@ Les règles qui permettent de les enchaîner : les portes de côté sont toutes 
 2. ✅ *(2026-10-23)* **L'outil de salles** : `/donjon salle coin1|coin2|ajouter|modifier|renommer|type|retirer|liste|aller|verifier|visu`, « Visu salles » (aussi dans le panneau admin), la détection des Jigsaw (orientation, étiquette, bien placés ou non) et des panneaux, le contrôle des chevauchements. Les salles s'enregistrent dans `donjons.json5` dès la commande.
 3. ✅ *(2026-10-23)* **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles. Testé hors du jeu sur le donjon d'essai : 50 graines par taille, sans échec ni chevauchement, environ 1 ms par génération.
 4. ✅ *(2026-10-24)* **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5` (un tirage par joueur, avec la roulette), sources (Poche d'Ichon) et Slime d'Ichon. Le Gardien apparaît, sa victoire est la tâche 5.
-5. **Le Gardien** et le butin du Cœur. Puis les symbiotes-pièges (Claqueur, Bulbe Aigre).
+5. ✅ *(2026-10-24)* **La victoire** (titre, butin du Cœur pour chacun, colonne de sortie, fermeture 2 min après) et **les symbiotes-pièges** : Claqueur (morsure, immobilisation, poussière pour le repérer) et Bulbe Aigre (pustule, nuage acide). *Le vrai Gardien (un boss à phases du lore) reste à concevoir : `sunken_guardian` le remplace.*
 6. **Le groupe** (invitation, entrée commune, difficulté de 1 à 4 joueurs).
 7. **Le butin du donjon** : cristaux d'Éther, Cercles, artefacts, avec la **provenance** des objets (`design/butin.md` §10).
 
