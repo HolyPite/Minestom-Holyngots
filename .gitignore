@@ -50,6 +50,8 @@ playerdata/
 # Anvil region files mutated by gameplay (initial worlds were committed once;
 # subsequent edits during playtests should not pollute git status)
 worlds/**/region/*.mca
+# Datapack written by TestWorldGenerator (rebuilt each run)
+worlds/donjon_test/datapacks/
 
 ### Server config ###
 # Who is admin is per deployment; tuning files (combat.json, ...) are versioned.

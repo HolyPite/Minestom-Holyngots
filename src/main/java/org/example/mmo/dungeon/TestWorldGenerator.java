@@ -4,6 +4,7 @@ import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import net.kyori.adventure.nbt.StringBinaryTag;
+import net.kyori.adventure.nbt.TagStringIO;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.instance.anvil.AnvilLoader;
@@ -14,11 +15,14 @@ import org.example.mmo.dungeon.DungeonTuning.Room;
 import org.example.mmo.dungeon.DungeonTuning.RoomType;
 import org.example.mmo.dungeon.RoomScan.Facing;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.StringJoiner;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
@@ -98,8 +102,35 @@ public final class TestWorldGenerator {
             }
         }
 
-        for (int i = 0; i < specs.size(); i++) build(world, specs.get(i), origins.get(i));
+        Datapack pack = new Datapack();
+        Sink sink = new Sink() {
+            @Override
+            public void set(int bx, int by, int bz, Block block) {
+                world.setBlock(bx, by, bz, block);
+                pack.set(bx, by, bz, block);
+            }
+
+            @Override
+            public void fill(int x1, int y1, int z1, int x2, int y2, int z2, Block block) {
+                for (int by = y1; by <= y2; by++) {
+                    for (int bz = z1; bz <= z2; bz++) {
+                        for (int bx = x1; bx <= x2; bx++) world.setBlock(bx, by, bz, block);
+                    }
+                }
+                pack.fill(x1, y1, z1, x2, y2, z2, block);
+            }
+        };
+        for (int i = 0; i < specs.size(); i++) build(sink, specs.get(i), origins.get(i));
         world.saveChunksToStorage().join();
+        int boxMaxX = 0, boxMaxZ = 0;
+        for (Room r : rooms) {
+            String[] c = r.corner2.split(" ");
+            boxMaxX = Math.max(boxMaxX, Integer.parseInt(c[0]));
+            boxMaxZ = Math.max(boxMaxZ, Integer.parseInt(c[2]));
+        }
+        Path packFolder = pack.write(folder.resolve("datapacks").resolve(WORLD), boxMaxX, boxMaxZ, rooms.size());
+        System.out.println("Datapack pour le solo : " + packFolder.toAbsolutePath()
+                + " (à copier dans <monde>/datapacks/, puis /reload et /function donjon:test)");
 
         DungeonTuning[] loaded = {new DungeonTuning()};
         ConfigService.register("donjons.json5", DungeonTuning.class, t -> loaded[0] = t);
@@ -115,15 +146,78 @@ public final class TestWorldGenerator {
         System.exit(0);
     }
 
-    private static void build(InstanceContainer world, Spec s, int[] o) {
+    /** Where the rooms are written: the Anvil world and, alongside, the singleplayer datapack. */
+    private interface Sink {
+        void set(int x, int y, int z, Block block);
+
+        void fill(int x1, int y1, int z1, int x2, int y2, int z2, Block block);
+    }
+
+    /**
+     * The same rooms as {@code /setblock} / {@code /fill} commands, for singleplayer: region files written by
+     * Minestom may be refused (and regenerated) by the vanilla client, commands never are.
+     */
+    private static final class Datapack {
+        private final List<String> commands = new ArrayList<>();
+
+        void set(int x, int y, int z, Block block) {
+            commands.add("setblock " + x + " " + y + " " + z + " " + state(block));
+        }
+
+        void fill(int x1, int y1, int z1, int x2, int y2, int z2, Block block) {
+            commands.add("fill " + x1 + " " + y1 + " " + z1 + " " + x2 + " " + y2 + " " + z2 + " " + state(block));
+        }
+
+        private static String state(Block block) {
+            StringBuilder sb = new StringBuilder(block.name());
+            if (!block.properties().isEmpty()) {
+                StringJoiner props = new StringJoiner(",", "[", "]");
+                block.properties().forEach((k, v) -> props.add(k + "=" + v));
+                sb.append(props);
+            }
+            CompoundBinaryTag nbt = block.nbt();
+            if (nbt != null) {
+                try {
+                    sb.append(TagStringIO.tagStringIO().asString(nbt.remove("id")));
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }
+            return sb.toString();
+        }
+
+        Path write(Path folder, int maxX, int maxZ, int roomCount) throws IOException {
+            // The build runs a few seconds after the forceload, once the chunks are really loaded.
+            String area = "-16 -16 " + (maxX + 16) + " " + (maxZ + 16);
+            List<String> start = List.of(
+                    "forceload add " + area,
+                    "tellraw @s {\"text\":\"Chargement de la zone, construction dans 3 s…\",\"color\":\"gray\"}",
+                    "schedule function donjon:test_construire 60t");
+            List<String> build = new ArrayList<>(commands);
+            build.add("forceload remove " + area);
+            build.add("tellraw @a {\"text\":\"" + roomCount + " salles construites autour de 0 64 0.\",\"color\":\"green\"}");
+            Path functions = folder.resolve("data").resolve("donjon").resolve("function");
+            Files.createDirectories(functions);
+            Files.writeString(folder.resolve("pack.mcmeta"), """
+                    {
+                      "pack": {
+                        "description": "Holyngots : salles du donjon d'essai (/function donjon:test)",
+                        "min_format": 88,
+                        "max_format": 999
+                      }
+                    }
+                    """);
+            Files.write(functions.resolve("test.mcfunction"), start);
+            Files.write(functions.resolve("test_construire.mcfunction"), build);
+            return folder;
+        }
+    }
+
+    private static void build(Sink world, Spec s, int[] o) {
         Block concrete = colour(s.type());
         int ox = o[0], oy = o[1], oz = o[2];
         // Start from an empty box (margin included): an old copy of the world may still be there.
-        for (int y = -1; y <= s.sy(); y++) {
-            for (int z = -1; z <= s.sz(); z++) {
-                for (int x = -1; x <= s.sx(); x++) world.setBlock(ox + x, oy + y, oz + z, Block.AIR);
-            }
-        }
+        world.fill(ox - 1, oy - 1, oz - 1, ox + s.sx(), oy + s.sy(), oz + s.sz(), Block.AIR);
         for (int y = 0; y < s.sy(); y++) {
             for (int z = 0; z < s.sz(); z++) {
                 for (int x = 0; x < s.sx(); x++) {
@@ -132,13 +226,13 @@ public final class TestWorldGenerator {
                     boolean floor = y == 0 && s.type() != RoomType.PUITS && !(s.hasDoor(Facing.DOWN)
                             && Math.abs(x - s.sx() / 2) <= 1 && Math.abs(z - s.sz() / 2) <= 1);
                     boolean solid = s.type() == RoomType.MUR || floor || onEdges >= 2;
-                    if (solid) world.setBlock(ox + x, oy + y, oz + z, concrete);
+                    if (solid) world.set(ox + x, oy + y, oz + z, concrete);
                 }
             }
         }
         if (s.type() == RoomType.ESCALIER) {
             // A scaffolding column beside the holes: climb it to go back up.
-            for (int y = 1; y < s.sy(); y++) world.setBlock(ox + s.sx() / 2 + 1, oy + y, oz + s.sz() / 2, Block.SCAFFOLDING);
+            for (int y = 1; y < s.sy(); y++) world.set(ox + s.sx() / 2 + 1, oy + y, oz + s.sz() / 2, Block.SCAFFOLDING);
         }
         for (DoorSpec door : s.doors()) {
             Facing f = door.facing();
@@ -161,7 +255,7 @@ public final class TestWorldGenerator {
                     .putString("final_state", "minecraft:air")
                     .putString("joint", "rollable")
                     .build();
-            world.setBlock(ox + p[0], oy + p[1], oz + p[2], Block.JIGSAW.withProperty("orientation", orientation).withNbt(nbt));
+            world.set(ox + p[0], oy + p[1], oz + p[2], Block.JIGSAW.withProperty("orientation", orientation).withNbt(nbt));
         }
         int sx = 2;
         for (List<String> lines : s.signs()) {
@@ -185,7 +279,7 @@ public final class TestWorldGenerator {
                     .put("back_text", back)
                     .putBoolean("is_waxed", false)
                     .build();
-            world.setBlock(ox + sx, oy + 1, oz + 2, Block.OAK_SIGN.withProperty("rotation", "0").withNbt(nbt));
+            world.set(ox + sx, oy + 1, oz + 2, Block.OAK_SIGN.withProperty("rotation", "0").withNbt(nbt));
             sx += 2;
         }
     }

@@ -9,6 +9,7 @@
 - **de l'équipement varié** : plus d'armes, d'armures et de Cercles par rareté (aujourd'hui, des objets d'essai comblent les raretés vides). Sans ça, le butin et les builds ne se testent qu'à moitié.
 
 ## Jalon 1 — critère de fin
+- [ ] **Le datapack du donjon d'essai en solo** (`worlds/donjon_test/datapacks/donjon_test` → `<monde>/datapacks/`, `/reload`, `/function donjon:test`) : le pack est accepté par la version solo, les 21 salles apparaissent avec leurs Jigsaw et le texte des panneaux.
 - [ ] **10 minutes de combat dans l'arène, avec un pote, et vous avez envie de recommencer** (`plan/vision-et-roadmap.md` §6). *Reporté : on avance au jalon 2 en attendant.*
 
 ## Arène (`design/arene.md`)
