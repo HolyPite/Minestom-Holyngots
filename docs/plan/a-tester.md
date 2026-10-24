@@ -30,7 +30,7 @@
 ## Donjon (`design/donjon.md`)
 - [ ] **Les bouchons de sol et de plafond** de la Caverne : une trappe ou un trou de plafond inutile est fermé par de l'éboulis ou des racines, plus par une plaque de pierre (petit creux au milieu, c'est normal).
 - [ ] **« Déjà fouillé »** en visant un coffre de donjon qu'on a ouvert ; « Fouiller [Clic droit] » sinon, et pour les autres joueurs.
-- [ ] **Le Gardien du Cœur** : il n'est pas apparu au premier essai (2026-10-24). À revoir avec la tâche 5 (victoire) : graine du run, salle bien reconnue comme le Cœur ?
+- [ ] **Le Gardien du Cœur** apparaît à l'entrée dans la salle *(corrigé le 2026-10-24 : les veines de chair recouvraient son panneau)*.
 - [ ] **La Caverne en jeu** (`/donjon entrer caverne PETIT|MOYEN|GRAND|GEANT`) : la lumière des blocs de lumière (assez claire ? trop ?), les portes raccordées sans marche ni trou, l'escalier en colimaçon dans les deux sens (demi-marches, palier, échelle par le trou du plafond jusqu'à l'échelle de la trappe au-dessus), les trappes et leur échelle, les bassins sous les trous du plafond, les pentes en demi-marches, les murs `MUR` devant les portes inutiles, l'arrivée au centre de la Gueule.
 - [ ] **La Caverne, monstres et coffres** : les Grégane, Rampants et Sac-Vorbace des panneaux trouvent de la place pour apparaître (mousse, racines) ; les coffres des caches et du lac ; la Cuve (Poche + Slimes) ; le Gardien du Cœur devant le cœur de chair.
 - [ ] **La Caverne en solo** : `/function donjon:caverne` construit les 42 salles en 2 étapes ; les arbres d'azalée ne perdent pas leurs feuilles, le gravier ne tombe pas, l'eau ne coule pas hors des bassins.

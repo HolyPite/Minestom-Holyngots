@@ -515,6 +515,9 @@ public final class CaverneWorldGenerator {
             int[] p = jigsawPos(r, d);
             c.set(p[0], p[1], p[2], jigsaw(d.facing()));
         }
+        int signs = 0;
+        for (int y = 0; y < r.sy; y++) for (int z = 0; z < r.sz; z++) for (int x = 0; x < r.sx; x++) if (c.get(x, y, z).name().endsWith("_sign")) signs++;
+        if (signs != r.signs.size()) System.out.println("ATTENTION : " + r.name + " a " + signs + " panneau(x) au lieu de " + r.signs.size());
         return c;
     }
 
@@ -1109,7 +1112,8 @@ public final class CaverneWorldGenerator {
             for (int z = 0; z < c.sz; z++) {
                 for (int x = 0; x < c.sx; x++) {
                     Block b = c.get(x, y, z);
-                    if (!b.solid() || b == RoomCanvas.ROCK || b.compare(Block.JIGSAW) || b.compare(Block.LADDER)) continue;
+                    // Kept cells hold the signs (solid for Minestom), stairs and ladders: never overgrown.
+                    if (!b.solid() || b == RoomCanvas.ROCK || c.kept(x, y, z) || b.nbt() != null) continue;
                     boolean shows = open(c, x + 1, y, z) || open(c, x - 1, y, z) || open(c, x, y + 1, z) || open(c, x, y - 1, z)
                             || open(c, x, y, z + 1) || open(c, x, y, z - 1);
                     if (!shows) continue;
