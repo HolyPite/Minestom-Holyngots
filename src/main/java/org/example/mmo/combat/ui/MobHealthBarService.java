@@ -17,13 +17,16 @@ import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.event.entity.EntityDeathEvent;
+import net.minestom.server.network.packet.server.play.DestroyEntitiesPacket;
 import net.minestom.server.network.packet.server.play.SetPassengersPacket;
 import net.minestom.server.timer.TaskSchedule;
 import org.example.mmo.combat.mechanic.StabilityManager;
 import org.example.mmo.combat.util.HealthUtils;
 import org.example.utils.TextStyles;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -223,10 +226,19 @@ public final class MobHealthBarService {
             }
         }
 
+        /**
+         * Players who got the display along with its mob (Minestom's vehicle chain) are not manual viewers, and
+         * {@code remove()} only destroys it for manual ones: without the explicit destroy, a mob killed in front of
+         * a player leaves its nameplate floating where it died.
+         */
         private void dispose() {
             if (display.isRemoved()) return;
+            Set<Player> seen = new HashSet<>(display.getViewers());
+            seen.addAll(victim.getViewers());
             if (!victim.isRemoved()) victim.removePassenger(display);
             display.remove();
+            DestroyEntitiesPacket destroy = new DestroyEntitiesPacket(display.getEntityId());
+            for (Player player : seen) player.sendPacket(destroy);
         }
     }
 }

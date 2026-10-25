@@ -30,11 +30,11 @@
 ## Groupe (`design/groupe.md`) — à plusieurs
 - [x] **Inviter** depuis le Journal → Groupe (bouton d'un joueur, ou son nom tapé dans le champ) et avec `/groupe inviter` ; l'invité voit le message avec **[Accepter] [Refuser]** cliquables et l'invitation dans sa fenêtre ; expiration après 60 s.
 - [x] **La fenêtre Groupe** : membres avec ★ chef, PV, distance et flèche ; « dans la Caverne » pour un membre en donjon ; « hors ligne (m:ss) » ; gérer un membre (nommer chef, exclure), quitter (avec confirmation).
-- [ ] **Déconnexion** : place gardée 5 min, le chef passe au suivant s'il se déconnecte, retour = « est de retour » ; au-delà, le joueur sort du groupe ; un groupe réduit à une personne se dissout.
+- [x] **Déconnexion** : place gardée 5 min, le chef passe au suivant s'il se déconnecte, retour = « est de retour » ; au-delà, le joueur sort du groupe ; un groupe réduit à une personne se dissout.
 - [x] **La barre de localisation** : chaque coéquipier du même monde dans sa couleur ; **est-ce qu'elle cache la barre du Souffle ?** (sinon `groupe.json5 → locator: AUCUNE`).
-- [ ] **L'onglet Groupe** du panneau de droite (Journal → Scoreboard) : couleurs, PV, distance et flèche, état de l'appel.
-- [ ] **Pas de dégâts entre coéquipiers** (frappe en arc, flèches), mais toujours entre joueurs hors groupe.
-- [ ] **Quêtes en commun** : un loup tué par un coéquipier à moins de 48 blocs fait avancer ta quête ; chacun reçoit ses objets de quête.
+- [x] **L'onglet Groupe** du panneau de droite (Journal → Scoreboard) : couleurs, PV, distance et flèche, état de l'appel.
+- [x] **Pas de dégâts entre coéquipiers** (frappe en arc, flèches), mais toujours entre joueurs hors groupe.
+- [x] **Quêtes en commun** : un loup tué par un coéquipier à moins de 48 blocs fait avancer ta quête ; chacun reçoit ses objets de quête.
 - [x] **L'appel avant un donjon** : seul le chef lance `/donjon entrer` ; fenêtre « Prêt / Pas cette fois » + boutons dans le chat ; un refus, 60 s sans réponse ou un changement dans le groupe annulent ; tous prêts → tout le monde entre ensemble, même de loin.
 - [ ] **Rejoindre le run du groupe** depuis la fenêtre Groupe (après `/donjon quitter`, ou en arrivant dans le groupe) ; plus possible une fois le Cœur vaincu.
 - [x] **La difficulté à 2, 3, 4** (`groupe.json5 → difficulty`) : nombre de monstres, PV, Gardien ; à peaufiner. *(vérifié 2026-10-25 : la hausse se sent ; l'équilibrage reste à peaufiner)*
@@ -73,6 +73,7 @@
   - *2026-10-25 :* ils flottaient mais s'agitaient sur place sans avancer (le chemin passait par le fond, d'où la berge est inaccessible, et l'eau était refusée par le pathfinder). Le chemin passe maintenant en surface. Vérifié en jeu le 2026-10-25.
 - [x] **Les tapis de mousse** (et neige fine, plantes) : les monstres marchent dessus et les traversent, au lieu de s'arrêter au bord.
 - [ ] **L'étiquette suit son monstre** : s'éloigner d'un monstre jusqu'à ne plus le voir, puis revenir (aussi à deux joueurs, l'un arrivant après l'autre) — le nom et les cœurs restent au-dessus de lui.
+- [ ] **L'étiquette disparaît avec son monstre** : tuer d'un coup un monstre du monde (et d'un donjon) en face de toi — plus de nom ni de barre qui flotte à l'endroit de sa mort. *(2026-10-25 : elle restait, le joueur l'ayant reçue avec son monstre n'étant pas compté comme spectateur par Minestom ; corrigé, à vérifier.)*
 - [ ] **Les 3 Cercles du Souffle** : Pas-de-Vent, Contre-Taille, Rupture.
 - [ ] **Le bestiaire v1** (`bestiaire.json5`) : Grégane (meute, agrippement), Sac-Vorbace (charge, point faible, fuite), Rampant (essaim).
 - [ ] **Builds variés**, une fois qu'il y aura plus de Cercles et d'équipement.
