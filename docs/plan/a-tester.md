@@ -28,16 +28,16 @@
 - [ ] **Équilibrage des raretés et des quantités** sur une vraie partie longue (vague 15 à 25) : chance par palier (`luckGrowthPerTier`), argent, quantités de munitions et de matériaux.
 
 ## Groupe (`design/groupe.md`) — à plusieurs
-- [ ] **Inviter** depuis le Journal → Groupe (bouton d'un joueur, ou son nom tapé dans le champ) et avec `/groupe inviter` ; l'invité voit le message avec **[Accepter] [Refuser]** cliquables et l'invitation dans sa fenêtre ; expiration après 60 s.
-- [ ] **La fenêtre Groupe** : membres avec ★ chef, PV, distance et flèche ; « dans la Caverne » pour un membre en donjon ; « hors ligne (m:ss) » ; gérer un membre (nommer chef, exclure), quitter (avec confirmation).
+- [x] **Inviter** depuis le Journal → Groupe (bouton d'un joueur, ou son nom tapé dans le champ) et avec `/groupe inviter` ; l'invité voit le message avec **[Accepter] [Refuser]** cliquables et l'invitation dans sa fenêtre ; expiration après 60 s.
+- [x] **La fenêtre Groupe** : membres avec ★ chef, PV, distance et flèche ; « dans la Caverne » pour un membre en donjon ; « hors ligne (m:ss) » ; gérer un membre (nommer chef, exclure), quitter (avec confirmation).
 - [ ] **Déconnexion** : place gardée 5 min, le chef passe au suivant s'il se déconnecte, retour = « est de retour » ; au-delà, le joueur sort du groupe ; un groupe réduit à une personne se dissout.
-- [ ] **La barre de localisation** : chaque coéquipier du même monde dans sa couleur ; **est-ce qu'elle cache la barre du Souffle ?** (sinon `groupe.json5 → locator: AUCUNE`).
+- [x] **La barre de localisation** : chaque coéquipier du même monde dans sa couleur ; **est-ce qu'elle cache la barre du Souffle ?** (sinon `groupe.json5 → locator: AUCUNE`).
 - [ ] **L'onglet Groupe** du panneau de droite (Journal → Scoreboard) : couleurs, PV, distance et flèche, état de l'appel.
 - [ ] **Pas de dégâts entre coéquipiers** (frappe en arc, flèches), mais toujours entre joueurs hors groupe.
 - [ ] **Quêtes en commun** : un loup tué par un coéquipier à moins de 48 blocs fait avancer ta quête ; chacun reçoit ses objets de quête.
-- [ ] **L'appel avant un donjon** : seul le chef lance `/donjon entrer` ; fenêtre « Prêt / Pas cette fois » + boutons dans le chat ; un refus, 60 s sans réponse ou un changement dans le groupe annulent ; tous prêts → tout le monde entre ensemble, même de loin.
+- [x] **L'appel avant un donjon** : seul le chef lance `/donjon entrer` ; fenêtre « Prêt / Pas cette fois » + boutons dans le chat ; un refus, 60 s sans réponse ou un changement dans le groupe annulent ; tous prêts → tout le monde entre ensemble, même de loin.
 - [ ] **Rejoindre le run du groupe** depuis la fenêtre Groupe (après `/donjon quitter`, ou en arrivant dans le groupe) ; plus possible une fois le Cœur vaincu.
-- [ ] **La difficulté à 2, 3, 4** (`groupe.json5 → difficulty`) : nombre de monstres, PV, Gardien ; à peaufiner.
+- [x] **La difficulté à 2, 3, 4** (`groupe.json5 → difficulty`) : nombre de monstres, PV, Gardien ; à peaufiner. *(vérifié 2026-10-25 : la hausse se sent ; l'équilibrage reste à peaufiner)*
 
 ## Donjon (`design/donjon.md`)
 - [x] **Les Claqueurs sur le chemin** (placement `PASSAGE`) : celui de la Gueule (vers la porte ouest), du couloir des racines, de la salle de l'éboulement et de l'Estomac se marchent dessus sans les chercher.
