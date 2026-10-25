@@ -73,7 +73,7 @@
   - *2026-10-25 :* ils flottaient mais s'agitaient sur place sans avancer (le chemin passait par le fond, d'où la berge est inaccessible, et l'eau était refusée par le pathfinder). Le chemin passe maintenant en surface. Vérifié en jeu le 2026-10-25.
 - [x] **Les tapis de mousse** (et neige fine, plantes) : les monstres marchent dessus et les traversent, au lieu de s'arrêter au bord.
 - [ ] **L'étiquette suit son monstre** : s'éloigner d'un monstre jusqu'à ne plus le voir, puis revenir (aussi à deux joueurs, l'un arrivant après l'autre) — le nom et les cœurs restent au-dessus de lui.
-- [ ] **L'étiquette disparaît avec son monstre** : tuer d'un coup un monstre du monde (et d'un donjon) en face de toi — plus de nom ni de barre qui flotte à l'endroit de sa mort. *(2026-10-25 : elle restait, le joueur l'ayant reçue avec son monstre n'étant pas compté comme spectateur par Minestom ; corrigé, à vérifier.)*
+- [x] **L'étiquette disparaît avec son monstre** : tuer d'un coup un monstre du monde (et d'un donjon) en face de toi — plus de nom ni de barre qui flotte à l'endroit de sa mort. *(2026-10-25 : elle restait, le joueur l'ayant reçue avec son monstre n'étant pas compté comme spectateur par Minestom ; corrigé, vérifié en jeu.)*
 - [ ] **Les 3 Cercles du Souffle** : Pas-de-Vent, Contre-Taille, Rupture.
 - [ ] **Le bestiaire v1** (`bestiaire.json5`) : Grégane (meute, agrippement), Sac-Vorbace (charge, point faible, fuite), Rampant (essaim).
 - [ ] **Builds variés**, une fois qu'il y aura plus de Cercles et d'équipement.
