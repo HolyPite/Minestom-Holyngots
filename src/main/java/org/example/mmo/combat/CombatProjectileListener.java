@@ -11,6 +11,7 @@ import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.projectile.ProjectileCollideWithEntityEvent;
 import net.minestom.server.tag.Tag;
+import org.example.mmo.group.GroupService;
 import org.example.mmo.admin.AdminToggleService;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
@@ -41,6 +42,7 @@ public class CombatProjectileListener {
             
             // Prevent self-damage if the projectile hits the shooter immediately
             if (attacker == victim) return;
+            if (GroupService.areMates(attacker, victim)) return;
 
             // Invulnerability check
             if (victim.isInvulnerable()) return;

@@ -213,7 +213,8 @@ Seul le nombre de salles change (valeurs réglables par donjon dans `config/donj
 - **Entrer** (en attendant les Gueules du jalon 4) :
   - `/donjon entrer <id> [taille]` crée un run (la taille `defaultSize` du donjon, `MOYEN` par défaut) et t'y envoie ;
   - `/donjon entrer <id> <taille> <graine>` (admins) rejoue un donjon précis ;
-  - `/donjon rejoindre <joueur>` te met dans le run d'un autre, avant qu'il soit trop avancé. C'est provisoire, jusqu'au système de groupe (tâche 6).
+  - **En groupe** (`design/groupe.md`) : seul le chef lance le donjon, après un **appel** où chaque membre en ligne coche « Prêt » ; tout le groupe entre alors ensemble. Un membre qui en est sorti, ou qui arrive dans le groupe, le **rejoint** depuis la fenêtre Groupe tant que le run n'est ni gagné ni échoué. `/donjon rejoindre <joueur>` ne sert plus qu'aux admins, pour les tests.
+  - **La difficulté** suit le nombre de joueurs debout dans le run quand une salle se réveille : plus de monstres, plus de PV, un Gardien plus solide (`groupe.json5 → difficulty`, premier jet).
 - **L'inventaire** : le run est rattaché au groupe « jeu », comme l'arène. On garde son équipement, et rien n'est perdu au retour. Jeter un objet est bloqué (il disparaîtrait à la fermeture).
 - **La mort** : on réapparaît à la **Gueule** après le délai habituel. Les monstres déjà tués le restent. *Si tout le groupe est mort en même temps*, le run **échoue** : tout le monde est renvoyé au monde.
 - **Le Cœur** *(codé le 2026-10-24)* : le Gardien tombé, c'est la **victoire** :
@@ -260,7 +261,7 @@ Les règles qui permettent de les enchaîner : les portes de côté sont toutes 
 3. ✅ *(2026-10-23)* **Le générateur** : assemblage, chevauchements, portes verticales, bouchons `MUR`, graine, tailles. Testé hors du jeu sur le donjon d'essai : 50 graines par taille, sans échec ni chevauchement, environ 1 ms par génération.
 4. ✅ *(2026-10-24)* **Les marqueurs** : monstres `UNIQUE` / `REPETE`, coffres via `butin.json5` (un tirage par joueur, avec la roulette), sources (Poche d'Ichon) et Slime d'Ichon. Le Gardien apparaît, sa victoire est la tâche 5.
 5. ✅ *(2026-10-24)* **La victoire** (titre, butin du Cœur pour chacun, colonne de sortie, fermeture 2 min après) et **les symbiotes-pièges** : Claqueur (morsure, immobilisation, poussière pour le repérer) et Bulbe Aigre (pustule, nuage acide). *Le vrai Gardien (un boss à phases du lore) reste à concevoir : `sunken_guardian` le remplace.*
-6. **Le groupe** (invitation, entrée commune, difficulté de 1 à 4 joueurs).
+6. ✅ *(2026-10-25)* **Le groupe** (`design/groupe.md`) : invitation, chef, appel avant l'entrée, entrée commune, rejoindre le run du groupe, difficulté de 1 à 4 joueurs (premier jet).
 7. **Le butin du donjon** : cristaux d'Éther, Cercles, artefacts, avec la **provenance** des objets (`design/butin.md` §10).
 
 **Le donjon d'essai** (`/donjon entrer test`, `/donjon construire test`) : `worlds/donjon_test`, généré par `TestWorldGenerator` (voir CLAUDE.md). Ce sont 21 cubes de béton ouverts (arêtes et sol), **sur une grille de 9**, une couleur par type : Gueule vert clair, couloirs gris clair, puits cyan, escalier bleu (avec une colonne d'échafaudage), carrefours jaunes, salles bleu clair, Cuve magenta, Estomac orange, Cœur rouge, `MUR` marron (pleins, un par direction). Il a des portes sur les côtés, une chaîne `salle_trappe` → `puits` → `salle_fond` en vertical, et des panneaux d'exemple (`[mob]`, `[coffre]`, `[source]`, `[piege]`, `[gardien]`). Il sert à tester le générateur et les marqueurs sans construire.

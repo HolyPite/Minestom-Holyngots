@@ -16,6 +16,7 @@ public final class CommandRegister {
         commands.register(new QuestsCommand());
         commands.register(new ArenaCommand());
         commands.register(new DungeonCommand());
+        commands.register(new GroupCommand());
         commands.register(new AdminCommand());
 
         commands.register(adminOnly(new GiveItemCommand()));

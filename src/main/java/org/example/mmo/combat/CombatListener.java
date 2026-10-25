@@ -19,6 +19,7 @@ import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
+import org.example.mmo.group.GroupService;
 import org.example.mmo.combat.history.DamageTracker;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.ui.CombatFx;
@@ -209,6 +210,7 @@ public class CombatListener {
         instance.getNearbyEntities(attacker.getPosition(), range).forEach(entity -> {
             if (entity == attacker) return;
             if (!(entity instanceof LivingEntity living)) return;
+            if (GroupService.areMates(attacker, entity)) return;
             if (living.isDead()) return;
 
             Vec toTarget = entity.getPosition().add(0, living.getEyeHeight()/2, 0).sub(eyePos).asVec();

@@ -22,9 +22,10 @@ import java.util.List;
  */
 public final class ScoreboardConfigGui {
 
-    private static final int SLOT_QUESTS = 2;
-    private static final int SLOT_GEMS = 4;
-    private static final int SLOT_HIDDEN = 6;
+    private static final int SLOT_QUESTS = 1;
+    private static final int SLOT_GEMS = 3;
+    private static final int SLOT_GROUP = 5;
+    private static final int SLOT_HIDDEN = 7;
 
     private static final ItemStack FILLER = UiTheme.FILLER;
 
@@ -40,6 +41,7 @@ public final class ScoreboardConfigGui {
             ScoreboardTab target = switch (event.getSlot()) {
                 case SLOT_QUESTS -> ScoreboardTab.QUESTS;
                 case SLOT_GEMS -> ScoreboardTab.GEMS;
+                case SLOT_GROUP -> ScoreboardTab.GROUP;
                 case SLOT_HIDDEN -> ScoreboardTab.HIDDEN;
                 default -> null;
             };
@@ -57,6 +59,7 @@ public final class ScoreboardConfigGui {
         for (int i = 0; i < inv.getSize(); i++) inv.setItemStack(i, FILLER);
         inv.setItemStack(SLOT_QUESTS, button(Material.WRITTEN_BOOK, ScoreboardTab.QUESTS, current));
         inv.setItemStack(SLOT_GEMS, button(Material.AMETHYST_CLUSTER, ScoreboardTab.GEMS, current));
+        inv.setItemStack(SLOT_GROUP, button(Material.CAMPFIRE, ScoreboardTab.GROUP, current));
         inv.setItemStack(SLOT_HIDDEN, button(Material.BARRIER, ScoreboardTab.HIDDEN, current));
     }
 

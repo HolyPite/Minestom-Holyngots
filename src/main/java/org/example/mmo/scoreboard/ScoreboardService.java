@@ -15,6 +15,10 @@ import org.example.data.data_class.PlayerData;
 import org.example.mmo.gem.GemDefinition;
 import org.example.mmo.gem.GemLoadoutService;
 import org.example.mmo.gem.GemRegistry;
+import org.example.mmo.group.Group;
+import org.example.mmo.group.GroupDialogs;
+import org.example.mmo.group.GroupService;
+import org.example.mmo.group.ReadyCheck;
 import org.example.mmo.npc.NPC;
 import org.example.mmo.npc.NpcRegistry;
 import org.example.mmo.quest.api.IQuestObjective;
@@ -36,7 +40,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Per-player sidebar scoreboard with switchable tabs (Quests / Gems / Hidden). The Gems tab shows
+ * Per-player sidebar scoreboard with switchable tabs (Quests / Gems / Group / Hidden). The Gems tab shows
  * equipped gems with live cooldowns; the active tab is refreshed on a shared tick. The tab is
  * cycled by the {@code scoreboard_config} player-menu entry. Tab choice is in-memory (per session).
  */
@@ -117,6 +121,7 @@ public final class ScoreboardService {
         List<Component> lines = switch (tab) {
             case QUESTS -> questLines(player);
             case GEMS -> gemLines(player);
+            case GROUP -> groupLines(player);
             case HIDDEN -> List.of();
         };
         applyLines(sidebar, lines);
@@ -142,6 +147,30 @@ public final class ScoreboardService {
                 sidebar.removeLine(id);
             }
         }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* GROUP tab                                                          */
+    /* ------------------------------------------------------------------ */
+    private static List<Component> groupLines(Player player) {
+        List<Component> lines = new ArrayList<>();
+        Group g = GroupService.groupOf(player);
+        if (g == null) {
+            lines.add(Component.text("Aucun groupe", NamedTextColor.GRAY));
+            lines.add(Component.text("Journal → Groupe", NamedTextColor.DARK_GRAY));
+            return lines;
+        }
+        long now = System.currentTimeMillis();
+        for (UUID member : g.members()) {
+            if (lines.size() >= MAX_LINES) break;
+            lines.add(GroupDialogs.memberLine(player, g, member, now, false));
+        }
+        ReadyCheck check = g.readyCheck();
+        if (check != null && lines.size() < MAX_LINES) {
+            long ready = g.onlinePlayers().stream().filter(p -> check.answer(p.getUuid()) == ReadyCheck.Answer.PRET).count();
+            lines.add(Component.text("Appel : " + ready + "/" + g.onlinePlayers().size() + " prêts · " + check.secondsLeft(now) + " s", NamedTextColor.GOLD));
+        }
+        return lines;
     }
 
     /* ------------------------------------------------------------------ */

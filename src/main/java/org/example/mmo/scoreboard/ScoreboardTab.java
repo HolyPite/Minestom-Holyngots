@@ -8,6 +8,7 @@ package org.example.mmo.scoreboard;
 public enum ScoreboardTab {
     QUESTS("Quêtes"),
     GEMS("Cercles"),
+    GROUP("Groupe"),
     HIDDEN("Masqué");
 
     private final String label;

@@ -19,8 +19,9 @@ import org.example.mmo.dungeon.RoomTool;
 import org.example.mmo.dungeon.RoomVisualizer;
 
 /**
- * {@code /donjon entrer <id>}, {@code rejoindre <joueur>}, {@code quitter}, {@code liste} (everyone, until the
- * in-world Gueules of jalon 4); {@code construire <id>}, {@code recharger} and the room tool {@code salle …} (admins).
+ * {@code /donjon entrer <id>}, {@code quitter}, {@code liste} (everyone, until the in-world Gueules of jalon 4; in a
+ * group the leader calls the appeal); {@code rejoindre <joueur>}, {@code construire <id>}, {@code recharger} and the
+ * room tool {@code salle …} (admins).
  */
 public final class DungeonCommand extends Command {
 
@@ -35,8 +36,8 @@ public final class DungeonCommand extends Command {
                 .forEach(p -> suggestion.addEntry(new SuggestionEntry(p.getUsername()))));
 
         setDefaultExecutor((sender, ctx) -> sender.sendMessage(Component.text(
-                "/donjon entrer <id> [taille] · /donjon rejoindre <joueur> · /donjon quitter · /donjon liste"
-                        + (AdminRegistry.isAdmin(sender) ? " · /donjon entrer <id> <taille> <graine> · /donjon construire <id> · /donjon recharger · /donjon salle …" : ""),
+                "/donjon entrer <id> [taille] · /donjon quitter · /donjon liste (en groupe : le chef lance, tout le monde coche Prêt)"
+                        + (AdminRegistry.isAdmin(sender) ? " · /donjon entrer <id> <taille> <graine> · /donjon rejoindre <joueur> · /donjon construire <id> · /donjon recharger · /donjon salle …" : ""),
                 NamedTextColor.GRAY)));
 
         ArgumentEnum<DungeonSize> size = ArgumentType.Enum("taille", DungeonSize.class);
@@ -51,7 +52,7 @@ public final class DungeonCommand extends Command {
         addConditionalSyntax((sender, cmd) -> AdminRegistry.isAdmin(sender), (sender, ctx) -> {
             if (sender instanceof Player p) DungeonService.enter(p, ctx.get(id), ctx.get(size), ctx.get(seed));
         }, enter, id, size, seed);
-        addSyntax((sender, ctx) -> {
+        addConditionalSyntax((sender, cmd) -> AdminRegistry.isAdmin(sender), (sender, ctx) -> {
             if (sender instanceof Player p) DungeonService.join(p, MinecraftServer.getConnectionManager().findOnlinePlayer(ctx.get(target)));
         }, ArgumentType.Literal("rejoindre"), target);
         addSyntax((sender, ctx) -> {

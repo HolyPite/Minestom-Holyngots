@@ -12,6 +12,7 @@ import org.example.data.data_class.PlayerData;
 import org.example.mmo.combat.history.DamageHistory;
 import org.example.mmo.combat.history.DamageRecord;
 import org.example.mmo.combat.history.DamageTracker;
+import org.example.mmo.group.GroupService;
 import org.example.mmo.quest.QuestManager;
 import org.example.mmo.quest.api.IQuestObjective;
 import org.example.mmo.quest.event.PlayerKillEntityEvent;
@@ -44,6 +45,10 @@ public final class QuestCombatService {
                 Player killer = history.findLastPlayerAttacker();
                 if (killer != null) {
                     QuestManager.getEventNode().call(new PlayerKillEntityEvent(killer, deadEntity));
+                    // Quests are shared within a group: mates close by count the kill too.
+                    for (Player mate : GroupService.questSharers(killer)) {
+                        QuestManager.getEventNode().call(new PlayerKillEntityEvent(mate, deadEntity));
+                    }
                 }
             }
             DamageTracker.clear(deadEntity);

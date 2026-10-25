@@ -1,5 +1,8 @@
 package org.example.mmo.dungeon;
 
+import net.minestom.server.entity.attribute.AttributeModifier;
+import net.minestom.server.entity.attribute.AttributeOperation;
+import org.example.mmo.group.GroupTuning;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
@@ -54,6 +57,7 @@ final class DungeonMarkers {
 
     static final Tag<String> SOURCE = Tag.String("holyngots:dungeon_source");
     static final Tag<Boolean> GUARDIAN = Tag.Boolean("holyngots:dungeon_guardian");
+    private static final Key GROUP_HEALTH = Key.key("holyngots", "group_health");
 
     private static final Sound CHEST_OPEN = Sound.sound(Key.key("block.chest.open"), Sound.Source.BLOCK, 0.8f, 1f);
     private static final Sound SOURCE_BURST = Sound.sound(Key.key("block.slime_block.break"), Sound.Source.HOSTILE, 1.2f, 0.6f);
@@ -121,10 +125,13 @@ final class DungeonMarkers {
             }
             s.alive.removeIf(e -> e.isDead() || e.isRemoved());
             if (now < s.nextAt || present.stream().noneMatch(p -> inside(s.room.box, p.getPosition()))) continue;
-            int room = s.spec.max() - s.alive.size();
-            int n = Math.min(room, s.spec.count().pick(ThreadLocalRandom.current()));
+            int players = standing(run);
+            GroupTuning.Difficulty d = GroupTuning.get().difficulty;
+            double countFactor = GroupTuning.Difficulty.at(d.mobCount, players);
+            int room = (int) Math.ceil(s.spec.max() * countFactor) - s.alive.size();
+            int n = Math.min(room, scaled(s.spec.count().pick(ThreadLocalRandom.current()), countFactor));
             for (int i = 0; i < n; i++) {
-                LivingEntity mob = spawnMob(run, s.spec.mob(), s.pos, s.spec.radius());
+                LivingEntity mob = spawnMob(run, s.spec.mob(), s.pos, s.spec.radius(), GroupTuning.Difficulty.at(d.mobHealth, players));
                 if (mob != null) s.alive.add(mob);
             }
             s.nextAt = now + s.spec.intervalSeconds() * 1000L;
@@ -133,6 +140,8 @@ final class DungeonMarkers {
 
     private static void activate(DungeonRun run, DungeonRun.RunRoom room, long now) {
         room.active = true;
+        int players = standing(run);
+        GroupTuning.Difficulty d = GroupTuning.get().difficulty;
         // Sources first: the spawners they feed check them.
         for (DungeonRun.PlacedMarker m : room.markers) {
             if (m.spec() instanceof MarkerSpec.Source s) spawnSource(run, s, m.pos());
@@ -140,8 +149,8 @@ final class DungeonMarkers {
         for (DungeonRun.PlacedMarker m : room.markers) {
             switch (m.spec()) {
                 case MarkerSpec.Mob mob when mob.mode() == SpawnMode.UNIQUE -> {
-                    int n = mob.count().pick(ThreadLocalRandom.current());
-                    for (int i = 0; i < n; i++) spawnMob(run, mob.mob(), m.pos(), mob.radius());
+                    int n = scaled(mob.count().pick(ThreadLocalRandom.current()), GroupTuning.Difficulty.at(d.mobCount, players));
+                    for (int i = 0; i < n; i++) spawnMob(run, mob.mob(), m.pos(), mob.radius(), GroupTuning.Difficulty.at(d.mobHealth, players));
                 }
                 case MarkerSpec.Mob mob -> {
                     // A won dungeon starves: no more repeated spawns.
@@ -149,7 +158,7 @@ final class DungeonMarkers {
                 }
                 case MarkerSpec.Trap trap -> DungeonTraps.arm(run, trap.kind(), m.pos());
                 case MarkerSpec.Guardian g -> {
-                    LivingEntity boss = spawnMob(run, g.mob(), m.pos(), 0);
+                    LivingEntity boss = spawnMob(run, g.mob(), m.pos(), 0, GroupTuning.Difficulty.at(d.guardianHealth, players));
                     if (boss != null) boss.setTag(GUARDIAN, true);
                 }
                 default -> {}
@@ -157,13 +166,32 @@ final class DungeonMarkers {
         }
     }
 
-    private static LivingEntity spawnMob(DungeonRun run, String id, Vec at, double radius) {
+    private static LivingEntity spawnMob(DungeonRun run, String id, Vec at, double radius, double healthFactor) {
         MobArchetype archetype = MobRegistry.get(id);
         if (archetype == null) return null;
         Pos pos = spot(run.instance, at, radius);
         LivingEntity mob = GameContext.get().mobSpawnService().spawn(archetype, run.instance, pos).resolveEntity().orElse(null);
-        if (mob != null) run.spawned.add(mob);
+        if (mob == null) return null;
+        run.spawned.add(mob);
+        if (Math.abs(healthFactor - 1) > 1e-6) {
+            var health = mob.getAttribute(Attribute.MAX_HEALTH);
+            health.removeModifier(GROUP_HEALTH);
+            health.addModifier(new AttributeModifier(GROUP_HEALTH, healthFactor - 1, AttributeOperation.ADD_MULTIPLIED_BASE));
+            mob.setHealth((float) health.getValue());
+        }
         return mob;
+    }
+
+    /** Players of the run standing (not dying), at least 1: the difficulty (groupe.json5 → difficulty). */
+    private static int standing(DungeonRun run) {
+        return (int) Math.max(1, run.instance.getPlayers().stream().filter(p -> !PlayerDeathService.isDying(p)).count());
+    }
+
+    /** {@code n × factor}, the fraction rounded at random (1.5 → 1 or 2). */
+    private static int scaled(int n, double factor) {
+        double v = n * factor;
+        int whole = (int) Math.floor(v);
+        return whole + (ThreadLocalRandom.current().nextDouble() < v - whole ? 1 : 0);
     }
 
     private static void spawnSource(DungeonRun run, MarkerSpec.Source spec, Vec at) {

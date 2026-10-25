@@ -28,6 +28,8 @@ import org.example.mmo.dungeon.DungeonTuning.DungeonSize;
 import org.example.mmo.dungeon.DungeonTuning.Dungeon;
 import org.example.mmo.dungeon.DungeonTuning.Room;
 import org.example.mmo.dungeon.DungeonTuning.RoomType;
+import org.example.mmo.group.Group;
+import org.example.mmo.group.GroupService;
 import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.player.teleport.TeleportUtils;
 import org.slf4j.Logger;
@@ -92,6 +94,17 @@ public final class DungeonService {
         RoomVisualizer.init();
         DungeonMarkers.init(gameNode);
         DungeonTraps.init(gameNode);
+        GroupService.addAction(p -> {
+            DungeonRun run = groupRun(p);
+            return run == null ? List.of() : List.of(new GroupService.Action(
+                    Component.text("Rejoindre le groupe dans " + run.dungeonName, NamedTextColor.LIGHT_PURPLE),
+                    Component.text("Ton groupe y est en ce moment."), DungeonService::joinGroupRun));
+        });
+        GroupService.addWhereLabel(p -> {
+            DungeonRun run = runs.get(p.getInstance());
+            if (run != null) return "dans " + run.dungeonName;
+            return builds.containsValue(p.getInstance()) ? "en construction" : null;
+        });
     }
 
     static java.util.Collection<DungeonRun> runs() {
@@ -114,6 +127,10 @@ public final class DungeonService {
     /* commands                                                           */
     /* ------------------------------------------------------------------ */
 
+    /**
+     * Opens a run. In a group with other members online, only the leader may, and only once everyone has
+     * answered the appeal (design groupe §5); then the whole group enters together.
+     */
     public static void enter(Player player, String id, DungeonSize size, Long seed) {
         Dungeon def = DungeonTuning.get().dungeon(id);
         if (def == null) {
@@ -124,32 +141,84 @@ public final class DungeonService {
             player.sendActionBar(Component.text("Tu es déjà dans un donjon (/donjon quitter)", NamedTextColor.GRAY));
             return;
         }
-        if (!loading.add(player.getUuid())) return;
-        player.showTitle(Title.title(Component.text("Le donjon s'ouvre…", NamedTextColor.DARK_PURPLE).decorate(TextDecoration.ITALIC),
-                Component.text(def.name, NamedTextColor.GRAY), Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(400))));
         String key = id.trim().toLowerCase();
         DungeonSize chosen = size != null ? size : def.defaultSize != null ? def.defaultSize : DungeonSize.MOYEN;
+        Group group = GroupService.groupOf(player);
+        List<Player> mates = GroupService.mates(player);
+        if (group == null || mates.isEmpty()) {
+            open(List.of(player), key, def, chosen, seed, group == null ? -1 : group.id());
+            return;
+        }
+        if (!group.isLeader(player)) {
+            player.sendActionBar(Component.text("Seul le chef du groupe lance un donjon", NamedTextColor.RED));
+            return;
+        }
+        for (Player mate : mates) {
+            if (runs.containsKey(mate.getInstance())) {
+                player.sendActionBar(Component.text(mate.getUsername() + " est déjà dans un donjon", NamedTextColor.RED));
+                return;
+            }
+        }
+        GroupService.readyCheck(player, "partir pour " + def.name + " (" + chosen.name().toLowerCase() + ")",
+                team -> open(team, key, def, chosen, seed, group.id()));
+    }
+
+    /** Lays out a run and sends {@code team} in (the first one is the leader: feedback, admin report). */
+    private static void open(List<Player> team, String key, Dungeon def, DungeonSize chosen, Long seed, int groupId) {
+        Player leader = team.getFirst();
+        if (!leader.isOnline() || runs.containsKey(leader.getInstance())) return;
+        if (!loading.add(leader.getUuid())) return;
+        Title title = Title.title(Component.text("Le donjon s'ouvre…", NamedTextColor.DARK_PURPLE).decorate(TextDecoration.ITALIC),
+                Component.text(def.name, NamedTextColor.GRAY), Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(400)));
+        team.forEach(p -> p.showTitle(title));
         long runSeed = seed != null ? seed : ThreadLocalRandom.current().nextLong();
-        plan(player, key, def, chosen, runSeed).thenAccept(plan -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
-            loading.remove(player.getUuid());
-            if (!player.isOnline()) return;
+        plan(leader, key, def, chosen, runSeed).thenAccept(plan -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
+            loading.remove(leader.getUuid());
+            List<Player> going = team.stream().filter(p -> p.isOnline() && !runs.containsKey(p.getInstance())
+                    && !PlayerDeathService.isDying(p)).toList();
+            if (going.isEmpty()) return;
             DungeonRun run = new DungeonRun(key, def.name, chosen, plan.placements(), plan.fills(), runSeed, plan.rooms());
+            run.groupId = groupId;
             runs.put(run.instance, run);
             registry.registerGameplayInstance(run.instance);
-            LOG.info("Dungeon run '{}' opened for {}: {} rooms, size {}, seed {}", key, player.getUsername(),
-                    plan.placements().size(), chosen, runSeed);
-            send(player, run);
-            if (AdminRegistry.isAdmin(player)) plan.report().forEach(player::sendMessage);
-            player.sendMessage(Component.text("Tu entres dans " + def.name + ". ", NamedTextColor.DARK_PURPLE)
-                    .append(Component.text("/donjon quitter pour ressortir.", NamedTextColor.GRAY)));
+            LOG.info("Dungeon run '{}' opened for {}: {} rooms, size {}, seed {}", key,
+                    String.join(", ", going.stream().map(Player::getUsername).toList()), plan.placements().size(), chosen, runSeed);
+            for (Player p : going) {
+                send(p, run);
+                if (AdminRegistry.isAdmin(p)) plan.report().forEach(p::sendMessage);
+                p.sendMessage(Component.text("Tu entres dans " + def.name + ". ", NamedTextColor.DARK_PURPLE)
+                        .append(Component.text("/donjon quitter pour ressortir.", NamedTextColor.GRAY)));
+            }
         })).exceptionally(err -> {
-            loading.remove(player.getUuid());
+            loading.remove(leader.getUuid());
             LOG.error("Dungeon '{}': could not open a run", key, err);
-            player.sendMessage(Component.text("Le donjon n'a pas pu s'ouvrir (voir la console).", NamedTextColor.RED));
+            team.forEach(p -> p.sendMessage(Component.text("Le donjon n'a pas pu s'ouvrir (voir la console).", NamedTextColor.RED)));
             return null;
         });
     }
 
+    /** The run of the player's group they could join (not finished, not where they already are), or null. */
+    private static DungeonRun groupRun(Player player) {
+        Group g = GroupService.groupOf(player);
+        if (g == null || runs.containsKey(player.getInstance())) return null;
+        for (DungeonRun run : runs.values()) {
+            if (run.groupId == g.id() && !run.failed && run.victoryAtMs < 0) return run;
+        }
+        return null;
+    }
+
+    private static void joinGroupRun(Player player) {
+        DungeonRun run = groupRun(player);
+        if (run == null) {
+            player.sendActionBar(Component.text("Ton groupe n'a pas de donjon à rejoindre", NamedTextColor.GRAY));
+            return;
+        }
+        if (PlayerDeathService.isDying(player)) return;
+        send(player, run);
+        player.sendMessage(Component.text("Tu rejoins ton groupe dans " + run.dungeonName + ".", NamedTextColor.DARK_PURPLE));
+    }
+
+    /** Admin testing: into another player's run, group or not. */
     public static void join(Player player, Player target) {
         DungeonRun run = target == null ? null : runs.get(target.getInstance());
         if (run == null) {

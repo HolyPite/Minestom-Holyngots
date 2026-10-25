@@ -17,9 +17,12 @@ import org.example.mmo.combat.history.DamageTracker;
 import org.example.mmo.item.ItemDelivery;
 import org.example.mmo.mob.behaviour.MobBehaviour;
 import org.example.mmo.mob.loot.MobLootBundles;
+import org.example.mmo.group.GroupService;
 import org.example.mmo.mob.loot.MobQuestLootRoller;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -118,6 +121,7 @@ public final class MobAiService {
         if (history == null) {
             if (killer instanceof Player player) {
                 giveQuestLoot(instance, player, dropInstance, dropPosition);
+                GroupService.questSharers(player).forEach(mate -> giveQuestLoot(instance, mate, dropInstance, dropPosition));
                 giveBundle(instance, player, dropInstance, dropPosition);
             }
             return;
@@ -156,10 +160,12 @@ public final class MobAiService {
             return;
         }
 
+        Set<Player> questPlayers = new LinkedHashSet<>(eligiblePlayers);
         for (Player player : eligiblePlayers) {
-            giveQuestLoot(instance, player, dropInstance, dropPosition);
             giveBundle(instance, player, dropInstance, dropPosition);
+            questPlayers.addAll(GroupService.questSharers(player));
         }
+        for (Player player : questPlayers) giveQuestLoot(instance, player, dropInstance, dropPosition);
     }
 
     private static void giveQuestLoot(MobInstance instance,

@@ -82,6 +82,8 @@ final class DungeonRun {
     volatile long emptySinceMs = -1;
     volatile boolean failed;
     final DungeonTuning.DungeonSize size;
+    /** The group the run belongs to (its members may join it), -1 for a lone player. */
+    volatile int groupId = -1;
     final long openedAtMs = System.currentTimeMillis();
     /** When the Guardian fell, or -1 (see {@link DungeonVictory}). */
     volatile long victoryAtMs = -1;

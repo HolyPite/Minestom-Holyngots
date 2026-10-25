@@ -1,0 +1,49 @@
+// Le groupe : de 1 à 4 joueurs autour d'un chef, dans le monde comme au donjon.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Nombre maximal de joueurs dans un groupe.
+  "maxSize": 4,
+  // Secondes avant qu'une invitation expire.
+  "inviteSeconds": 60,
+  // Secondes pendant lesquelles un joueur déconnecté garde sa place dans le groupe.
+  "disconnectGraceSeconds": 300,
+  // Secondes laissées à chaque membre pour répondre à un appel (avant un donjon) ; sans réponse, l'appel est annulé.
+  "readySeconds": 60,
+  // Distance (en blocs, même monde) jusqu'à laquelle un monstre tué par un coéquipier fait avancer tes quêtes « tuer » et te donne ses objets de quête.
+  "questShareRadius": 48.0,
+  // Les coéquipiers sur la barre de localisation : BARRE (affichés) ou AUCUNE.
+  "locator": "BARRE",
+  // Couleur de chaque place du groupe (ordre d'arrivée), en hexadécimal : barre de localisation et panneau de droite.
+  "colors": [
+    "#55FF55",
+    "#55FFFF",
+    "#FFAA00",
+    "#FF55FF"
+  ],
+
+  // Difficulté des donjons selon le nombre de joueurs (premier jet, à peaufiner).
+  "difficulty": {
+    // Multiplicateur du nombre de monstres d'un panneau [mob], pour 1, 2, 3, 4 joueurs debout dans le run (un nombre non entier est arrondi au hasard).
+    "mobCount": [
+      1.0,
+      1.5,
+      2.0,
+      2.5
+    ],
+    // Multiplicateur des PV des monstres, pour 1, 2, 3, 4 joueurs.
+    "mobHealth": [
+      1.0,
+      1.25,
+      1.5,
+      1.75
+    ],
+    // Multiplicateur des PV du Gardien, pour 1, 2, 3, 4 joueurs.
+    "guardianHealth": [
+      1.0,
+      1.6,
+      2.2,
+      2.8
+    ]
+  }
+}
