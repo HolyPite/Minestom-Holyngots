@@ -22,7 +22,7 @@ import java.util.function.IntBinaryOperator;
  * Dev tool: sculpts the build world of the first biome, <b>la Caverne</b> ({@code worlds/donjon_caverne}, design
  * §6) — closed cave rooms on a 9-block grid, mineral near the Gueule, living (moss, roots, flesh) deeper, crystalline
  * around the Cœur, lit by invisible light blocks — and declares them as dungeon {@code caverne} in
- * {@code donjons.json5} (its other settings are kept). With the argument {@code datapack}, also writes the
+ * {@code donjons/} (its other settings are kept). With the argument {@code datapack}, also writes the
  * singleplayer datapack ({@link DevWorld}). Run with the server stopped:
  * {@code java -cp build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar org.example.mmo.dungeon.CaverneWorldGenerator [datapack]}.
  *
@@ -192,8 +192,8 @@ public final class CaverneWorldGenerator {
 
         String error = DevWorld.declare("caverne", "la Caverne", WORLD, "minecraft:stone", rooms);
         System.out.println(error == null
-                ? "OK : " + rooms.size() + " salles dans worlds/" + WORLD + ", donjon 'caverne' déclaré dans config/donjons.json5"
-                : "Monde écrit, mais donjons.json5 n'a pas pu être enregistré : " + error);
+                ? "OK : " + rooms.size() + " salles dans worlds/" + WORLD + ", donjon 'caverne' déclaré dans config/donjons/liste/caverne.json5"
+                : "Monde écrit, mais config/donjons/ n'a pas pu être enregistré : " + error);
         System.exit(0);
     }
 

@@ -1,0 +1,27 @@
+// === ESQUIVE : touche « Échanger les mains » (F) ou double-tap ===
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Coût d'une esquive sans Agilité. Coût réel = baseCost × 100 / (100 + Agilité).
+  "baseCost": 25.0,
+  // Durée d'invincibilité au début de l'esquive (ms). 300 ms = 6 ticks.
+  "iframeMs": 300,
+  // Un coup esquivé dans cette fenêtre (ms, depuis le début) est une esquive parfaite.
+  "perfectMs": 200,
+  // Délai minimum entre deux esquives, anti-spam (ms).
+  "minIntervalMs": 500,
+  // Souffle rendu par une esquive parfaite.
+  "perfectRefund": 15.0,
+  // Après une esquive parfaite, la frappe lancée dans ce délai compte comme PARFAITE (ms).
+  "riposteWindowMs": 1000,
+  // Délai max entre les deux appuis d'un double-tap (ms). Plus grand = plus facile, mais plus d'esquives involontaires.
+  "doubleTapMs": 250,
+  // Vitesse de la ruée, en blocs par seconde (20 = 1 bloc par tick).
+  "dashSpeed": 20.0,
+  // Durée de la ruée en ticks. Distance ≈ dashSpeed / 20 × dashTicks.
+  "dashTicks": 5,
+  // Part de la vitesse gardée à la fin de la ruée : 0 = arrêt sec, 1 = longue glissade.
+  "endSpeedFactor": 0.35,
+  // Bonus de vitesse pendant la ruée, qui élargit le champ de vision (0.6 = +60 %, 0 = désactivé).
+  "fovBoost": 0.6
+}

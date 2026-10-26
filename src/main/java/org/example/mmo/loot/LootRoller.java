@@ -64,7 +64,7 @@ public final class LootRoller {
     public static @Nullable Drop roll(String category, String name, int tier) {
         LootTable table = LootTuning.get().table(category, name);
         if (table == null) {
-            LOG.warn("Loot table '{} > {}' not found in butin.json5", category, name);
+            LOG.warn("Loot table '{} > {}' not found in config/butin/tables/", category, name);
             return null;
         }
         return roll(table, tier);

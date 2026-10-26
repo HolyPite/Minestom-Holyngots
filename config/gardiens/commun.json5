@@ -1,0 +1,19 @@
+// Pour tous les Gardiens.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Quand plus aucun joueur n'est dans la salle du Gardien : REINITIALISE (PV pleins, retour à la phase 1) ou RIEN.
+  "reset": "REINITIALISE",
+  // Secondes sans joueur dans la salle avant la réinitialisation.
+  "resetSeconds": 10,
+  // Secondes de mémoire de la menace : les dégâts et l'Impact infligés plus anciens ne comptent plus pour choisir sa cible.
+  "threatSeconds": 10,
+  // Poids de l'Impact dans la menace (1 point d'Impact = N points de dégâts) : celui qui casse la Garde attire le Gardien.
+  "threatImpactWeight": 3.0,
+  // Ticks de pause entre deux attaques.
+  "attackGapTicks": 12,
+  // Hauteur (en blocs) des particules des zones annoncées au sol.
+  "telegraphHeight": 0.15,
+  // Rayon (en blocs) autour du Gardien hors donjon (/spawnmob) : sa « salle » de test.
+  "testArenaRadius": 16.0
+}

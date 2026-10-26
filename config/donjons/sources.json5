@@ -1,0 +1,17 @@
+// Les types de source d'un panneau [source] (« [source] / poche_ichon / nom cuve1 »).
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "poche_ichon": {
+    // Nom affiché au-dessus.
+    "name": "Poche d'Ichon",
+    // Entité Minecraft qui la représente (minecraft:slime, minecraft:magma_cube…).
+    "entity": "minecraft:slime",
+    // Points de vie.
+    "health": 60.0,
+    // Taille, pour un slime ou un cube de magma (1 = petit, 4 = gros).
+    "size": 4,
+    // Message à tous les joueurs du run quand elle est détruite.
+    "destroyedMessage": "La Poche d'Ichon éclate : la Cuve se tait."
+  }
+}

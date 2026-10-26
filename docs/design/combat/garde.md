@@ -1,6 +1,6 @@
 # La Garde (ex-Stabilité) — fiche de design (jalon 1)
 
-> Statut : **VALIDÉ** le 2026-10-13. Valeurs dans `config/combat.json5` (section `garde`), rechargeables avec `/reloadconfig`.
+> Statut : **VALIDÉ** le 2026-10-13. Valeurs dans `config/combat/garde.json5`, rechargeables avec `/reloadconfig`.
 
 ## Intention
 La Stabilité existait mais restait **invisible** : personne ne savait qu'elle était là. Pourtant, c'est elle qui donne de la profondeur au combat au corps à corps : un coup lourd, une riposte ou une onde de choc doivent *ouvrir* un ennemi. On la renomme **Garde**. Le principe : **on la lit dans le comportement du mob, pas sur une jauge.**
@@ -23,7 +23,7 @@ La Stabilité existait mais restait **invisible** : personne ne savait qu'elle �
 5. **Récupération** : la Garde remonte (40/s) après **3 s** sans coup. En sortie de Brèche, elle repart à zéro.
 6. **Une ligne de Garde dans l'étiquette** du mob, entre son nom et ses cœurs : `◆◆◆◆◆◆◇◇◇◇ Garde` en jaune, **cachée tant que la Garde est intacte**, affichée dès qu'elle s'use, et **« BRÈCHE »** pendant la Brèche. C'est la même chose pour les boss. *(2026-10-24 : remplace la barre de boss des `MobTag.BOSS`, qu'on confondait avec une barre de vie ; elle était invisible tant que la Garde était pleine, puis apparaissait.)*
 
-## Valeurs (`combat.json5` → `garde`)
+## Valeurs (`combat/garde.json5`)
 `baseImpact` 10 · `minChargeForImpact` 0,5 · `chargeExponent` 2 · `perfectImpactFactor` 1,5 · `sparkRatio` 0,5 · `staggerRatio` 0,8 · `breachMs` 2000 · `breachDamageBonus` 0,3 · `regenDelayMs` 3000 · `regenPerSecond` 40.
 
 ## Plus tard (Parking)

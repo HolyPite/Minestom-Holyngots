@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Admin loot testing on any table of {@code butin.json5}: {@code /butin liste},
+ * Admin loot testing on any table of {@code butin/}: {@code /butin liste},
  * {@code /butin simuler <catégorie> <table> [palier] [tirages]} (statistics, no animation),
  * {@code /butin tirer <catégorie> <table> [palier]} (one real roll, with the roulette, given to you).
  */
@@ -80,10 +80,10 @@ public final class LootCommand extends Command {
     private static void list(CommandSender sender) {
         Map<String, Map<String, LootTable>> all = LootTuning.get().categories;
         if (all == null || all.isEmpty()) {
-            sender.sendMessage(Component.text("Aucune table dans butin.json5.", NamedTextColor.GRAY));
+            sender.sendMessage(Component.text("Aucune table dans config/butin/tables/.", NamedTextColor.GRAY));
             return;
         }
-        sender.sendMessage(Component.text("Tables de butin (butin.json5) :", NamedTextColor.GOLD));
+        sender.sendMessage(Component.text("Tables de butin (config/butin/tables/) :", NamedTextColor.GOLD));
         all.forEach((cat, tables) -> sender.sendMessage(Component.text(" " + cat + " : ", NamedTextColor.YELLOW)
                 .append(Component.text(tables == null ? "—" : String.join(", ", tables.keySet()), NamedTextColor.WHITE))));
     }

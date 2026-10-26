@@ -11,7 +11,7 @@ Un lieu **fermé et rejouable** où tout le combat du jalon 1 se met à l'épreu
 ## 1. Le lieu
 > Révision du 2026-10-14 : l'arène se fait **à la main**. La version générée par le code reste en secours tant que la map n'existe pas.
 
-**La map faite à la main** se trouve dans un dossier de `worlds/` (nommé dans `arene.json5 → place.world`). Elle est chargée **en lecture seule** : un bloc cassé pendant un combat revient au redémarrage. Le code n'a besoin que de quelques positions, toutes dans `place` :
+**La map faite à la main** se trouve dans un dossier de `worlds/` (nommé dans `arene/lieu.json5 → world`). Elle est chargée **en lecture seule** : un bloc cassé pendant un combat revient au redémarrage. Le code n'a besoin que de quelques positions, toutes dans `place` :
 - le spawn de la **galerie**, à l'arrivée et après une mort ;
 - les **points de chute** des joueurs dans la fosse ;
 - les **points de sortie** des monstres ;
@@ -61,7 +61,7 @@ Le reste est libre. La **cloche** marche n'importe où dans ce monde, et les pil
 | 6+ | Les vagues 1 à 5 reviennent, plus nombreuses (+30 % par cycle) | L'endurance |
 
 - **Adaptation au groupe** : +50 % de monstres par joueur en plus.
-- Toutes les compositions et valeurs sont dans **`config/arene.json5`**, rechargeable.
+- Toutes les compositions et valeurs sont dans **`config/arene/`**, rechargeable.
 
 ## 3. La mort et la fin
 - **Mourir dans la fosse** : tu réapparais dans la **galerie** et tu **redescends à la vague suivante** si ton groupe tient encore. On peut donc se relayer à deux.
@@ -83,7 +83,7 @@ Le reste est libre. La **cloche** marche n'importe où dans ce monde, et les pil
   - le titre annonce *« Vague 6 repoussée »* ;
   - le texte affiche le butin actuel et le prochain palier (*« Tiens jusqu'à la vague 9 : +2 Cercles »*) ;
   - deux boutons : **« Encaisser et sortir »** / **« Continuer »**.
-- **Deux calendriers séparés**, réglables dans `arene.json5 → loot` : un pour les vagues qui remplissent le butin, un pour les vagues où l'on peut encaisser. Chacun se règle par sa première vague, puis un écart. Exemples :
+- **Deux calendriers séparés**, réglables dans `arene/butin.json5` : un pour les vagues qui remplissent le butin, un pour les vagues où l'on peut encaisser. Chacun se règle par sa première vague, puis un écart. Exemples :
   - tout toutes les 3 vagues ;
   - tout toutes les 4 vagues ;
   - récompenses en 1, 4, 7, 10… et encaissement en 3, 6, 9… La récompense qui tombe juste après un encaissement sert d'appât.
@@ -105,7 +105,7 @@ Le reste est libre. La **cloche** marche n'importe où dans ce monde, et les pil
 ## 4 ter. Le contenu du butin — VALIDÉ le 2026-10-14, implémenté
 - **Rien n'est donné pendant les vagues.** Argent, Cercles et objets vont dans le **butin**, que le joueur ne touche pas avant d'encaisser. Le message du chat annonce *« Mis dans ton butin : … »* et rappelle le total en jeu.
 - **Seules les vagues de récompense** (calendrier `loot.rewardFirstWave` / `rewardEveryWaves`) remplissent le butin.
-- **Le contenu** est tiré par le système de butin par rareté (`docs/design/butin.md`), table `arene > vague` de `config/butin.json5` (choisie par `loot.table`).
+- **Le contenu** est tiré par le système de butin par rareté (`docs/design/butin.md`), table `arene > vague` de `config/butin/` (choisie par `loot.table`).
 - **La roulette** (2026-10-16) : pendant la pause, chaque récompense est jouée dans un coffre qui fait défiler les possibilités puis s'arrête sur le résultat (`design/butin.md` §9). Échap la passe. Sur une vague d'encaissement, le choix n'arrive qu'après la roulette.
 - *Abandonné* : les tables écrites à la main par vague (`lootTable`). Leur lien avec le calendrier n'était pas lisible : une vague avec une table ne donnait rien si elle tombait hors calendrier.
 - **Encaisser** verse l'argent directement dans le porte-monnaie, sans pièces dans l'inventaire. Les objets passent par l'inventaire, et le surplus est mis de côté s'il est plein.

@@ -1,6 +1,7 @@
 package org.example.mmo.mob.bestiary;
 
 import org.example.config.Comment;
+import org.example.config.ConfigFile;
 import org.example.config.ConfigService;
 import org.example.mmo.item.datas.StatType;
 
@@ -8,7 +9,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Bestiary v1 values, loaded from {@code config/bestiaire.json5} and reloadable with {@code /reloadconfig}.
+ * Bestiary v1 values, loaded from {@code config/bestiaire/} and reloadable with {@code /reloadconfig}.
  * Stats apply to mobs spawned after a reload; mechanic values apply immediately.
  * Design: {@code docs/design/combat/bestiaire-v1.md}.
  */
@@ -19,10 +20,13 @@ import java.util.Map;
 public final class BestiaryTuning {
 
     @Comment("=== GRÉGANE : la meute qui agrippe ===")
+    @ConfigFile("gregane")
     public Gregane gregane = new Gregane();
     @Comment("=== SAC-VORBACE : le tank à la poche fragile ===")
+    @ConfigFile("sac_vorbace")
     public SacVorbace sacVorbace = new SacVorbace();
     @Comment("=== RAMPANT : l'essaim de chitine ===")
+    @ConfigFile("rampant")
     public Rampant rampant = new Rampant();
 
     public static final class Stats {
@@ -137,6 +141,6 @@ public final class BestiaryTuning {
     }
 
     public static void init() {
-        ConfigService.register("bestiaire.json5", BestiaryTuning.class, tuning -> current = tuning);
+        ConfigService.register("bestiaire", BestiaryTuning.class, tuning -> current = tuning);
     }
 }

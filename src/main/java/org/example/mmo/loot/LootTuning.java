@@ -1,6 +1,8 @@
 package org.example.mmo.loot;
 
 import org.example.config.Comment;
+import org.example.config.ConfigFile;
+import org.example.config.ConfigFolder;
 import org.example.config.ConfigService;
 import org.example.mmo.item.datas.Category;
 import org.example.mmo.item.datas.Rarity;
@@ -11,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Loot tables by rarity, loaded from {@code config/butin.json5} and reloadable with
+ * Loot tables by rarity, loaded from {@code config/butin/} and reloadable with
  * {@code /reloadconfig}. Design: {@code docs/design/butin.md}. Tables are filed by category (who uses
  * them: {@code arene}, later {@code coffre}, {@code boss}…) and name; each table is a list of draws.
  */
@@ -106,11 +108,13 @@ public final class LootTuning {
     }
 
     @Comment("La roulette qui montre les possibilités puis le résultat. Échap la passe, la récompense est gardée.")
+    @ConfigFile("roulette")
     public Roulette roulette = new Roulette();
 
     @Comment("""
-            Les tables, rangées par catégorie (qui s'en sert) puis par nom. Ajoute une table ici, /reloadconfig,
-            et elle est tout de suite testable avec /butin simuler. "arene" > "vague" = le butin des vagues de récompense.""")
+            Une table de butin. Elle est rangée par catégorie (le dossier : qui s'en sert) puis par nom (le fichier).
+            Ajoute un fichier, /reloadconfig, et la table est tout de suite testable avec /butin simuler <catégorie> <table>.""")
+    @ConfigFolder(value = "tables", depth = 2)
     public Map<String, Map<String, LootTable>> categories = defaultCategories();
 
     /** The table {@code category > name}, or null when it does not exist. */
@@ -183,6 +187,6 @@ public final class LootTuning {
     }
 
     public static void init() {
-        ConfigService.register("butin.json5", LootTuning.class, tuning -> current = tuning);
+        ConfigService.register("butin", LootTuning.class, tuning -> current = tuning);
     }
 }

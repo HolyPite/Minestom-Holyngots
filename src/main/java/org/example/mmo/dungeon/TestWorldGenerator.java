@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * Dev tool: writes the test dungeon {@code worlds/donjon_test} — one open concrete cube per room
  * (edges + floor, one colour per type; the PUITS has no floor, the ESCALIER (entered from above, exits on its sides at the bottom) a scaffolding column, a floor door opens a 3×3 hole), Jigsaw doors and marker signs — and declares its rooms as the
- * {@code test} dungeon in {@code donjons.json5}; also as a singleplayer datapack ({@link DevWorld}). Run with the server stopped:
+ * {@code test} dungeon in {@code donjons/}; also as a singleplayer datapack ({@link DevWorld}). Run with the server stopped:
  * {@code java -cp build/libs/Minestom-Holyngots-1.0-SNAPSHOT.jar org.example.mmo.dungeon.TestWorldGenerator}.
  */
 public final class TestWorldGenerator {
@@ -74,8 +74,8 @@ public final class TestWorldGenerator {
 
         String error = DevWorld.declare("test", "le Donjon d'essai", WORLD, "minecraft:gray_concrete", rooms);
         System.out.println(error == null
-                ? "OK : " + rooms.size() + " salles dans worlds/" + WORLD + ", donjon 'test' déclaré dans config/donjons.json5"
-                : "Monde écrit, mais donjons.json5 n'a pas pu être enregistré : " + error);
+                ? "OK : " + rooms.size() + " salles dans worlds/" + WORLD + ", donjon 'test' déclaré dans config/donjons/liste/test.json5"
+                : "Monde écrit, mais config/donjons/ n'a pas pu être enregistré : " + error);
         System.exit(0);
     }
 

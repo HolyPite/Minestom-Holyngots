@@ -1,0 +1,17 @@
+// Les panneaux marqueurs ([mob], [coffre], [source]...) : valeurs par défaut.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Rayon (en blocs) autour du panneau pour un [mob] unique sans « rayon ».
+  "uniqueRadius": 2.0,
+  // Pour un [mob] « repete » : secondes entre deux apparitions, s'il n'y a pas de nombre après « repete ».
+  "repeatSeconds": 20,
+  // Pour un [mob] « repete » : monstres en vie au maximum, sans « max ».
+  "repeatMax": 6,
+  // Pour un [mob] « repete » : rayon par défaut.
+  "repeatRadius": 3.0,
+  // Catégorie de butin.json5 d'un [coffre] qui ne précise que le nom de la table.
+  "chestCategory": "donjon",
+  // Palier de butin des coffres (1 = premier palier, comme /butin).
+  "chestTier": 1
+}

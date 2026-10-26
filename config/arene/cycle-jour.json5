@@ -1,0 +1,39 @@
+// L'heure de l'arène : figée pendant une vague, elle avance d'un moment à chaque vague.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Moment de la première vague : HASARD, ou un moment fixe (AURORE, ZENITH, CREPUSCULE, MINUIT). Chaque vague suivante avance d'un moment.
+  "firstPhase": "HASARD",
+  // Moment affiché quand aucun combat n'est en cours.
+  "idlePhase": "CREPUSCULE",
+  // Durée du glissement du ciel vers le moment suivant, pendant la pause (secondes, 0 = instantané). Garde-la plus courte que la pause.
+  "transitionSeconds": 3.0,
+
+  // Quelles lumières sont allumées à quel moment. "blocks" = id de bloc, * accepté (minecraft:*candle = toutes les bougies).
+  // Seuls les blocs qui ont un état allumé/éteint comptent : lampe à redstone, bougie, feu de camp, fourneau, torche de redstone...
+  // Les autres sources (lanternes, torches, glowstone) restent toujours allumées. Un bloc allumable sans règle n'est pas touché.
+  "lights": [
+    {
+      "blocks": "minecraft:redstone_lamp",
+      "on": [
+        "CREPUSCULE",
+        "MINUIT"
+      ]
+    },
+    {
+      "blocks": "minecraft:*candle",
+      "on": [
+        "CREPUSCULE",
+        "MINUIT",
+        "AURORE"
+      ]
+    },
+    {
+      "blocks": "minecraft:*campfire",
+      "on": [
+        "MINUIT",
+        "AURORE"
+      ]
+    }
+  ]
+}

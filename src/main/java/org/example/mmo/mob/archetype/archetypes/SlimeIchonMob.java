@@ -10,7 +10,7 @@ import org.example.mmo.mob.ai.MobAi;
 /**
  * Slime d'Ichon — the larval stage of every monster (lore: Gestation_des_Monstres.md), born without end in
  * the Cuve while its Poche d'Ichon lives (design-donjon §3). Weak alone, dangerous in numbers. Fixed stats
- * for now; it joins {@code bestiaire.json5} when it gets a real design.
+ * for now; it joins {@code bestiaire/} when it gets a real design.
  */
 public final class SlimeIchonMob {
 

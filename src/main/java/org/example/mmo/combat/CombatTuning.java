@@ -1,10 +1,11 @@
 package org.example.mmo.combat;
 
 import org.example.config.Comment;
+import org.example.config.ConfigFile;
 import org.example.config.ConfigService;
 
 /**
- * Combat feel values, loaded from {@code config/combat.json5} and reloadable with {@code /reloadconfig}.
+ * Combat feel values, loaded from {@code config/combat/} and reloadable with {@code /reloadconfig}.
  * Field initialisers are the defaults; {@link Comment}s become the descriptions in the file. Services
  * read {@link #get()} at use time, so a reload applies immediately. Design intent:
  * {@code docs/design/combat/souffle-esquive.md}.
@@ -16,10 +17,13 @@ import org.example.config.ConfigService;
 public final class CombatTuning {
 
     @Comment("=== SOUFFLE : la réserve d'énergie payée par l'esquive et les Cercles de Volonté ===")
+    @ConfigFile("souffle")
     public Souffle souffle = new Souffle();
     @Comment("=== ESQUIVE : touche « Échanger les mains » (F) ou double-tap ===")
+    @ConfigFile("esquive")
     public Dodge dodge = new Dodge();
     @Comment("=== GARDE : la résistance des mobs aux coups lourds (voir docs/design/combat/garde.md) ===")
+    @ConfigFile("garde")
     public Garde garde = new Garde();
 
     public static final class Souffle {
@@ -100,6 +104,6 @@ public final class CombatTuning {
     }
 
     public static void init() {
-        ConfigService.register("combat.json5", CombatTuning.class, tuning -> current = tuning);
+        ConfigService.register("combat", CombatTuning.class, tuning -> current = tuning);
     }
 }

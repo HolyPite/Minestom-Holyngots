@@ -19,9 +19,9 @@ import java.util.Locale;
  * [mob]      gregane 2-3                       2 to 3 Grégane, once, when the group walks in
  * [mob]      rampant 2 / repete 15s max 6 / rayon 5   2 every 15 s, 6 alive at most, within 5 blocks
  *            … source cuve1                    stops for good when the source "cuve1" is destroyed
- * [coffre]   caverne_salle  (or cat/table)      a chest rolled from butin.json5 (category "donjon" by default)
+ * [coffre]   caverne_salle  (or cat/table)      a chest rolled from butin/ (category "donjon" by default)
  * [gardien]  sunken_guardian                   the Guardian: its death is the victory
- * [source]   poche_ichon / nom cuve1           a destructible source (kinds in donjons.json5 → sources)
+ * [source]   poche_ichon / nom cuve1           a destructible source (kinds in donjons/sources.json5)
  * [piege]    claqueur | bulbe                  a symbiote trap (DungeonTraps)
  * [ancre]    coeur | noeud                     a spot of the Guardian's fight (the heart it anchors to, a Nœud)
  * </pre>
@@ -69,7 +69,7 @@ sealed interface MarkerSpec {
         MarkerSpec spec = switch (kind) {
             case "mob", "monstre" -> mob(words, warnings, d);
             case "coffre" -> {
-                if (words.isEmpty()) yield new Invalid("[coffre] sans table (2e ligne : le nom d'une table de butin.json5)");
+                if (words.isEmpty()) yield new Invalid("[coffre] sans table (2e ligne : le nom d'une table de config/butin/tables/)");
                 String t = words.getFirst();
                 int slash = t.indexOf('/');
                 extra(words, 1, warnings);
@@ -81,7 +81,7 @@ sealed interface MarkerSpec {
                 yield new Guardian(words.getFirst());
             }
             case "source" -> {
-                if (words.isEmpty()) yield new Invalid("[source] sans type (2e ligne : un type de donjons.json5 → sources)");
+                if (words.isEmpty()) yield new Invalid("[source] sans type (2e ligne : un type de config/donjons/sources.json5)");
                 String name = words.getFirst();
                 int i = 1;
                 List<String> rest = new ArrayList<>();

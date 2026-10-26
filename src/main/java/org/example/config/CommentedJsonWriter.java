@@ -32,6 +32,24 @@ final class CommentedJsonWriter {
         return out.append('\n').toString();
     }
 
+    /** {@code value} (an object, a map or a list) under a header comment: one part of a folder config. */
+    static String writeValue(Object value, Gson gson, String header) throws IllegalAccessException {
+        StringBuilder out = new StringBuilder();
+        if (header != null && !header.isBlank()) comment(out, header, "");
+        Context context = new Context(gson);
+        if (isPojo(value)) context.object(out, value, "", true);
+        else context.value(out, value, "", true);
+        return out.append('\n').toString();
+    }
+
+    /** Only {@code fields} of {@code pojo}, as an object under a header comment: one part of a folder config. */
+    static String writeFields(Object pojo, List<Field> fields, Gson gson, String header) throws IllegalAccessException {
+        StringBuilder out = new StringBuilder();
+        if (header != null && !header.isBlank()) comment(out, header, "");
+        new Context(gson).fields(out, pojo, fields, "", true);
+        return out.append('\n').toString();
+    }
+
     private static final class Context {
         private final Gson gson;
         private final Set<Class<?>> documented = new HashSet<>();
@@ -41,11 +59,13 @@ final class CommentedJsonWriter {
         }
 
         void object(StringBuilder out, Object pojo, String indent, boolean withComments) throws IllegalAccessException {
+            fields(out, pojo, dataFields(pojo.getClass()), indent, withComments);
+        }
+
+        void fields(StringBuilder out, Object pojo, List<Field> declared, String indent, boolean withComments) throws IllegalAccessException {
             withComments = documented.add(pojo.getClass()) || withComments;
             List<Field> fields = new ArrayList<>();
-            for (Field f : pojo.getClass().getDeclaredFields()) {
-                int mod = f.getModifiers();
-                if (Modifier.isStatic(mod) || Modifier.isTransient(mod) || f.isSynthetic()) continue;
+            for (Field f : declared) {
                 f.setAccessible(true);
                 if (f.get(pojo) != null) fields.add(f);
             }
@@ -94,6 +114,17 @@ final class CommentedJsonWriter {
                 out.append(gson.toJson(value).replace("\n", "\n" + indent));
             }
         }
+    }
+
+    /** The fields a config file holds: neither static, transient nor synthetic, in declaration order. */
+    static List<Field> dataFields(Class<?> type) {
+        List<Field> fields = new ArrayList<>();
+        for (Field f : type.getDeclaredFields()) {
+            int mod = f.getModifiers();
+            if (Modifier.isStatic(mod) || Modifier.isTransient(mod) || f.isSynthetic()) continue;
+            fields.add(f);
+        }
+        return fields;
     }
 
     private static boolean isStructured(Object value) {

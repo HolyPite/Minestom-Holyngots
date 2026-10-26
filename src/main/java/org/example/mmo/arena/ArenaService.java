@@ -65,9 +65,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code /arene start}; whoever is in the gallery drops into the pit. A death sends you back to the
  * gallery until the next wave; the run ends when nobody is left in the pit.
  *
- * <p>Loot (money, Circles, items rolled by {@link LootRoller} from {@code butin.json5 -> categories.arene}, shown by
+ * <p>Loot (money, Circles, items rolled by {@link LootRoller} from {@code butin/tables/arene/}, shown by
  * {@link LootRoulette}) goes into a per-player pot, lost if the run ends before it is cashed out. On cash-out
- * waves ({@code arene.json5 -> loot}) every fighter with a pot gets a choice dialog: cash out and
+ * waves ({@code arene/butin.json5}) every fighter with a pot gets a choice dialog: cash out and
  * leave the pit, or keep going.</p>
  */
 public final class ArenaService {

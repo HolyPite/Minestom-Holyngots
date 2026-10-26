@@ -1,0 +1,25 @@
+// === GARDE : la résistance des mobs aux coups lourds (voir docs/design/combat/garde.md) ===
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Impact ajouté à chaque frappe au corps à corps du joueur, en plus de l'Impact de l'arme.
+  "baseImpact": 10.0,
+  // Charge minimale (barre d'attaque, 0 à 1) pour qu'une frappe entame la Garde. En dessous (spam-clic) : aucun Impact.
+  "minChargeForImpact": 0.5,
+  // Courbe de l'Impact entre cette charge minimale et la charge pleine : 1 = linéaire, 2 = une frappe à moitié chargée compte très peu.
+  "chargeExponent": 2.0,
+  // Multiplicateur d'Impact d'un coup parfait (frappé pile à la charge pleine).
+  "perfectImpactFactor": 1.5,
+  // Part de Garde entamée qui déclenche les étincelles (0.5 = 50 %).
+  "sparkRatio": 0.5,
+  // Part de Garde entamée à partir de laquelle le mob titube (0.8 = 80 %).
+  "staggerRatio": 0.8,
+  // Durée de la Brèche une fois la garde brisée : le mob ne bouge et n'attaque plus (ms).
+  "breachMs": 2000,
+  // Bonus de dégâts subis pendant la Brèche (0.3 = +30 %).
+  "breachDamageBonus": 0.3,
+  // Temps sans prendre de coup avant que la Garde remonte (ms).
+  "regenDelayMs": 3000,
+  // Garde récupérée par seconde après ce délai.
+  "regenPerSecond": 40.0
+}

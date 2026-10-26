@@ -1,0 +1,29 @@
+// Le lieu. Positions au format "x y z" ou "x y z yaw pitch" (ce qu'affiche F3, les "/" sont acceptés).
+// Une coordonnée sans virgule décimale (ex. 12) vise le centre du bloc.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Dossier du monde construit à la main, dans worlds/ (ex. "ARENE"). Vide ou introuvable = arène générée par le code.
+  // Le monde est chargé en lecture seule : rien n'y est jamais sauvegardé. Pris en compte au redémarrage.
+  "world": "",
+  // Arrivée dans la galerie (/arene) et réapparition après une mort.
+  "gallerySpawn": "0.5 70 -23.5 0 10",
+  // Points de chute des joueurs dans la fosse, au lancement et entre les vagues.
+  "pitSpawns": [
+    "0.5 64 -5.5 0 0",
+    "3.5 64 -4.5 20 0",
+    "-2.5 64 -4.5 -20 0",
+    "0.5 64 -8.5 0 0"
+  ],
+  // Points de sortie des monstres (herses). Les monstres d'une vague se répartissent entre eux.
+  "gates": [
+    "21.3 64 0.5",
+    "0.5 64 21.3",
+    "-20.3 64 0.5",
+    "0.5 64 -20.3"
+  ],
+  // Centre de la fosse : les monstres y marchent en sortant, les sons des vagues y sont joués.
+  "center": "0.5 64 0.5",
+  // Rayon (en chunks autour du centre) chargé au démarrage et fouillé pour trouver les lumières. Pris en compte au redémarrage.
+  "scanRadiusChunks": 4
+}

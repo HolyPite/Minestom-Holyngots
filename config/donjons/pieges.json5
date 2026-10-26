@@ -1,0 +1,30 @@
+// Les symbiotes-pièges des panneaux [piege].
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Le Claqueur : une dalle de chair calcifiée au sol, qui se referme sur qui marche dessus.
+  "claqueur": {
+    // Dégâts de la morsure.
+    "damage": 12.0,
+    // Secondes d'immobilisation (une esquive libère tout de suite).
+    "rootSeconds": 1.5,
+    // Secondes avant qu'il se réarme.
+    "rearmSeconds": 10.0,
+    // Un peu de poussière s'échappe de la dalle toutes les N secondes en moyenne : l'indice pour le repérer.
+    "dustEverySeconds": 3.0
+  },
+
+  // Le Bulbe Aigre : une pustule sur un mur ou au plafond, qui éclate en nuage acide quand on s'approche.
+  "bulbe": {
+    // Distance (en blocs) à laquelle la chaleur d'un joueur le fait gonfler.
+    "triggerRadius": 2.5,
+    // Secondes entre le gonflement et l'éclatement : le temps de reculer.
+    "fuseSeconds": 1.0,
+    // Rayon (en blocs) du nuage acide.
+    "cloudRadius": 3.0,
+    // Durée du nuage, en secondes.
+    "cloudSeconds": 5.0,
+    // Dégâts par seconde aux joueurs dans le nuage (les monstres du donjon y sont immunisés).
+    "damagePerSecond": 4.0
+  }
+}

@@ -1,0 +1,177 @@
+// Un donjon : son nom, son monde de construction, ses salles. Le nom du fichier est son identifiant (celui de /donjon entrer <id>).
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Nom affiché aux joueurs.
+  "name": "le Donjon d'essai",
+  // Dossier du monde de construction dans worlds/ (copié depuis un monde solo).
+  "world": "donjon_test",
+  // Bloc qui remplace les Jigsaw de côté et mure les portes inutilisées quand aucune salle MUR ne rentre.
+  "wallBlock": "minecraft:gray_concrete",
+  // Table du butin du Cœur (dans la catégorie des coffres, markers.chestCategory), tirée par chaque joueur du run à la victoire. Palier : PETIT 0, MOYEN 1, GRAND 2, GEANT 3.
+  "heartTable": "caverne_coeur",
+
+  // Les salles du donjon, par exemple { "name": "entree", "type": "GUEULE", "corner1": "10 70 10", "corner2": "30 80 30" } (coins de la boîte, marge d'un bloc comprise). Sans GUEULE déclarée, une salle d'essai est générée.
+  "rooms": [
+    {
+      // Nom de la salle (unique dans le donjon).
+      "name": "gueule",
+      // Type : GUEULE, COULOIR, PUITS (chute à sens unique, chemin principal seulement), ESCALIER (passage vertical qu'on peut remonter : seul passage vertical permis sur une branche ; sa porte du haut peut mener aux étages au-dessus), CARREFOUR, SALLE, CUVE, ESTOMAC, COEUR ou MUR.
+      "type": "GUEULE",
+      // Deux coins opposés de la boîte, marge comprise, en coordonnées de bloc "x y z" (F3). La couche extérieure est ignorée.
+      "corner1": "0 63 0",
+      "corner2": "10 70 10"
+    },
+    {
+      "name": "couloir_ns",
+      "type": "COULOIR",
+      "corner1": "15 63 0",
+      "corner2": "19 69 10"
+    },
+    {
+      "name": "couloir_ew",
+      "type": "COULOIR",
+      "corner1": "24 63 0",
+      "corner2": "34 69 4"
+    },
+    {
+      "name": "couloir_long",
+      "type": "COULOIR",
+      "corner1": "39 63 0",
+      "corner2": "43 69 19"
+    },
+    {
+      "name": "carrefour_4",
+      "type": "CARREFOUR",
+      "corner1": "48 63 0",
+      "corner2": "58 70 10"
+    },
+    {
+      "name": "carrefour_3",
+      "type": "CARREFOUR",
+      "corner1": "63 63 0",
+      "corner2": "73 70 10"
+    },
+    {
+      "name": "salle_combat",
+      "type": "SALLE",
+      "corner1": "78 63 0",
+      "corner2": "97 71 19"
+    },
+    {
+      "name": "salle_essaim",
+      "type": "SALLE",
+      "corner1": "102 63 0",
+      "corner2": "112 70 19"
+    },
+    {
+      "name": "salle_coffre",
+      "type": "SALLE",
+      "corner1": "117 63 0",
+      "corner2": "127 70 10"
+    },
+    {
+      "name": "salle_trappe",
+      "type": "SALLE",
+      "corner1": "0 63 24",
+      "corner2": "10 70 34"
+    },
+    {
+      "name": "salle_trappe_2",
+      "type": "SALLE",
+      "corner1": "15 63 24",
+      "corner2": "25 70 34"
+    },
+    {
+      "name": "puits",
+      "type": "PUITS",
+      "corner1": "30 63 24",
+      "corner2": "36 76 30"
+    },
+    {
+      "name": "salle_fond",
+      "type": "SALLE",
+      "corner1": "41 63 24",
+      "corner2": "51 70 34"
+    },
+    {
+      "name": "escalier",
+      "type": "ESCALIER",
+      "corner1": "56 63 24",
+      "corner2": "66 76 34"
+    },
+    {
+      "name": "cuve",
+      "type": "CUVE",
+      "corner1": "71 63 24",
+      "corner2": "81 69 34"
+    },
+    {
+      "name": "estomac",
+      "type": "ESTOMAC",
+      "corner1": "86 63 24",
+      "corner2": "96 69 34"
+    },
+    {
+      "name": "coeur",
+      "type": "COEUR",
+      "corner1": "101 63 24",
+      "corner2": "129 73 52"
+    },
+    {
+      "name": "mur_nord",
+      "type": "MUR",
+      "corner1": "0 63 57",
+      "corner2": "6 69 59"
+    },
+    {
+      "name": "mur_sud",
+      "type": "MUR",
+      "corner1": "11 63 57",
+      "corner2": "17 69 59"
+    },
+    {
+      "name": "mur_ouest",
+      "type": "MUR",
+      "corner1": "22 63 57",
+      "corner2": "24 69 63"
+    },
+    {
+      "name": "mur_est",
+      "type": "MUR",
+      "corner1": "29 63 57",
+      "corner2": "31 69 63"
+    }
+  ],
+  // Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.
+  "defaultSize": "MOYEN",
+  // Chance (en %) de chercher une boucle à chaque salle posée et à chaque porte libre : deux chemins qui se rejoignent. 0 = arbre sans boucle.
+  "loopChance": 60.0,
+
+  // Nombre de salles par taille de donjon.
+  "sizes": {
+    "PETIT": {
+      // Salles du chemin principal, Gueule et Cœur compris ("min-max" ou un nombre).
+      "mainPath": "4-6",
+      // Nombre de branches qui partent du chemin (ou d'une autre branche).
+      "branches": "1",
+      // Salles par branche.
+      "branchLength": "1-2"
+    },
+    "MOYEN": {
+      "mainPath": "8-12",
+      "branches": "2-3",
+      "branchLength": "1-3"
+    },
+    "GRAND": {
+      "mainPath": "14-20",
+      "branches": "4-6",
+      "branchLength": "1-3"
+    },
+    "GEANT": {
+      "mainPath": "25-35",
+      "branches": "8-12",
+      "branchLength": "2-4"
+    }
+  }
+}

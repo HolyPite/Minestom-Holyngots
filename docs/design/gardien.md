@@ -170,7 +170,7 @@ L'idée : un **petit moteur de boss réutilisable**, pour que le Gardien du proc
 | `mmo/mob/boss/BossBarService` | La barre de boss par run : nom, PV, couleur de phase, compteur. |
 | `archetypes/gardiens/Ostiaire` | L'archétype Warden et son `BossScript`. Le panneau devient `[gardien] ostiaire`. |
 | Les Nœuds | Posés sur des panneaux **`[ancre]`** dans le Cœur (nouveau marqueur), sinon tirés sur les parois libres de la salle. `CaverneWorldGenerator` en pose 5 dans la géode. |
-| `config/gardiens.json5` | `GardienTuning` : par boss, les PV, la Garde, les seuils, et pour chaque attaque son annonce, ses dégâts, son rayon et sa recharge. Rechargeable avec `/reloadconfig` pour les **prochaines** apparitions. Valeurs en enums quand il y a un choix (`ResetMode`, `TargetMode`…). |
+| `config/gardiens/` | `GardienTuning` : par boss, les PV, la Garde, les seuils, et pour chaque attaque son annonce, ses dégâts, son rayon et sa recharge. Rechargeable avec `/reloadconfig` pour les **prochaines** apparitions. Valeurs en enums quand il y a un choix (`ResetMode`, `TargetMode`…). |
 | Tests | `/spawnmob ostiaire` hors donjon (pour régler les attaques sans faire un run), et `/donjon entrer caverne` pour le vrai combat. |
 
 Les postures du Warden passent par `setPose` (EMERGING, ROARING, SNIFFING, DIGGING), et les coups par le statut d'attaque.
@@ -207,7 +207,7 @@ Rien de bloquant.
 - **Le moteur** `mmo/mob/boss/` : `BossService` (un combat par boss vivant, mis à jour à chaque tick, menace = dégâts + Impact × `threatImpactWeight` sur `threatSeconds`), `BossFight` (phases, attaque en cours, cible, Fixation, barre de boss, verrou invulnérable des transitions, enracinement, part des dégâts subis, réinitialisation quand la salle se vide), `BossPhase` (attaques, `until`, `attackWhen`, `chaseWhen`, bonus de vitesse, durée des annonces), `BossScript`, `BossAttack`, `BossArena`.
 - **Les attaques** `attack/` : `Sweep` (Fauche), `Slam` (Martèlement), `Fixate`, `Spit` (Crachat + flaque), `Eruption` (Vrille), `Summon` (Appel), `Charge`, `Combo` (Enchaînement).
 - **Les pièces** `fx/` : `Telegraph` (cône, disque, anneau, ligne en particules), `Displays`, `Pulse`, `Tendril`, `DisplayProjectile`, `Puddle`, `HitBox`. `SolidBox` (blocs barrière) n'a pas été nécessaire : les Nœuds sont sur les parois, au-dessus des têtes, et le Cœur est dans le mur.
-- **L'Ostiaire** : `archetypes/gardiens/OstiaireMob` + `ostiaire/OstiaireScript` (3 phases), `FleshNode`, `HeartPulse`. Valeurs : `config/gardiens.json5`.
+- **L'Ostiaire** : `archetypes/gardiens/OstiaireMob` + `ostiaire/OstiaireScript` (3 phases), `FleshNode`, `HeartPulse`. Valeurs : `config/gardiens/`.
 - **Le donjon** : panneaux `[gardien] ostiaire`, `[ancre] coeur`, `[ancre] noeud` (`guides/panneaux-donjon.md`) ; les pièges du Cœur attendent la phase 3 ; la Caverne a été régénérée avec 5 ancres de Nœud et 2 Claqueurs dans le Cœur.
 
 ---

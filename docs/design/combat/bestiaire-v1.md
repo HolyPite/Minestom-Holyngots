@@ -53,7 +53,7 @@ Lore : mille-pattes de chitine blanche, de la taille d'un bras. Ils mangent le m
 ---
 
 ## 4. Réglages en config
-Nouveau fichier **`config/bestiaire.json5`**, rechargeable avec `/reloadconfig`. Une section par créature :
+Le dossier **`config/bestiaire/`**, rechargeable avec `/reloadconfig`. Un fichier par créature :
 - les **stats** (PV, attaque, armure, Garde, vitesse), appliquées **aux mobs qui apparaissent après le rechargement** ;
 - les **valeurs de mécanique** : rayon et seuil de meute, force de l'agrippe, angle et bonus du point faible, seuil et distance de fuite, taille d'essaim…
 

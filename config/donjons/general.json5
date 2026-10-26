@@ -1,0 +1,13 @@
+// Les donjons : un monde de construction par donjon (worlds/<monde>), et la liste de ses salles.
+// Modifie, sauvegarde, puis /reloadconfig : effet au prochain run.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Secondes avant de fermer un run vide (tout le monde est sorti ou déconnecté).
+  "closeEmptySeconds": 30,
+  // Quand tout le groupe est à terre en même temps : ECHEC (tout le monde ressort, le run est perdu) ou GUEULE (on réapparaît à la Gueule, pratique pour tester seul).
+  "groupWipe": "ECHEC",
+  // Un joueur qui tombe plus bas que ce nombre de blocs sous la salle la plus basse du run est ramené à la Gueule (porte ouverte sur le vide).
+  "voidFallDepth": 24,
+  // Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.
+  "generationAttempts": 300
+}

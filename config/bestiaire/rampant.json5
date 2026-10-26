@@ -1,0 +1,26 @@
+// === RAMPANT : l'essaim de chitine ===
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "stats": {
+    // Points de vie.
+    "health": 6.0,
+    // Attaque (dégâts de base).
+    "attack": 3.0,
+    // Armure.
+    "armor": 0.0,
+    // Garde : résistance aux coups lourds avant la Brèche (0 = pas de Garde).
+    "garde": 0.0,
+    // Vitesse de déplacement (0.2 ≈ 4 blocs/s, le joueur sprinte à ~5.6).
+    "speed": 0.32
+  },
+  // Portée de la morsure (blocs) et délai entre deux morsures (ticks).
+  "attackRange": 1.4,
+  "attackDelayTicks": 12,
+  // Cadavres : quand un mob meurt à moins de tant de blocs d'un Rampant, des Rampants surgissent du corps.
+  "corpseRadius": 10.0,
+  // Cadavres : nombre de Rampants qui surgissent d'un corps.
+  "corpseSpawnCount": 2,
+  // Cadavres : plafond de Rampants autour du corps au-delà duquel plus rien ne surgit.
+  "maxNearby": 20
+}

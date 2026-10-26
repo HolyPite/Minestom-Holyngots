@@ -3,6 +3,8 @@ package org.example.mmo.dungeon;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.instance.block.Block;
 import org.example.config.Comment;
+import org.example.config.ConfigFolder;
+import org.example.config.ConfigFile;
 import org.example.config.ConfigService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Dungeon values, loaded from {@code config/donjons.json5} and reloadable with {@code /reloadconfig}
+ * Dungeon values, loaded from {@code config/donjons/} and reloadable with {@code /reloadconfig}
  * (applies to the next run). Design: {@code docs/design/donjon.md}.
  */
 @Comment("""
@@ -59,7 +61,7 @@ public final class DungeonTuning {
         public int repeatMax = 6;
         @Comment("Pour un [mob] « repete » : rayon par défaut.")
         public double repeatRadius = 3;
-        @Comment("Catégorie de butin.json5 d'un [coffre] qui ne précise que le nom de la table.")
+        @Comment("Catégorie (dossier de butin/tables/) d'un [coffre] qui ne précise que le nom de la table.")
         public String chestCategory = "donjon";
         @Comment("Palier de butin des coffres (1 = premier palier, comme /butin).")
         public int chestTier = 1;
@@ -232,16 +234,21 @@ public final class DungeonTuning {
     @Comment("Un joueur qui tombe plus bas que ce nombre de blocs sous la salle la plus basse du run est ramené à la Gueule (porte ouverte sur le vide).")
     public int voidFallDepth = 24;
     @Comment("Les panneaux marqueurs ([mob], [coffre], [source]...) : valeurs par défaut.")
+    @ConfigFile("panneaux")
     public MarkerDefaults markers = new MarkerDefaults();
     @Comment("La victoire, quand le Gardien du Cœur tombe.")
+    @ConfigFile("victoire")
     public Victory victory = new Victory();
     @Comment("Les symbiotes-pièges des panneaux [piege].")
+    @ConfigFile("pieges")
     public Traps traps = new Traps();
     @Comment("Les types de source d'un panneau [source] (« [source] / poche_ichon / nom cuve1 »).")
+    @ConfigFile("sources")
     public Map<String, SourceKind> sources = defaultSources();
     @Comment("Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.")
     public int generationAttempts = 300;
-    @Comment("Les donjons, par identifiant (celui de /donjon entrer <id>).")
+    @Comment("Un donjon : son nom, son monde de construction, ses salles. Le nom du fichier est son identifiant (celui de /donjon entrer <id>).")
+    @ConfigFolder("liste")
     public Map<String, Dungeon> dungeons = defaultDungeons();
 
     private static Map<String, SourceKind> defaultSources() {
@@ -291,7 +298,7 @@ public final class DungeonTuning {
             if (d == null || d.rooms == null) return;
             for (Room r : d.rooms) {
                 if (r != null && r.inner() == null) {
-                    LOG.warn("donjons.json5: salle '{}' du donjon '{}' : coins illisibles ou boîte trop fine ({} / {})",
+                    LOG.warn("donjons/liste: salle '{}' du donjon '{}' : coins illisibles ou boîte trop fine ({} / {})",
                             r.name, id, r.corner1, r.corner2);
                 }
             }
@@ -305,7 +312,7 @@ public final class DungeonTuning {
     }
 
     public static void init() {
-        ConfigService.register("donjons.json5", DungeonTuning.class, tuning -> {
+        ConfigService.register("donjons", DungeonTuning.class, tuning -> {
             validate(tuning);
             current = tuning;
         });

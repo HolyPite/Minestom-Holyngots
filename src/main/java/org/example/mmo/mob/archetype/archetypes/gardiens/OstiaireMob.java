@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * L'Ostiaire — Guardian of the Caverne's Cœur (docs/design/gardien.md). A Warden scaled up, with no vanilla
- * power: its whole fight is {@link OstiaireScript} on the boss engine. Values: {@code gardiens.json5 → ostiaire}.
+ * power: its whole fight is {@link OstiaireScript} on the boss engine. Values: {@code gardiens/ostiaire.json5}.
  */
 public final class OstiaireMob {
 

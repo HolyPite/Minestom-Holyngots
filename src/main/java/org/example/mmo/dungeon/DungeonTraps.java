@@ -43,7 +43,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *   <li><b>Bulbe Aigre</b> — a honey block where the sign was. A player close by makes it swell, then burst into an
  *   acid cloud that hurts players inside; single use. Hitting it bursts it at once.</li>
  * </ul>
- * Values: {@code donjons.json5 → traps}.
+ * Values: {@code donjons/pieges.json5}.
  */
 final class DungeonTraps {
 

@@ -1,0 +1,65 @@
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Les vagues de base, jouées dans l'ordre puis en boucle ("mob" = id d'archétype, comme pour /spawnmob).
+  "waves": [
+    {
+      "spawns": [
+        {
+          "mob": "gregane",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "spawns": [
+        {
+          "mob": "rampant",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "spawns": [
+        {
+          "mob": "sac_vorbace",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "spawns": [
+        {
+          "mob": "gregane",
+          "count": 6
+        },
+        {
+          "mob": "rampant",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "spawns": [
+        {
+          "mob": "sac_vorbace",
+          "count": 1
+        },
+        {
+          "mob": "gregane",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  // Monstres en plus à chaque nouveau cycle de vagues (0.3 = +30 %).
+  "cycleGrowth": 0.3,
+  // Monstres en plus par joueur supplémentaire dans la fosse (0.5 = +50 % par joueur).
+  "extraPlayerBonus": 0.5,
+  // Délai avant la première vague (secondes).
+  "firstWaveDelaySeconds": 5,
+  // Pause entre deux vagues (secondes). Le Souffle est rempli pendant la pause.
+  "pauseSeconds": 10,
+  // Part des PV max rendue à chaque survivant entre deux vagues (0.25 = 25 %).
+  "pauseHealRatio": 0.25
+}

@@ -1,6 +1,6 @@
 # Le butin par rareté — fiche de design
 
-> Statut : **VALIDÉ** le 2026-10-14, implémenté (`mmo/loot/`, valeurs dans `config/butin.json5`).
+> Statut : **VALIDÉ** le 2026-10-14, implémenté (`mmo/loot/`, valeurs dans `config/butin/`).
 > Révision du 2026-10-16 : tables rangées par catégorie et faites de tirages, commande `/butin`, roulette (§1, §4, §8, §9, §10).
 > Première utilisation : le butin de l'arène (`design/arene.md` §4 bis). Le concept est pensé pour être **réutilisé** ailleurs : monstres, coffres, quêtes, boss.
 
@@ -10,7 +10,7 @@ On veut un butin **lisible et réglable**. La plupart du temps des choses commun
 On veut aussi **ne rien maintenir à la main** : quand on crée un nouvel objet ou un nouveau Cercle avec sa rareté, il entre tout seul dans le bon tirage.
 
 ## 1. Catégories, tables et tirages
-Le butin est rangé sur trois niveaux, dans `config/butin.json5 → categories` :
+Le butin est rangé sur trois niveaux, dans `config/butin/tables/` :
 - **la catégorie** dit qui se sert du butin (`arene`, plus tard `coffre`, `boss`…). C'est un simple rangement ;
 - **la table** est la recette d'une récompense (`arene > vague`) ;
 - **le tirage** est une ligne de la recette : « X % de chance d'avoir N choses de tel type ».
@@ -115,7 +115,7 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
 
 ## 5. Application à l'arène
 - On garde le **calendrier** : seules les vagues de récompense (3, 6, 9…) remplissent le butin.
-- La table est `arene > vague`. Elle est choisie par `arene.json5 → loot.table`, ce qui permettra plus tard une table de boss sans toucher au code.
+- La table est `arene > vague`. Elle est choisie par `arene/butin.json5 → table`, ce qui permettra plus tard une table de boss sans toucher au code.
 - La table par défaut a trois tirages :
   - l'**argent** (§2), garanti ;
   - **30 %** de chance d'avoir un **Cercle** ;
@@ -125,7 +125,7 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
 ## 6. Idées en plus (proposées, pas encore validées)
 - **Annonce selon la rareté** : un Cercle ou objet épique ou mieux ajouté au butin déclenche un son et une couleur, selon la DA. Un légendaire est annoncé à tout le groupe.
 - **Protection contre la malchance** (*pity*) : après N paliers sans rare ou mieux, le suivant en garantit un. *À parker tant qu'on n'a pas de vrais retours.*
-- **Les monstres** ont encore leurs propres tables de butin, écrites en Java (`MobLootTable`, avec la part de dégâts de chaque joueur). Plus tard, elles pourront appeler une table de `butin.json5`, ou y migrer.
+- **Les monstres** ont encore leurs propres tables de butin, écrites en Java (`MobLootTable`, avec la part de dégâts de chaque joueur). Plus tard, elles pourront appeler une table de `butin/`, ou y migrer.
 
 ## 7. Décisions (2026-10-14)
 1. Une **chance de slot** pour les Cercles et pour les objets, plutôt qu'un Cercle garanti à chaque palier.
@@ -154,7 +154,7 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
 - **À l'arrêt**, le reste du coffre s'éteint et le résultat reste seul au centre, encadré par la couleur de sa rareté. *Avant, tout le coffre prenait cette couleur, et un résultat commun le rendait entièrement blanc, comme si les couleurs avaient disparu.* Le son grandit avec la rareté (simple tintement en commun, totem en légendaire, grondement en mythique).
 - **Échap passe l'animation**, et la récompense est gardée. Une déconnexion ou le début de la vague suivante l'arrêtent aussi.
 - **Dans l'arène**, la roulette s'ouvre pendant la pause des vagues de récompense. Sur une vague d'encaissement, le choix « Encaisser ou continuer » n'arrive qu'après la roulette.
-- Réglages dans `butin.json5 → roulette` :
+- Réglages dans `butin/roulette.json5` :
   - `mode` : `COFFRE` ou `AUCUNE` (résultat direct) ;
   - `spinSteps` : le nombre de cases qui défilent ;
   - `slowestStepTicks` : le délai entre les deux dernières cases ;

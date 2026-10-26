@@ -2,6 +2,7 @@ package org.example.mmo.arena;
 
 import net.minestom.server.coordinate.Pos;
 import org.example.config.Comment;
+import org.example.config.ConfigFile;
 import org.example.config.ConfigService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Arena values, loaded from {@code config/arene.json5} and reloadable with {@code /reloadconfig}
+ * Arena values, loaded from {@code config/arene/} and reloadable with {@code /reloadconfig}
  * (applies from the next wave). Design: {@code docs/design/arene.md}.
  */
 @Comment("""
@@ -46,12 +47,15 @@ public final class ArenaTuning {
     @Comment("""
             Le lieu. Positions au format "x y z" ou "x y z yaw pitch" (ce qu'affiche F3, les "/" sont acceptés).
             Une coordonnée sans virgule décimale (ex. 12) vise le centre du bloc.""")
+    @ConfigFile("lieu")
     public Place place = new Place();
 
     @Comment("L'heure de l'arène : figée pendant une vague, elle avance d'un moment à chaque vague.")
+    @ConfigFile("cycle-jour")
     public DayCycle dayCycle = new DayCycle();
 
     @Comment("Les vagues de base, jouées dans l'ordre puis en boucle (\"mob\" = id d'archétype, comme pour /spawnmob).")
+    @ConfigFile("vagues")
     public List<Wave> waves = new ArrayList<>(List.of(
             new Wave(new Spawn("gregane", 4)),
             new Wave(new Spawn("rampant", 10)),
@@ -59,24 +63,30 @@ public final class ArenaTuning {
             new Wave(new Spawn("gregane", 6), new Spawn("rampant", 6)),
             new Wave(new Spawn("sac_vorbace", 1), new Spawn("gregane", 4))));
     @Comment("Monstres en plus à chaque nouveau cycle de vagues (0.3 = +30 %).")
+    @ConfigFile("vagues")
     public double cycleGrowth = 0.3;
     @Comment("Monstres en plus par joueur supplémentaire dans la fosse (0.5 = +50 % par joueur).")
+    @ConfigFile("vagues")
     public double extraPlayerBonus = 0.5;
     @Comment("Délai avant la première vague (secondes).")
+    @ConfigFile("vagues")
     public int firstWaveDelaySeconds = 5;
     @Comment("Pause entre deux vagues (secondes). Le Souffle est rempli pendant la pause.")
+    @ConfigFile("vagues")
     public int pauseSeconds = 10;
     @Comment("Part des PV max rendue à chaque survivant entre deux vagues (0.25 = 25 %).")
+    @ConfigFile("vagues")
     public double pauseHealRatio = 0.25;
 
     @Comment("""
             Le butin et l'encaissement. Argent, Cercles et objets gagnés vont dans un butin que le joueur ne touche pas avant
-            d'encaisser, et qui est perdu si la partie s'arrête avant. Le contenu se règle dans butin.json5 (catégorie "arene").
+            d'encaisser, et qui est perdu si la partie s'arrête avant. Le contenu se règle dans butin/tables/arene/.
             Calendrier d'une étape : première vague, puis toutes les N vagues (ex. 1 et 3 → vagues 1, 4, 7...).""")
+    @ConfigFile("butin")
     public Loot loot = new Loot();
 
     public static final class Loot {
-        @Comment("Table tirée à chaque vague de récompense, dans butin.json5 > categories > arene (palier 1 = première récompense).")
+        @Comment("Table tirée à chaque vague de récompense, un fichier de butin/tables/arene/ (palier 1 = première récompense).")
         public String table = "vague";
         @Comment("Première vague qui remplit le butin (0 = jamais).")
         public int rewardFirstWave = 3;
@@ -228,7 +238,7 @@ public final class ArenaTuning {
             try {
                 parse(text);
             } catch (RuntimeException e) {
-                LOG.warn("arene.json5: position illisible \"{}\" ({}) - ignorée", text, e.getMessage());
+                LOG.warn("arene/lieu.json5: position illisible \"{}\" ({}) - ignorée", text, e.getMessage());
             }
         }
     }
@@ -240,7 +250,7 @@ public final class ArenaTuning {
     }
 
     public static void init() {
-        ConfigService.register("arene.json5", ArenaTuning.class, tuning -> {
+        ConfigService.register("arene", ArenaTuning.class, tuning -> {
             validate(tuning);
             current = tuning;
         });

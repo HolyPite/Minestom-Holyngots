@@ -1,0 +1,13 @@
+// La roulette qui montre les possibilités puis le résultat. Échap la passe, la récompense est gardée.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // COFFRE = roulette animée dans un coffre à chaque récompense ; AUCUNE = résultat direct.
+  "mode": "COFFRE",
+  // Nombre de cases qui défilent avant l'arrêt.
+  "spinSteps": 24,
+  // Délai (en ticks, 20 = 1 s) entre les deux dernières cases : le défilement ralentit jusque-là.
+  "slowestStepTicks": 6,
+  // Temps (en ticks) pendant lequel chaque résultat reste affiché.
+  "holdTicks": 20
+}

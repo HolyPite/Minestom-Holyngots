@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * The room declaration tool ({@code /donjon salle …}, design §2), used inside a dungeon build world:
  * select the two corners of a box (outer layer included), then add / modify / rename / retype / remove rooms
- * in {@code donjons.json5}. Doors and signs are never saved: they are scanned from the build world
+ * in {@code donjons/}. Doors and signs are never saved: they are scanned from the build world
  * ({@link RoomScan}), cached per room and thrown away on every change or {@code /donjon recharger}.
  */
 public final class RoomTool {
@@ -327,7 +327,7 @@ public final class RoomTool {
     }
 
     private static boolean save(Player player) {
-        String error = ConfigService.save("donjons.json5", DungeonTuning.get());
+        String error = ConfigService.save("donjons", DungeonTuning.get());
         if (error != null) player.sendMessage(Component.text("Impossible d'enregistrer : " + error, NamedTextColor.RED));
         return error == null;
     }

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  * Frozen time of day + phase lighting of the arena. The instance clock stays paused; a phase change
  * resumes it at a rate that reaches the target in {@code transitionSeconds}, then pauses it again
  * and switches the {@code lit} state of every lightable block found at boot, following
- * {@code arene.json5 → dayCycle.lights}.
+ * {@code arene/cycle-jour.json5 → lights}.
  */
 final class ArenaDayCycle {
 

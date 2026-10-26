@@ -169,10 +169,10 @@ final class DevWorld {
         return pack;
     }
 
-    /** Declares {@code rooms} as dungeon {@code id} in {@code donjons.json5}, keeping its other settings. Returns an error or null. */
+    /** Declares {@code rooms} as dungeon {@code id} in {@code donjons/}, keeping its other settings. Returns an error or null. */
     static String declare(String id, String displayName, String world, String wallBlock, List<Room> rooms) {
         DungeonTuning[] loaded = {new DungeonTuning()};
-        ConfigService.register("donjons.json5", DungeonTuning.class, t -> loaded[0] = t);
+        ConfigService.register("donjons", DungeonTuning.class, t -> loaded[0] = t);
         DungeonTuning tuning = loaded[0];
         Dungeon d = tuning.dungeons.get(id);
         if (d == null) {
@@ -183,7 +183,7 @@ final class DevWorld {
         d.world = world;
         d.wallBlock = wallBlock;
         d.rooms = rooms;
-        return ConfigService.save("donjons.json5", tuning);
+        return ConfigService.save("donjons", tuning);
     }
 
     private void emit(List<String> commands, Map.Entry<Long, Block> run, int length) {

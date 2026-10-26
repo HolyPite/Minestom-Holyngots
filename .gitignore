@@ -57,3 +57,6 @@ worlds/*/datapacks/
 # Who is admin is per deployment; tuning files (combat.json, ...) are versioned.
 config/admins.json5
 config/admins.json
+
+# Old single config files, kept after their split into folders
+config/ancien/

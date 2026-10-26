@@ -47,10 +47,10 @@
 - [ ] **L'Ancrage à 65 %** : rugissement, il va se plaquer devant le cœur, les cordons vers les Nœuds, barre violette « Cordons n/N » ; il ne prend que 25 % des dégâts et se soigne ; Crachat (flaques qui ralentissent), Vrille (cercle sous toi), Appel (Rampants).
 - [ ] **Les cordons cèdent** : le dernier Nœud coupé → Brèche de 8 s, titre, tout le monde frappe.
 - [ ] **L'Arrachement** : barre rouge, plus rapide, Enchaînement, **Charge** (la faire percuter une paroi → assommé 4 s), **Pulsation** toutes les 20 s (❤ · · → esquive au 3e battement, sinon 30 % des PV), les Claqueurs du Cœur s'arment.
-- [ ] **Le Cœur affiché qui bat** dans le mur du fond (plus vite à chaque phase) : bien placé ? (`gardiens.json5 → ostiaire.heartBack`, `heartUp`, `heartSize`).
+- [ ] **Le Cœur affiché qui bat** dans le mur du fond (plus vite à chaque phase) : bien placé ? (`gardiens/ostiaire.json5 → heartBack`, `heartUp`, `heartSize`).
 - [ ] **Sortir de la salle** 10 s → il se réinitialise (PV pleins, phase 1) ; **sa mort** → la victoire habituelle.
 - [ ] **À plusieurs** : sa cible suit la menace (celui qui casse la Garde le « tient ») ; plus de Nœuds ; la durée visée est de 3 à 5 min à 2.
-- [ ] **L'équilibrage** (PV 900, attaque 22, Garde 300, dégâts de chaque attaque) : tout est dans `gardiens.json5`.
+- [ ] **L'équilibrage** (PV 900, attaque 22, Garde 300, dégâts de chaque attaque) : tout est dans `gardiens/`.
 
 ## Donjon (`design/donjon.md`)
 - [x] **Les Claqueurs sur le chemin** (placement `PASSAGE`) : celui de la Gueule (vers la porte ouest), du couloir des racines, de la salle de l'éboulement et de l'Estomac se marchent dessus sans les chercher.
@@ -58,7 +58,7 @@
 - [ ] **La victoire** (tuer le Gardien du Cœur) : titre, les Rampants/Slimes « repete » s'arrêtent, roulette du butin du Cœur (`caverne_coeur`, palier = taille), colonne de lumière « Sortie » qui fait sortir, rappels 60/30/10 s puis renvoi dehors ; à deux : chacun son tirage, celui qui est mort le reçoit à sa réapparition.
 - [ ] **Le Claqueur** : la poussière qui le trahit, la morsure (crocs, dégâts), l'immobilisation et l'esquive qui libère, le réarmement 10 s après ; les monstres passent dessus sans rien déclencher.
 - [ ] **Le Bulbe Aigre** : bloc de miel sur le mur, gonflement quand on approche, nuage acide (dégâts, durée), le frapper le fait éclater, les monstres immunisés.
-- [ ] **Équilibrage du butin du Cœur** (`butin.json5 → donjon > caverne_coeur`) et des pièges (`donjons.json5 → traps`).
+- [ ] **Équilibrage du butin du Cœur** (`butin/tables/donjon/caverne_coeur.json5`) et des pièges (`donjons/pieges.json5`).
 - [ ] **Les bouchons de sol et de plafond** de la Caverne : une trappe ou un trou de plafond inutile est fermé par de l'éboulis ou des racines, plus par une plaque de pierre (petit creux au milieu, c'est normal).
 - [ ] **« Déjà fouillé »** en visant un coffre de donjon qu'on a ouvert ; « Fouiller [Clic droit] » sinon, et pour les autres joueurs.
 - [ ] **Le Gardien du Cœur** apparaît à l'entrée dans la salle *(corrigé le 2026-10-24 : les veines de chair recouvraient son panneau)*.
@@ -66,7 +66,7 @@
 - [ ] **La Caverne, monstres et coffres** : les Grégane, Rampants et Sac-Vorbace des panneaux trouvent de la place pour apparaître (mousse, racines) ; les coffres des caches et du lac ; la Cuve (Poche + Slimes) ; le Gardien du Cœur devant le cœur de chair.
 - [ ] **La Caverne en solo** : `/function donjon:caverne` construit les 42 salles en 2 étapes ; les arbres d'azalée ne perdent pas leurs feuilles, le gravier ne tombe pas, l'eau ne coule pas hors des bassins.
 - [ ] **Même graine après un redémarrage** : un run noté (graine + taille) redonne le même donjon une fois le serveur relancé.
-- [ ] **Un run avec une vraie Gueule** construite en solo, copiée dans `worlds/donjon_caverne/` et déclarée dans `donjons.json5` : blocs, panneaux et coffres copiés, Jigsaw remplacés, point d'arrivée correct.
+- [ ] **Un run avec une vraie Gueule** construite en solo, copiée dans `worlds/donjon_caverne/` et déclarée dans `donjons/liste/caverne.json5` : blocs, panneaux et coffres copiés, Jigsaw remplacés, point d'arrivée correct.
 - [ ] **Mort en groupe** : un joueur tombe et revient à la Gueule ; tout le groupe à terre = tout le monde ressort (`groupWipe` = `ECHEC`).
 - [ ] **`/donjon rejoindre`** à deux, puis fermeture du run 30 s après le départ du dernier.
 - [ ] **Déconnexion dans un run** : on se reconnecte à sa dernière position dans le monde, sans perdre son inventaire.
@@ -75,18 +75,18 @@
 - [ ] **Les panneaux en jeu** (`/donjon entrer test`) : Grégane à l'entrée de `salle_combat`, Rampants qui reviennent dans `salle_essaim` (pause hors de la salle, 6 max), coffre de `salle_coffre` (un tirage par joueur, roulette, déjà fouillé), Poche d'Ichon de la `cuve` (points de vie, éclatement, Slimes qui s'arrêtent), Gardien du `coeur`.
 - [ ] **Le Slime d'Ichon** : taille, combat, dégâts ; équilibrage de la Cuve (5 s, 8 max).
 - [ ] **Coffre à plusieurs** : chacun son tirage, le coffre ne se vide pas pour les autres.
-- [ ] **L'outil de salles** dans un vrai monde de construction : `coin1`/`coin2` en visant, `ajouter`, `modifier`, `renommer`, `type`, `retirer`, `aller` ; `donjons.json5` bien réécrit.
+- [ ] **L'outil de salles** dans un vrai monde de construction : `coin1`/`coin2` en visant, `ajouter`, `modifier`, `renommer`, `type`, `retirer`, `aller` ; `donjons/liste/<id>.json5` bien réécrit.
 - [ ] **Détection des Jigsaw et des panneaux** : orientation lue (côtés, haut, bas), étiquette du champ « nom », texte des panneaux (format des panneaux de la 26.2).
 - [ ] **Visu salles** : arêtes visibles jusqu'à 64 blocs, couleurs par type, portes vertes/rouges avec flèche, sélection en blanc, chevauchements en flammes, noms flottants, barre d'action dans une salle ; pas de ralentissement avec beaucoup de salles.
 
 ## Combat — à régler dans l'arène
-- [ ] **Souffle et esquive** (`combat.json5`) : coûts, régénération, épuisement, esquive parfaite.
-- [ ] **Garde et Brèche** (`combat.json5 → garde`) : la ligne `◆◇ Garde` de l'étiquette (cachée tant qu'elle est intacte, « BRÈCHE » quand elle casse, boss compris), durée de la Brèche.
+- [ ] **Souffle et esquive** (`combat/`) : coûts, régénération, épuisement, esquive parfaite.
+- [ ] **Garde et Brèche** (`combat/garde.json5`) : la ligne `◆◇ Garde` de l'étiquette (cachée tant qu'elle est intacte, « BRÈCHE » quand elle casse, boss compris), durée de la Brèche.
 - [x] **Les monstres flottent** : une Grégane dans le lac ou un bassin de la Caverne remonte, nage vers toi et ressort sur la berge ; le Gardien (`COULE`) marche au fond.
   - *2026-10-25 :* ils flottaient mais s'agitaient sur place sans avancer (le chemin passait par le fond, d'où la berge est inaccessible, et l'eau était refusée par le pathfinder). Le chemin passe maintenant en surface. Vérifié en jeu le 2026-10-25.
 - [x] **Les tapis de mousse** (et neige fine, plantes) : les monstres marchent dessus et les traversent, au lieu de s'arrêter au bord.
 - [ ] **L'étiquette suit son monstre** : s'éloigner d'un monstre jusqu'à ne plus le voir, puis revenir (aussi à deux joueurs, l'un arrivant après l'autre) — le nom et les cœurs restent au-dessus de lui.
 - [x] **L'étiquette disparaît avec son monstre** : tuer d'un coup un monstre du monde (et d'un donjon) en face de toi — plus de nom ni de barre qui flotte à l'endroit de sa mort. *(2026-10-25 : elle restait, le joueur l'ayant reçue avec son monstre n'étant pas compté comme spectateur par Minestom ; corrigé, vérifié en jeu.)*
 - [ ] **Les 3 Cercles du Souffle** : Pas-de-Vent, Contre-Taille, Rupture.
-- [ ] **Le bestiaire v1** (`bestiaire.json5`) : Grégane (meute, agrippement), Sac-Vorbace (charge, point faible, fuite), Rampant (essaim).
+- [ ] **Le bestiaire v1** (`bestiaire/`) : Grégane (meute, agrippement), Sac-Vorbace (charge, point faible, fuite), Rampant (essaim).
 - [ ] **Builds variés**, une fois qu'il y aura plus de Cercles et d'équipement.

@@ -1,0 +1,31 @@
+// === GRÉGANE : la meute qui agrippe ===
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "stats": {
+    // Points de vie.
+    "health": 25.0,
+    // Attaque (dégâts de base).
+    "attack": 4.0,
+    // Armure.
+    "armor": 0.0,
+    // Garde : résistance aux coups lourds avant la Brèche (0 = pas de Garde).
+    "garde": 30.0,
+    // Vitesse de déplacement (0.2 ≈ 4 blocs/s, le joueur sprinte à ~5.6).
+    "speed": 0.27
+  },
+  // Portée de l'attaque au corps à corps (blocs).
+  "attackRange": 1.8,
+  // Délai entre deux attaques (ticks, 20 = 1 s).
+  "attackDelayTicks": 15,
+  // Rayon dans lequel un Grégane compte ses congénères (blocs).
+  "packRadius": 8.0,
+  // Nombre de Gréganes (lui compris) à partir duquel la meute attaque. En dessous, il fuit.
+  "packMin": 3,
+  // Agrippe : ralentissement par Grégane accroché (0.15 = -15 % de vitesse).
+  "grabSlowPerStack": 0.15,
+  // Agrippe : nombre maximum d'accroches cumulées.
+  "grabMaxStacks": 4,
+  // Agrippe : durée d'une accroche, relancée à chaque coup (ms). Une esquive libère de tout.
+  "grabDurationMs": 2000
+}

@@ -328,7 +328,7 @@ public final class DungeonService {
     private static CompletableFuture<Plan> plan(Player feedback, String id, Dungeon def, DungeonSize size, long seed) {
         boolean hasGueule = def.rooms != null && def.rooms.stream().anyMatch(r -> r != null && r.type == RoomType.GUEULE && r.inner() != null);
         if (!hasGueule) {
-            feedback.sendMessage(Component.text("Aucune GUEULE déclarée dans donjons.json5 : salle d'essai générée.", NamedTextColor.YELLOW));
+            feedback.sendMessage(Component.text("Aucune GUEULE déclarée dans config/donjons/liste/ : salle d'essai générée.", NamedTextColor.YELLOW));
             return CompletableFuture.completedFuture(testPlan());
         }
         InstanceContainer world = buildWorld(id, def);

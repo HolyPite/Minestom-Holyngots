@@ -65,7 +65,7 @@ La source doit être **dans la même salle** (sinon `verifier` prévient). Plusi
 | `[source]`<br>`poche_ichon` | Pareil ; son nom est alors `poche_ichon` (`source poche_ichon` côté `[mob]`) |
 
 - À sa mort : éclaboussure de mucus, bruit, message au groupe (« La Poche d'Ichon éclate : la Cuve se tait. »), et tous les `[mob] … source <nom>` s'arrêtent.
-- **De nouveaux types** se créent dans `donjons.json5 → sources`, sans code : nom affiché, entité (`minecraft:slime`, `minecraft:magma_cube`…), points de vie, taille, message. Par exemple une `chrysalide` en cube de magma de 40 PV, ou un `nid` plus solide.
+- **De nouveaux types** se créent dans `donjons/sources.json5`, sans code : nom affiché, entité (`minecraft:slime`, `minecraft:magma_cube`…), points de vie, taille, message. Par exemple une `chrysalide` en cube de magma de 40 PV, ou un `nid` plus solide.
 
 **Idées** :
 - la Cuve classique : une Poche au fond du bassin, un `[mob] slime_ichon … source` de chaque côté, et le joueur doit traverser l'essaim ;
@@ -78,13 +78,13 @@ La source doit être **dans la même salle** (sinon `verifier` prévient). Plusi
 
 | Panneau | Ce qui se passe |
 |---|---|
-| `[coffre]`<br>`caverne_salle` | Un coffre à la place du panneau, rempli par la table `donjon > caverne_salle` de `butin.json5` |
+| `[coffre]`<br>`caverne_salle` | Un coffre à la place du panneau, rempli par la table `donjon > caverne_salle` de `butin/` |
 | `[coffre]`<br>`arene/vague` | La catégorie avant le `/` : ici la table de l'arène (pour tester) |
-| `[coffre]`<br>`caverne_tresor` | Une table que tu crées dans `butin.json5 → categories → donjon` (copie `caverne_salle`, change les chances) |
+| `[coffre]`<br>`caverne_tresor` | Une table que tu crées : un fichier `config/butin/tables/donjon/caverne_tresor.json5` (copie `caverne_salle.json5`, change les chances) |
 
 - **Chaque joueur l'ouvre une fois** et a son propre tirage, montré par la roulette : pas de dispute dans le groupe.
 - Le coffre est **tourné comme le panneau** : un panneau au mur donne un coffre adossé à ce mur.
-- Le palier des coffres est réglé dans `donjons.json5 → markers → chestTier`.
+- Le palier des coffres est réglé dans `donjons/panneaux.json5 → chestTier`.
 
 **Idées** : un petit coffre (`caverne_salle`) en fond de branche pour récompenser l'exploration ; un coffre riche (`caverne_tresor`) gardé par un `[mob] … repete` ; un coffre au sommet d'un escalier, pour donner envie de monter.
 
@@ -102,7 +102,7 @@ Un seul `[gardien]` par Cœur. **Les pièges de la salle du Gardien** (`[piege]`
 
 | Panneau | Ce qui se passe |
 |---|---|
-| `[ancre]`<br>`coeur` | **Un panneau posé au sol, juste devant le cœur de chair.** En phase 2, l'Ostiaire vient s'y plaquer, le dos au cœur, et regarde vers le centre de la salle. Le cœur affiché qui bat est placé derrière et au-dessus (`gardiens.json5 → ostiaire.heartBack`, `heartUp`). Sans ce panneau, il s'ancre là où il est apparu |
+| `[ancre]`<br>`coeur` | **Un panneau posé au sol, juste devant le cœur de chair.** En phase 2, l'Ostiaire vient s'y plaquer, le dos au cœur, et regarde vers le centre de la salle. Le cœur affiché qui bat est placé derrière et au-dessus (`gardiens/ostiaire.json5 → heartBack`, `heartUp`). Sans ce panneau, il s'ancre là où il est apparu |
 | `[ancre]`<br>`noeud` | **Un panneau accroché à une paroi**, à hauteur de coup (2 à 3 blocs du sol). Un Nœud de chair y pousse en phase 2. Mets-en au moins 5 (3 seul, un de plus par joueur) ; sans aucun, ils poussent en cercle autour de l'ancre |
 
 ---
@@ -114,7 +114,7 @@ Un seul `[gardien]` par Cœur. **Les pièges de la salle du Gardien** (`[piege]`
 | `[piege]`<br>`claqueur` | **Un panneau posé au sol.** La case du panneau cache un Claqueur : rien ne se voit, sauf un peu de poussière qui s'échappe du sol de temps en temps. Le premier joueur qui marche dessus se fait mordre (des crocs surgissent) et reste **immobilisé** un instant ; une esquive le libère. Il se réarme au bout de 10 s |
 | `[piege]`<br>`bulbe` | **Un panneau accroché à un mur** (ou suspendu au plafond). Il devient un **bloc de miel**, la pustule. Un joueur qui passe à moins de 2,5 blocs la fait gonfler, et elle éclate 1 s plus tard en **nuage acide** (3 blocs de rayon, 5 s). Usage unique ; la frapper la fait éclater tout de suite |
 
-Les monstres du donjon ne déclenchent jamais les pièges et ne craignent pas le nuage : un Bulbe dans une salle pleine de Grégane, c'est un piège dans le piège. Valeurs dans `donjons.json5 → traps`.
+Les monstres du donjon ne déclenchent jamais les pièges et ne craignent pas le nuage : un Bulbe dans une salle pleine de Grégane, c'est un piège dans le piège. Valeurs dans `donjons/pieges.json5`.
 
 ---
 

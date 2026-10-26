@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 
 
 /**
- * Creates the arena instance: the hand-built map named by {@code arene.json5 → place.world}
+ * Creates the arena instance: the hand-built map named by {@code arene/lieu.json5 → world}
  * (loaded read-only from {@code worlds/}), or, when none is set or found, a procedural fallback —
  * a round pit with 4 pillars, a wall pierced by 4 gates and a gallery all around. Never saved.
  * The positions players and mobs use come from {@code place.*}, whose defaults match the fallback.

@@ -1,0 +1,9 @@
+// La victoire, quand le Gardien du Cœur tombe.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Secondes avant que le donjon se referme après la victoire : ceux qui sont encore dedans sont renvoyés dehors.
+  "closeSeconds": 120,
+  // Rayon (en blocs) de la colonne de lumière de sortie qui apparaît là où le Gardien est tombé : y entrer fait sortir du donjon.
+  "exitRadius": 1.2
+}

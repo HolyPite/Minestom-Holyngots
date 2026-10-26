@@ -1,10 +1,11 @@
 package org.example.mmo.mob.boss;
 
 import org.example.config.Comment;
+import org.example.config.ConfigFile;
 import org.example.config.ConfigService;
 
 /**
- * Guardian values, loaded from {@code config/gardiens.json5} and reloadable with {@code /reloadconfig}
+ * Guardian values, loaded from {@code config/gardiens/} and reloadable with {@code /reloadconfig}
  * (read at use: a reload changes the next attacks and the next spawns). Design: {@code docs/design/gardien.md}.
  */
 @Comment("""
@@ -167,8 +168,10 @@ public final class GardienTuning {
     }
 
     @Comment("Pour tous les Gardiens.")
+    @ConfigFile("commun")
     public Common common = new Common();
     @Comment("L'Ostiaire, Gardien du Cœur de la Caverne (design/gardien.md).")
+    @ConfigFile("ostiaire")
     public Ostiaire ostiaire = new Ostiaire();
 
     public static final class Ostiaire {
@@ -231,6 +234,6 @@ public final class GardienTuning {
     }
 
     public static void init() {
-        ConfigService.register("gardiens.json5", GardienTuning.class, tuning -> current = tuning);
+        ConfigService.register("gardiens", GardienTuning.class, tuning -> current = tuning);
     }
 }
