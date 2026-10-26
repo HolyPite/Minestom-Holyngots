@@ -75,7 +75,8 @@ final class DungeonRun {
     final Set<UUID> players = ConcurrentHashMap.newKeySet();   // everyone who entered this run
     final List<RunRoom> rooms;
     final Map<Vec, MarkerSpec.Chest> chests = new HashMap<>();
-    final Map<Vec, Set<UUID>> looted = new ConcurrentHashMap<>();
+    /** Searched chests: chest → player → their chest inventory (absent = never opened). */
+    final Map<Vec, Map<UUID, net.minestom.server.inventory.Inventory>> chestLoot = new ConcurrentHashMap<>();
     final List<Spawner> spawners = new java.util.concurrent.CopyOnWriteArrayList<>();
     final Set<String> destroyedSources = ConcurrentHashMap.newKeySet();
     final List<net.minestom.server.entity.LivingEntity> spawned = new java.util.concurrent.CopyOnWriteArrayList<>();

@@ -161,6 +161,17 @@ Chaque tirage a un **pool** qui dit quels objets peuvent en sortir :
   - `holdTicks` : le temps d'affichage de chaque résultat.
   - Avec les réglages par défaut, une récompense dure environ 6 s.
 
+## 9 bis. Le coffre fouillé (donjons) — *validé le 2026-10-26*
+
+En donjon, on ne maîtrise pas le rythme : une roulette par coffre se fait interrompre par les monstres, et elle lasse vite. **Les coffres de donjon s'ouvrent donc comme un vrai coffre** ; la roulette reste pour l'arène et pour le butin du Cœur (après la victoire, au calme).
+
+- **À la première ouverture**, le tirage de la table est fait (rien ne change aux tables) et posé **au hasard** dans les 27 cases, **mêlé à du remplissage** : des objets USELESS (déchets du lore, à revendre quelques sous aux marchands ambulants), quelques munitions, des objets de monstres. On ne voit pas tout de suite ce qui vaut quelque chose : c'est la couleur du nom qui le dit.
+- **Le frisson sans roulette** : à l'ouverture, un son et des particules de la couleur de **la meilleure rareté trouvée** (rien de spécial pour du commun, un carillon pour du rare, le totem pour du légendaire…). Seul le joueur qui ouvre les voit et les entend : chacun a son propre tirage.
+- **L'argent** sort en vraies pièces (cuivre, argent, or, vermeil) ; une pièce sortie du coffre est **encaissée aussitôt**.
+- **Trois états, par joueur** : « Fouiller » (jamais ouvert), « Déjà fouillé » (il reste des objets, on peut revenir), « Vide » (tout est pris). Pour celui qui l'a ouvert, **le couvercle reste ouvert**.
+- Ce qui reste dans un coffre est perdu à la fermeture du run. Inventaire plein = les objets restent dans le coffre.
+- **Réglage** : chaque table a un `filler` facultatif (`butin/tables/<catégorie>/<table>.json5`) : `stacks` (nombre de piles, `"min-max"`) et `items` (id, poids, quantité `"min-max"`). Sans `filler`, le coffre ne contient que le tirage.
+
 ## 10. À venir : la provenance des objets
 **Le besoin** : deux donjons ne doivent pas donner accès aux mêmes armes et armures. Le contexte décide de ce qu'on peut gagner, et la rareté décide ensuite laquelle sort.
 

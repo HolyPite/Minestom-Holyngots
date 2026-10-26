@@ -142,7 +142,7 @@ On place des **panneaux** dans la salle pendant la construction. **La première 
 | `[mob]` · `gregane 2-3` | 2 à 3 Grégane, **une seule fois**, quand le premier joueur entre dans la salle, autour du panneau (rayon 2 par défaut) |
 | `[mob]` · `rampant 2` · `repete 15s max 6` · `rayon 5` | Des Rampants qui **reviennent** : 2 toutes les 15 s, 6 en vie au maximum, dans un rayon de 5 blocs. En pause quand personne n'est dans la salle |
 | `[mob]` · `slime_ichon 1` · `repete 5s max 8` · `source cuve1` | Comme au-dessus, mais **s'arrête pour de bon** quand la source « cuve1 » est détruite |
-| `[coffre]` · `caverne_salle` | Un **coffre** à la place du panneau, tourné comme lui. Chaque joueur l'ouvre **une fois** et a son propre tirage (table `donjon > caverne_salle` de `butin/`, avec la roulette). `categorie/table` pour une autre catégorie |
+| `[coffre]` · `caverne_salle` | Un **coffre** à la place du panneau, tourné comme lui. Chaque joueur a son propre tirage (table `donjon > caverne_salle` de `butin/`), posé dans un vrai coffre au milieu d'objets de remplissage, qu'il vide à son rythme (`design/butin.md` §9 bis). `categorie/table` pour une autre catégorie |
 | `[source]` · `poche_ichon` · `nom cuve1` | Une **source** destructible (types dans `donjons/sources.json5`) |
 | `[gardien]` · `sunken_guardian` | Le Gardien, qui apparaît à l'entrée dans la salle ; sa mort est la victoire (§5) |
 | `[piege]` · `claqueur` (au sol) ou `bulbe` (sur un mur ou au plafond) | Un symbiote-piège : la mâchoire cachée dans le sol (morsure et immobilisation, une esquive libère, se réarme) ou la pustule (bloc de miel) qui éclate en nuage acide quand on s'approche (usage unique). Les monstres ne les déclenchent pas et sont immunisés |
@@ -220,7 +220,7 @@ Seul le nombre de salles change (valeurs réglables par donjon dans `config/donj
 - **L'inventaire** : le run est rattaché au groupe « jeu », comme l'arène. On garde son équipement, et rien n'est perdu au retour. Jeter un objet est bloqué (il disparaîtrait à la fermeture).
 - **La mort** : on réapparaît à la **Gueule** après le délai habituel. Les monstres déjà tués le restent. *Si tout le groupe est mort en même temps*, le run **échoue** : tout le monde est renvoyé au monde.
 - **Le Cœur** *(codé le 2026-10-24)* : le Gardien tombé, c'est la **victoire** :
-  - tout le run voit « **Le Cœur est à découvert** », et les apparitions répétées s'arrêtent dans tout le donjon (sans Gardien, il s'affame) ; les monstres déjà là restent ;
+  - tout le run voit « **Le Cœur est à découvert** », et les apparitions répétées s'arrêtent dans tout le donjon (sans Gardien, il s'affame) ; **tous les monstres du donjon s'effondrent** et les pièges se taisent : le butin du Cœur (avec la roulette) se tire au calme ;
   - **chaque joueur du run** tire le **butin du Cœur**, avec la roulette : la table `heartTable` du donjon (`donjon > caverne_coeur`), au palier de la taille (PETIT 0, MOYEN 1, GRAND 2, GÉANT 3). Un joueur mort à ce moment-là le reçoit à sa réapparition, un joueur ailleurs dans le donjon le reçoit aussi ;
   - une **colonne de lumière « Sortie »** s'ouvre là où le Gardien est tombé : y entrer fait sortir du donjon.
 - **Sortir** : `/donjon quitter`, ou la sortie du Cœur. On revient là où on était avant d'entrer.

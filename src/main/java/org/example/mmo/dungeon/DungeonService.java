@@ -93,6 +93,7 @@ public final class DungeonService {
         RoomTool.init();
         RoomVisualizer.init();
         DungeonMarkers.init(gameNode);
+        DungeonChests.init(gameNode);
         DungeonTraps.init(gameNode);
         GroupService.addAction(p -> {
             DungeonRun run = groupRun(p);

@@ -341,7 +341,7 @@ public final class LootRoulette {
     }
 
     /** Grows with the rarity, so a good pull is heard before it is read. */
-    private static List<Sound> revealSounds(Rarity rarity) {
+    public static List<Sound> revealSounds(Rarity rarity) {
         return switch (rarity) {
             case USELESS, COMMON -> List.of(sound("entity.experience_orb.pickup", 0.6f, 1.2f));
             case UNCOMMON -> List.of(sound("entity.player.levelup", 0.5f, 1.4f));

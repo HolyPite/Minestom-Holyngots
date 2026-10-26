@@ -53,6 +53,9 @@
 - [ ] **L'équilibrage** (PV 900, attaque 22, Garde 300, dégâts de chaque attaque) : tout est dans `gardiens/`.
 
 ## Donjon (`design/donjon.md`)
+- [ ] **Les coffres fouillés** (`butin.md` §9 bis) : un vrai coffre s'ouvre, le butin mêlé au remplissage (os rongé, chitine, flèches…) ; son et particules selon la meilleure rareté ; les pièces prises sont encaissées tout de suite (aussi en glissant, en Maj+clic, en fermant avec une pile sous le curseur).
+- [ ] **Les trois états** : « Fouiller » → « Déjà fouillé — reprendre » → « Vide » ; le couvercle reste ouvert pour toi seulement, aussi après t'être éloigné et revenu ; à deux, chacun a son propre coffre.
+- [ ] **La victoire au calme** : à la mort du Gardien, tous les monstres restants s'effondrent et les pièges se taisent avant la roulette du Cœur.
 - [x] **Les Claqueurs sur le chemin** (placement `PASSAGE`) : celui de la Gueule (vers la porte ouest), du couloir des racines, de la salle de l'éboulement et de l'Estomac se marchent dessus sans les chercher.
 - [x] **Les bouchons en roche** : une porte qu'aucun MUR ne peut boucher (salle voisine collée) est murée avec la roche de la paroi autour, plus de plaque de pierre unie.
 - [ ] **La victoire** (tuer le Gardien du Cœur) : titre, les Rampants/Slimes « repete » s'arrêtent, roulette du butin du Cœur (`caverne_coeur`, palier = taille), colonne de lumière « Sortie » qui fait sortir, rappels 60/30/10 s puis renvoi dehors ; à deux : chacun son tirage, celui qui est mort le reçoit à sa réapparition.

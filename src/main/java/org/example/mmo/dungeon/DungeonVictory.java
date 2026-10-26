@@ -10,12 +10,16 @@ import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityType;
+import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.metadata.display.AbstractDisplayMeta;
 import net.minestom.server.entity.metadata.display.TextDisplayMeta;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
+import org.example.bootstrap.GameContext;
 import org.example.mmo.loot.LootDelivery;
+import org.example.mmo.mob.MobMetadataKeys;
+import org.example.mmo.mob.boss.BossService;
 import org.example.mmo.loot.LootRoller;
 import org.example.mmo.loot.LootRoulette;
 import org.example.mmo.player.death.PlayerDeathService;
@@ -27,8 +31,8 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * The end of a run (design §5): the Guardian falls → title, the repeated spawns stop everywhere (the dungeon
- * starves), each player of the run gets a roll of the Cœur's table with the roulette (once they are not dying),
+ * The end of a run (design §5): the Guardian falls → title, the repeated spawns stop everywhere and every monster
+ * left collapses (the dungeon dies), each player of the run gets a roll of the Cœur's table with the roulette (once they are not dying),
  * a column of light opens where the Guardian fell (walk in to leave), and the run closes {@code victory.closeSeconds}
  * later, sending back whoever is still inside.
  */
@@ -37,6 +41,7 @@ final class DungeonVictory {
     private static final Logger LOG = LoggerFactory.getLogger(DungeonVictory.class);
     private static final Sound HEART = Sound.sound(Key.key("entity.warden.heartbeat"), Sound.Source.HOSTILE, 2f, 0.5f);
     private static final Sound TRIUMPH = Sound.sound(Key.key("ui.toast.challenge_complete"), Sound.Source.MASTER, 1f, 1f);
+    private static final Sound COLLAPSE = Sound.sound(Key.key("block.sculk.break"), Sound.Source.HOSTILE, 0.8f, 0.6f);
     private static final List<Integer> REMINDERS = List.of(60, 30, 10);
 
     private DungeonVictory() {}
@@ -47,6 +52,7 @@ final class DungeonVictory {
         run.victoryAtMs = System.currentTimeMillis();
         run.exit = new Vec(at.blockX() + 0.5, at.blockY(), at.blockZ() + 0.5);
         for (DungeonRun.Spawner s : run.spawners) s.stopped = true;
+        calm(run);
 
         Title title = Title.title(TextStyles.title("Le Cœur est à découvert"),
                 Component.text("Le Gardien est tombé. La lumière mène dehors.", NamedTextColor.GRAY),
@@ -68,6 +74,23 @@ final class DungeonVictory {
         label.setInstance(run.instance, new Pos(run.exit.x(), run.exit.y() + 3.2, run.exit.z()));
         run.exitLabel = label;
         LOG.info("Dungeon run '{}' won (seed {}, {} s)", run.dungeonId, run.seed, (run.victoryAtMs - run.openedAtMs) / 1000);
+    }
+
+    /**
+     * The dungeon dies with its Guardian: every monster and source left collapses (no loot, no corpse for the
+     * Rampants) and the traps fall silent, so the Cœur's loot is rolled in peace.
+     */
+    private static void calm(DungeonRun run) {
+        run.traps.clear();
+        for (Entity e : List.copyOf(run.instance.getEntities())) {
+            if (!(e instanceof LivingEntity mob) || e instanceof Player || mob.isDead() || mob.isRemoved()) continue;
+            if (!mob.hasTag(MobMetadataKeys.ARCHETYPE_ID) && !mob.hasTag(DungeonMarkers.SOURCE) && !mob.hasTag(BossService.PART)) continue;
+            Pos p = mob.getPosition();
+            run.instance.sendGroupedPacket(new ParticlePacket(Particle.POOF, p.x(), p.y() + 0.6, p.z(), 0.3f, 0.4f, 0.3f, 0.02f, 12));
+            run.instance.playSound(COLLAPSE, p.x(), p.y(), p.z());
+            GameContext.get().mobSpawnService().remove(mob.getUuid());
+            mob.remove();
+        }
     }
 
     /** Every 10 ticks, once won: the column of light, the Cœur's loot, the way out, the countdown. */

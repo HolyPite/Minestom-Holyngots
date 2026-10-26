@@ -19,7 +19,6 @@ import net.minestom.server.entity.metadata.cube.SlimeMeta;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.entity.EntityDeathEvent;
-import net.minestom.server.event.player.PlayerBlockInteractEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
@@ -29,29 +28,23 @@ import org.example.bootstrap.GameContext;
 import org.example.mmo.dungeon.DungeonTuning.Box;
 import org.example.mmo.dungeon.DungeonTuning.SourceKind;
 import org.example.mmo.dungeon.MarkerSpec.SpawnMode;
-import org.example.mmo.loot.LootDelivery;
-import org.example.mmo.loot.LootRoller;
-import org.example.mmo.loot.LootRoulette;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobRegistry;
 import org.example.mmo.mob.boss.BossArena;
 import org.example.mmo.mob.boss.BossService;
 import org.example.mmo.player.death.PlayerDeathService;
-import org.example.mmo.world.BlockInteractionHintService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The marker signs of a run come alive (design §3). A room wakes up when the first player walks into it:
  * its sources appear, its {@code UNIQUE} mobs spawn around their sign, its {@code REPETE} spawners start (they
  * pause while nobody is in the room, and stop for good once their source is destroyed), its Guardian spawns.
- * Chests are placed with the run; each player opens each chest once and gets their own roll, shown by the roulette.
+ * Chests are placed with the run; searching them is {@link DungeonChests}.
  */
 final class DungeonMarkers {
 
@@ -61,33 +54,11 @@ final class DungeonMarkers {
     static final Tag<Boolean> GUARDIAN = Tag.Boolean("holyngots:dungeon_guardian");
     private static final Key GROUP_HEALTH = Key.key("holyngots", "group_health");
 
-    private static final Sound CHEST_OPEN = Sound.sound(Key.key("block.chest.open"), Sound.Source.BLOCK, 0.8f, 1f);
     private static final Sound SOURCE_BURST = Sound.sound(Key.key("block.slime_block.break"), Sound.Source.HOSTILE, 1.2f, 0.6f);
 
     private DungeonMarkers() {}
 
     static void init(EventNode<Event> gameNode) {
-        // Chests are per run (all runs share coordinates): the hint asks the run, per player.
-        BlockInteractionHintService.addResolver((player, instance, pos) -> {
-            DungeonRun run = DungeonService.runAt(instance);
-            if (run == null) return null;
-            Vec at = new Vec(pos.blockX(), pos.blockY(), pos.blockZ());
-            if (!run.chests.containsKey(at)) return null;
-            Set<UUID> done = run.looted.get(at);
-            return done != null && done.contains(player.getUuid())
-                    ? Component.text("Déjà fouillé", NamedTextColor.GRAY)
-                    : BlockInteractionHintService.hint("Fouiller", "Clic droit");
-        });
-        gameNode.addListener(PlayerBlockInteractEvent.class, e -> {
-            DungeonRun run = DungeonService.runAt(e.getInstance());
-            if (run == null) return;
-            Vec at = new Vec(e.getBlockPosition().blockX(), e.getBlockPosition().blockY(), e.getBlockPosition().blockZ());
-            MarkerSpec.Chest chest = run.chests.get(at);
-            if (chest == null) return;
-            e.setCancelled(true);
-            e.setBlockingItemUse(true);
-            openChest(e.getPlayer(), run, at, chest);
-        });
         gameNode.addListener(EntityDeathEvent.class, e -> {
             if (Boolean.TRUE.equals(e.getEntity().getTag(GUARDIAN))) {
                 DungeonRun run = DungeonService.runAt(e.getEntity().getInstance());
@@ -247,26 +218,6 @@ final class DungeonMarkers {
         source.setTag(Tag.String("holyngots:dungeon_source_kind"), spec.kind());
         source.setInstance(run.instance, new Pos(at.x() + 0.5, at.y(), at.z() + 0.5));
         run.spawned.add(source);
-    }
-
-    private static void openChest(Player player, DungeonRun run, Vec at, MarkerSpec.Chest chest) {
-        if (!run.looted.computeIfAbsent(at, v -> java.util.concurrent.ConcurrentHashMap.newKeySet()).add(player.getUuid())) {
-            player.sendActionBar(Component.text("Tu as déjà fouillé ce coffre", NamedTextColor.GRAY));
-            return;
-        }
-        run.instance.playSound(CHEST_OPEN, at.x() + 0.5, at.y() + 0.5, at.z() + 0.5);
-        int tier = Math.max(0, DungeonTuning.get().markers.chestTier - 1);
-        LootRoller.Drop drop = LootRoller.roll(chest.category(), chest.table(), tier);
-        if (drop == null) {
-            LOG.warn("Dungeon chest: loot table {} > {} not found", chest.category(), chest.table());
-            player.sendMessage(Component.text("Ce coffre n'a pas de table de butin (" + chest.category() + " > " + chest.table() + ").", NamedTextColor.RED));
-            return;
-        }
-        if (drop.isEmpty()) {
-            player.sendActionBar(Component.text("Le coffre est vide…", NamedTextColor.GRAY));
-            return;
-        }
-        LootRoulette.play(player, Component.text("Coffre — " + run.dungeonName), drop, () -> LootDelivery.give(player, drop));
     }
 
     /** A free spot (floor below, two blocks of air) within {@code radius} of the sign, else the sign itself. */

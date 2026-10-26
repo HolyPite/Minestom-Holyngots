@@ -78,6 +78,34 @@ public final class LootTuning {
         }
     }
 
+    /** One possible filler stack of a searched chest. */
+    public static final class FillerItem {
+        @Comment("Id de l'objet (comme pour /giveitem).")
+        public String id;
+        @Comment("Poids : plus il est haut, plus l'objet sort souvent (relatif aux autres).")
+        public double weight = 1;
+        @Comment("Quantité d'une pile, \"min-max\" ou un nombre.")
+        public String amount = "1";
+
+        public FillerItem() {}
+
+        FillerItem(String id, double weight, String amount) {
+            this.id = id;
+            this.weight = weight;
+            this.amount = amount;
+        }
+    }
+
+    /** What pads a searched chest around the real loot (design butin §9 bis). */
+    public static final class Filler {
+        @Comment("Nombre de piles de remplissage dans le coffre, \"min-max\" ou un nombre.")
+        public String stacks = "3-6";
+        @Comment("Les objets possibles, tirés au poids.")
+        public List<FillerItem> items = new ArrayList<>();
+
+        public Filler() {}
+    }
+
     public static final class LootTable {
         @Comment("""
                 Chances de rareté (en %), tirées en cascade du haut vers le bas : MYTHIC, puis LEGENDARY, EPIC, RARE, UNCOMMON.
@@ -94,6 +122,10 @@ public final class LootTuning {
         public double quantityGrowthPerTier = 1.2;
         @Comment("Les tirages de la table, lancés l'un après l'autre.")
         public List<Draw> draws = new ArrayList<>();
+        @Comment("""
+                Facultatif, pour les coffres fouillés (donjons) : le remplissage posé au hasard autour du butin,
+                des objets un peu nuls mais parfois utiles. Sans lui, le coffre ne contient que le tirage.""")
+        public Filler filler;
     }
 
     public static final class Roulette {
@@ -174,10 +206,25 @@ public final class LootTuning {
         heart.draws.add(Draw.item(60, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
         heart.draws.add(Draw.item(80, List.of(Category.MATERIAL, Category.AMMO), List.of()));
         heart.draws.add(Draw.circle(25));
+        chest.filler = caverneFiller();
         Map<String, LootTable> dungeon = new LinkedHashMap<>();
         dungeon.put("caverne_salle", chest);
         dungeon.put("caverne_coeur", heart);
         return dungeon;
+    }
+
+    private static Filler caverneFiller() {
+        Filler f = new Filler();
+        f.stacks = "3-6";
+        f.items.add(new FillerItem("os_ronge", 4, "1-4"));
+        f.items.add(new FillerItem("fragment_chitine", 4, "1-5"));
+        f.items.add(new FillerItem("dent_cariee", 2, "1-2"));
+        f.items.add(new FillerItem("boucle_rouillee", 2, "1-3"));
+        f.items.add(new FillerItem("croute_ichon", 3, "1-4"));
+        f.items.add(new FillerItem("steel_arrow_bundle", 2, "2-6"));
+        f.items.add(new FillerItem("mystic_essence", 1, "1-3"));
+        f.items.add(new FillerItem("wolf_fang", 1, "1-2"));
+        return f;
     }
 
     private static volatile LootTuning current = new LootTuning();
