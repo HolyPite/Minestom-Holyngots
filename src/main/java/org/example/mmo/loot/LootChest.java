@@ -26,6 +26,10 @@ public final class LootChest {
 
     private static final Logger LOG = LoggerFactory.getLogger(LootChest.class);
     public static final int SLOTS = 27;
+    /** A stack of real loot is cut into at most this many piles… */
+    private static final int MAX_PILES = 3;
+    /** …as long as the real loot keeps to this many slots (the rest is for the filler); else it stays whole. */
+    private static final int MAX_SCATTERED = 18;
 
     /** Coin ids and their value in copper, largest first. */
     private static final List<Map.Entry<String, Long>> COINS = List.of(
@@ -41,6 +45,8 @@ public final class LootChest {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String id : drop.items()) counts.merge(id, 1, Integer::sum);
         counts.forEach((id, n) -> loot.addAll(stacks(id, n)));
+        List<ItemStack> scattered = scatter(loot);
+        if (scattered.size() <= MAX_SCATTERED) loot = scattered;
         List<ItemStack> filler = filler(drop.table() == null ? null : drop.table().filler);
 
         ItemStack[] slots = new ItemStack[SLOTS];
@@ -58,6 +64,29 @@ public final class LootChest {
             slots[free.get(next++)] = stack;
         }
         return slots;
+    }
+
+    /** Each stack cut into 1 to {@link #MAX_PILES} smaller piles of random sizes, so a chest feels searched. */
+    private static List<ItemStack> scatter(List<ItemStack> stacks) {
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        List<ItemStack> out = new ArrayList<>();
+        for (ItemStack stack : stacks) {
+            int n = stack.amount();
+            int piles = n <= 1 ? 1 : r.nextInt(1, Math.min(MAX_PILES, n) + 1);
+            // piles - 1 distinct cut points in 1..n-1 give piles parts of at least one each.
+            List<Integer> cuts = new ArrayList<>();
+            for (int i = 1; i < n; i++) cuts.add(i);
+            Collections.shuffle(cuts);
+            List<Integer> chosen = new ArrayList<>(cuts.subList(0, piles - 1));
+            Collections.sort(chosen);
+            int previous = 0;
+            for (int cut : chosen) {
+                out.add(stack.withAmount(cut - previous));
+                previous = cut;
+            }
+            out.add(stack.withAmount(n - previous));
+        }
+        return out;
     }
 
     /** The best rarity among the real items of the roll (money counts as COMMON), or null for an empty roll. */
