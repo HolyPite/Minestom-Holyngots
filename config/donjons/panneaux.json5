@@ -10,7 +10,7 @@
   "repeatMax": 6,
   // Pour un [mob] « repete » : rayon par défaut.
   "repeatRadius": 3.0,
-  // Catégorie de butin.json5 d'un [coffre] qui ne précise que le nom de la table.
+  // Catégorie (dossier de butin/tables/) d'un [coffre] qui ne précise que le nom de la table.
   "chestCategory": "donjon",
   // Palier de butin des coffres (1 = premier palier, comme /butin).
   "chestTier": 1

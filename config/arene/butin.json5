@@ -4,7 +4,7 @@
 // Modifie, sauvegarde, puis /reloadconfig.
 // Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
 {
-  // Table tirée à chaque vague de récompense, dans butin.json5 > categories > arene (palier 1 = première récompense).
+  // Table tirée à chaque vague de récompense, un fichier de butin/tables/arene/ (palier 1 = première récompense).
   "table": "vague",
   // Première vague qui remplit le butin (0 = jamais).
   "rewardFirstWave": 3,
