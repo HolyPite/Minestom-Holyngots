@@ -41,12 +41,12 @@ public final class LootChest {
      * left. Real loot beyond 27 stacks is returned in {@code overflow} (to hand over another way).
      */
     public static ItemStack[] layout(LootRoller.Drop drop, List<ItemStack> overflow) {
-        List<ItemStack> loot = new ArrayList<>(coins(drop.copper()));
+        List<ItemStack> whole = new ArrayList<>(coins(drop.copper()));
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String id : drop.items()) counts.merge(id, 1, Integer::sum);
-        counts.forEach((id, n) -> loot.addAll(stacks(id, n)));
-        List<ItemStack> scattered = scatter(loot);
-        if (scattered.size() <= MAX_SCATTERED) loot = scattered;
+        counts.forEach((id, n) -> whole.addAll(stacks(id, n)));
+        List<ItemStack> scattered = scatter(whole);
+        List<ItemStack> loot = scattered.size() <= MAX_SCATTERED ? scattered : whole;
         List<ItemStack> filler = filler(drop.table() == null ? null : drop.table().filler);
 
         ItemStack[] slots = new ItemStack[SLOTS];
