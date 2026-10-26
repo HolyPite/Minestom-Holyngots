@@ -41,20 +41,20 @@
 
 ## Gardien — l'Ostiaire (`design/gardien.md`)
 *À tester d'abord seul avec `/spawnmob ostiaire` (une « salle » de 16 blocs autour de lui), puis dans la Caverne régénérée (redémarre le serveur).*
-- [ ] **L'éveil** : il sort du sol (animation du Warden), invulnérable pendant ce temps, titre « L'Ostiaire s'éveille », barre de boss jaune.
-- [ ] **La Fauche** (cône rouge au sol, esquive sur le côté), **le Martèlement** (anneau qui s'élargit : sauter ou esquiver à travers), **la Fixation** (« L'Ostiaire te fixe », fil rouge, il ne suit que toi).
-- [ ] **Les hitbox** : frapper son dos (Impact ×1,5, la Garde casse plus vite) ; en Brèche, sa poitrine (dégâts ×1,5). Frapper un Nœud au mur.
-- [ ] **L'Ancrage à 65 %** : rugissement, il va se plaquer devant le cœur, les cordons vers les Nœuds, barre violette « Cordons n/N » ; il ne prend que 25 % des dégâts et se soigne ; Crachat (flaques qui ralentissent), Vrille (cercle sous toi), Appel (Rampants).
-- [ ] **Les cordons cèdent** : le dernier Nœud coupé → Brèche de 8 s, titre, tout le monde frappe.
-- [ ] **L'Arrachement** : barre rouge, plus rapide, Enchaînement, **Charge** (la faire percuter une paroi → assommé 4 s), **Pulsation** toutes les 20 s (❤ · · → esquive au 3e battement, sinon 30 % des PV), les Claqueurs du Cœur s'arment.
+- [x] **L'éveil** : il sort du sol (animation du Warden), invulnérable pendant ce temps, titre « L'Ostiaire s'éveille », barre de boss jaune.
+- [x] **La Fauche** (cône rouge au sol, esquive sur le côté), **le Martèlement** (anneau qui s'élargit : sauter ou esquiver à travers), **la Fixation** (« L'Ostiaire te fixe », fil rouge, il ne suit que toi).
+- [x] **Les hitbox** : frapper son dos (Impact ×1,5, la Garde casse plus vite) ; en Brèche, sa poitrine (dégâts ×1,5). Frapper un Nœud au mur.
+- [ ] **L'Ancrage à 65 %** : rugissement, il va se plaquer devant le cœur, les cordons vers les Nœuds, barre violette « Cordons n/N » ; il ne prend que 25 % des dégâts et se soigne ; Crachat (flaques qui ralentissent), Vrille (cercle sous toi), Appel (Rampants). *(vérifié hors donjon le 2026-10-26 ; reste : devant le cœur, dans la Caverne)*
+- [x] **Les cordons cèdent** : le dernier Nœud coupé → Brèche de 8 s, titre, tout le monde frappe.
+- [ ] **L'Arrachement** : barre rouge, plus rapide, Enchaînement, **Charge** (la faire percuter une paroi → assommé 4 s), **Pulsation** toutes les 20 s (❤ · · → esquive au 3e battement, sinon 30 % des PV), les Claqueurs du Cœur s'arment. *(vérifié hors donjon le 2026-10-26 ; reste : les Claqueurs du Cœur)*
 - [ ] **Le Cœur affiché qui bat** dans le mur du fond (plus vite à chaque phase) : bien placé ? (`gardiens/ostiaire.json5 → heartBack`, `heartUp`, `heartSize`).
-- [ ] **Sortir de la salle** 10 s → il se réinitialise (PV pleins, phase 1) ; **sa mort** → la victoire habituelle.
+- [ ] **Sortir de la salle** 10 s → il se réinitialise (PV pleins, phase 1) ; **sa mort** → la victoire habituelle. *(réinitialisation vérifiée le 2026-10-26 ; reste : la victoire dans la Caverne)*
 - [ ] **À plusieurs** : sa cible suit la menace (celui qui casse la Garde le « tient ») ; plus de Nœuds ; la durée visée est de 3 à 5 min à 2.
 - [ ] **L'équilibrage** (PV 900, attaque 22, Garde 300, dégâts de chaque attaque) : tout est dans `gardiens/`.
 
 ## Donjon (`design/donjon.md`)
-- [ ] **Les coffres fouillés** (`butin.md` §9 bis) : un vrai coffre s'ouvre, le butin mêlé au remplissage (os rongé, chitine, flèches…) ; son et particules selon la meilleure rareté ; les pièces prises sont encaissées tout de suite (aussi en glissant, en Maj+clic, en fermant avec une pile sous le curseur).
-- [ ] **Les trois états** : « Fouiller » → « Déjà fouillé — reprendre » → « Vide » ; le couvercle reste ouvert pour toi seulement, aussi après t'être éloigné et revenu ; à deux, chacun a son propre coffre.
+- [x] **Les coffres fouillés** (`butin.md` §9 bis) : un vrai coffre s'ouvre, le butin mêlé au remplissage (os rongé, chitine, flèches…) ; son et particules selon la meilleure rareté ; les pièces prises sont encaissées tout de suite (aussi en glissant, en Maj+clic, en fermant avec une pile sous le curseur).
+- [x] **Les trois états** : « Fouiller » → « Déjà fouillé — reprendre » → « Vide » ; le couvercle reste ouvert pour toi seulement, aussi après t'être éloigné et revenu ; à deux, chacun a son propre coffre. *(vérifié seul le 2026-10-26 ; « chacun son coffre » reste à voir à deux)*
 - [ ] **La victoire au calme** : à la mort du Gardien, tous les monstres restants s'effondrent et les pièges se taisent avant la roulette du Cœur.
 - [x] **Les Claqueurs sur le chemin** (placement `PASSAGE`) : celui de la Gueule (vers la porte ouest), du couloir des racines, de la salle de l'éboulement et de l'Estomac se marchent dessus sans les chercher.
 - [x] **Les bouchons en roche** : une porte qu'aucun MUR ne peut boucher (salle voisine collée) est murée avec la roche de la paroi autour, plus de plaque de pierre unie.
