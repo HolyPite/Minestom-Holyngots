@@ -23,6 +23,7 @@ import java.util.Locale;
  * [gardien]  sunken_guardian                   the Guardian: its death is the victory
  * [source]   poche_ichon / nom cuve1           a destructible source (kinds in donjons.json5 → sources)
  * [piege]    claqueur | bulbe                  a symbiote trap (DungeonTraps)
+ * [ancre]    coeur | noeud                     a spot of the Guardian's fight (the heart it anchors to, a Nœud)
  * </pre>
  * Accents and case do not matter ({@code [Piège]}, {@code Répète}).
  */
@@ -42,6 +43,11 @@ sealed interface MarkerSpec {
     enum TrapKind { CLAQUEUR, BULBE }
 
     record Trap(TrapKind kind) implements MarkerSpec {}
+
+    /** Spots of the Guardian's fight (design gardien §8): where it anchors in front of the heart, where its Nœuds grow. */
+    enum AnchorKind { COEUR, NOEUD }
+
+    record Anchor(AnchorKind kind) implements MarkerSpec {}
 
     /** A bracketed first line that could not be read. */
     record Invalid(String problem) implements MarkerSpec {}
@@ -97,7 +103,16 @@ sealed interface MarkerSpec {
                     default -> new Invalid("piège inconnu : " + words.getFirst() + " (claqueur, bulbe)");
                 };
             }
-            default -> new Invalid("type de panneau inconnu : [" + kind + "] (mob, coffre, gardien, source, piege)");
+            case "ancre" -> {
+                if (words.isEmpty()) yield new Invalid("[ancre] sans type (coeur, noeud)");
+                if (words.size() > 1) warnings.add("mots ignorés : " + String.join(" ", words.subList(1, words.size())));
+                yield switch (words.getFirst()) {
+                    case "coeur" -> new Anchor(AnchorKind.COEUR);
+                    case "noeud" -> new Anchor(AnchorKind.NOEUD);
+                    default -> new Invalid("ancre inconnue : " + words.getFirst() + " (coeur, noeud)");
+                };
+            }
+            default -> new Invalid("type de panneau inconnu : [" + kind + "] (mob, coffre, gardien, source, piege, ancre)");
         };
         return new Parsed(spec, warnings);
     }
@@ -170,6 +185,7 @@ sealed interface MarkerSpec {
                     ? "table de butin inconnue : " + c.category() + " > " + c.table() : null;
             case Source s -> DungeonTuning.get().source(s.kind()) == null ? "type de source inconnu : " + s.kind() : null;
             case Trap t -> null;
+            case Anchor a -> null;
             case Invalid inv -> inv.problem();
         };
     }
@@ -184,6 +200,7 @@ sealed interface MarkerSpec {
             case Guardian g -> "gardien " + g.mob();
             case Source s -> "source " + s.kind() + " « " + s.name() + " »";
             case Trap t -> t.kind() == TrapKind.CLAQUEUR ? "piège : Claqueur (au sol)" : "piège : Bulbe Aigre (un bloc de miel à la place du panneau)";
+            case Anchor a -> a.kind() == AnchorKind.COEUR ? "ancre : le Cœur (le Gardien s'y ancre en phase 2)" : "ancre : un Nœud de chair (phase 2 du Gardien)";
             case Invalid inv -> "illisible";
         };
     }

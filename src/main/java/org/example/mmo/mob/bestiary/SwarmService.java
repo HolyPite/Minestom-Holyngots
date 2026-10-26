@@ -9,6 +9,7 @@ import net.minestom.server.event.entity.EntityDeathEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
+import org.example.mmo.mob.boss.BossService;
 import org.example.bootstrap.GameContext;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobMetadataKeys;
@@ -30,6 +31,7 @@ public final class SwarmService {
         node.addListener(EntityDeathEvent.class, event -> {
             if (!(event.getEntity() instanceof LivingEntity dead) || dead instanceof Player) return;
             if (ARCHETYPE_ID.equals(dead.getTag(MobMetadataKeys.ARCHETYPE_ID))) return;
+            if (dead.hasTag(BossService.PART)) return;   // a Guardian's Nœud is no corpse
             Instance instance = dead.getInstance();
             if (instance == null) return;
 

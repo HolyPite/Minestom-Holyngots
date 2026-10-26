@@ -17,6 +17,7 @@ import org.example.bootstrap.motd.MotdService;
 import org.example.mmo.admin.AdminRegistry;
 import org.example.mmo.combat.CombatTuning;
 import org.example.mmo.mob.bestiary.BestiaryTuning;
+import org.example.mmo.mob.boss.GardienTuning;
 import org.example.mmo.arena.ArenaTuning;
 import org.example.mmo.loot.LootTuning;
 import org.example.mmo.dungeon.DungeonTuning;
@@ -54,6 +55,7 @@ public class Main {
         LootTuning.init();
         DungeonTuning.init();
         GroupTuning.init();
+        GardienTuning.init();
 
         // Bootstrap the world instances and game systems
         InstanceRegistry instanceRegistry = new InstanceBootstrap().createRegistry();

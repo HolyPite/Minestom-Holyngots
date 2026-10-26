@@ -10,6 +10,7 @@ import net.minestom.server.event.trait.EntityEvent;
 import net.minestom.server.event.trait.InventoryEvent;
 import net.minestom.server.event.trait.PlayerEvent;
 import net.minestom.server.instance.Instance;
+import org.example.mmo.mob.boss.BossService;
 import org.example.mmo.admin.AdminToggleService;
 import org.example.mmo.commands.CommandRegister;
 import org.example.mmo.player.data.JsonPlayerDataRepository;
@@ -116,6 +117,7 @@ public final class GameLifecycle {
         DodgeService.init(gameNode);
         RiposteBuff.init(gameNode);
         StabilityManager.init(gameNode);
+        BossService.init(gameNode);
         GrabService.init(gameNode);
         SacVorbaceService.init(gameNode);
         SwarmService.init(gameNode);

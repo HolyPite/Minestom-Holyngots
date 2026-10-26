@@ -49,9 +49,10 @@ public final class CaverneWorldGenerator {
      * CENTRE / MUR / FOND: a standing sign on the floor; PASSAGE: on the way between two doors, away from them and
      * from the arrival (a Claqueur: off the path, nobody steps on it); PAROI: a wall sign high on a wall (a Bulbe Aigre).
      */
-    private enum Where { CENTRE, MUR, FOND, PASSAGE, PAROI }
+    private enum Where { CENTRE, MUR, FOND, PASSAGE, PAROI, POINT }
 
-    private record SignSpec(Where where, List<String> lines) {}
+    /** @param at for {@code POINT}: the x, z the sign should stand nearest to (room coordinates), else null */
+    private record SignSpec(Where where, List<String> lines, int[] at) {}
 
     /** A room recipe. */
     private static final class R {
@@ -101,7 +102,13 @@ public final class CaverneWorldGenerator {
         }
 
         R sign(Where where, String... lines) {
-            signs.add(new SignSpec(where, List.of(lines)));
+            signs.add(new SignSpec(where, List.of(lines), null));
+            return this;
+        }
+
+        /** A standing sign on the floor as near as possible to (x, z). */
+        R signAt(int x, int z, String... lines) {
+            signs.add(new SignSpec(Where.POINT, List.of(lines), new int[]{x, z}));
             return this;
         }
 
@@ -299,7 +306,17 @@ public final class CaverneWorldGenerator {
                 .shape(c -> pillars(c, 4, 29))
                 .dress(c -> heart(c))
                 .dress(c -> veins(c, 0.025))
-                .sign(Where.CENTRE, "[gardien]", "sunken_guardian"));
+                .sign(Where.CENTRE, "[gardien]", "ostiaire")
+                // The Ostiaire anchors in front of the heart (x = middle, the heart's front is near z = 6).
+                .signAt(13, 9, "[ancre]", "coeur")
+                .sign(Where.PAROI, "[ancre]", "noeud")
+                .sign(Where.PAROI, "[ancre]", "noeud")
+                .sign(Where.PAROI, "[ancre]", "noeud")
+                .sign(Where.PAROI, "[ancre]", "noeud")
+                .sign(Where.PAROI, "[ancre]", "noeud")
+                // Armed in its last phase only.
+                .sign(Where.PASSAGE, "[piege]", "claqueur")
+                .sign(Where.PASSAGE, "[piege]", "claqueur"));
 
         // --- Murs: plugs for unused doors, rubble or roots, one per side each.
         for (Facing f : List.of(Facing.NORTH, Facing.SOUTH, Facing.EAST, Facing.WEST)) {
@@ -829,6 +846,7 @@ public final class CaverneWorldGenerator {
                             case PASSAGE -> c.onPath(x, z) && doorDist > 3 && Math.hypot(x - cx, z - cz) > 3
                                     ? noise - Math.min(doorDist, 6) * 0.3 : Double.MAX_VALUE;
                             case PAROI -> Math.hypot(x - cx, z - cz) * 0.3 + noise * 3;
+                            case POINT -> Math.hypot(x - s.at()[0], z - s.at()[1]) + noise * 0.01;
                         };
                         if (score < bestScore) {
                             bestScore = score;

@@ -201,6 +201,7 @@ Glossaire des symboles. **Réutiliser** avant d'en inventer un nouveau ; un symb
 | `─` | Filet séparateur (ligne) | séparation de blocs dans un lore d'item (en `DARK_GRAY`) |
 | `✔` | Validé · sélectionné | onglet/option actif (« ✔ Onglet affiché », en `GREEN`) |
 | `×` | Multiplicateur · quantité | « ×10 », « Acheté 3× », suffixe de combo `×N` |
+| `❤ · ·` `❤ ❤ ·` `❤ ❤ ❤` | Pulsation du Cœur : les trois battements avant l'onde (esquive au 3e) | barre d'action, en `GOLD` puis `RED` au dernier |
 | `★` | Chef du groupe | devant son nom (fenêtre Groupe, panneau de droite), en `GOLD` |
 | `✔` `⌛` `✘` | Appel du groupe : prêt · en attente · pas prêt | ligne d'appel, en `GREEN` / `YELLOW` / `RED` |
 | `↑` `↗` `→` `↘` `↓` `↙` `←` `↖` | Direction d'un coéquipier, relative à ton regard | après sa distance, en `GRAY` |

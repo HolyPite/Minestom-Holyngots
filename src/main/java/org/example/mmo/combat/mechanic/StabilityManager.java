@@ -3,6 +3,7 @@ package org.example.mmo.combat.mechanic;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.minestom.server.coordinate.Pos;
+import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityCreature;
 import net.minestom.server.entity.LivingEntity;
 import net.minestom.server.entity.attribute.Attribute;
@@ -20,9 +21,11 @@ import org.example.mmo.combat.ui.HitQuality;
 import org.example.mmo.combat.util.StatUtils;
 import org.example.mmo.item.datas.StatType;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * The <b>Garde</b> (stat {@code MAX_STABILITY}) — design: {@code docs/design/combat/garde.md}.
@@ -50,6 +53,13 @@ public final class StabilityManager {
     }
 
     private static final Map<UUID, State> STATES = new ConcurrentHashMap<>();
+
+    /** Told of every Impact that wears a guard down, with who dealt it (a boss's threat, design gardien §6). */
+    public interface ImpactListener {
+        void onImpact(LivingEntity victim, Entity source, double amount);
+    }
+
+    private static final List<ImpactListener> IMPACT_LISTENERS = new CopyOnWriteArrayList<>();
 
     private StabilityManager() {}
 
@@ -90,7 +100,15 @@ public final class StabilityManager {
         };
     }
 
+    public static void addImpactListener(ImpactListener listener) {
+        IMPACT_LISTENERS.add(listener);
+    }
+
     public static void applyStabilityDamage(LivingEntity victim, double amount) {
+        applyStabilityDamage(victim, amount, null);
+    }
+
+    public static void applyStabilityDamage(LivingEntity victim, double amount, Entity source) {
         if (amount <= 0) return;
         double max = StatUtils.getTotal(victim, StatType.MAX_STABILITY);
         if (max <= 0) return;   // no Garde (players, most trash mobs)
@@ -101,9 +119,10 @@ public final class StabilityManager {
 
         s.current += amount;
         s.lastHitMs = now;
+        if (source != null) for (ImpactListener l : IMPACT_LISTENERS) l.onImpact(victim, source, amount);
         double ratio = s.current / max;
         if (ratio >= 1.0) {
-            breach(victim, s, now);
+            breach(victim, s, now, t().breachMs);
         } else if (ratio >= t().staggerRatio && s.cue < CUE_STAGGER) {
             s.cue = CUE_STAGGER;
             cue(victim, STAGGER, Particle.LARGE_SMOKE, 12);
@@ -115,12 +134,17 @@ public final class StabilityManager {
 
     /** Breaks the guard immediately (e.g. a charge into a wall). No-op without a Garde or during a Brèche. */
     public static void forceBreach(LivingEntity victim) {
+        forceBreach(victim, t().breachMs);
+    }
+
+    /** Breaks the guard for {@code ms} (a Guardian's cords snapping, design gardien §4). */
+    public static void forceBreach(LivingEntity victim, long ms) {
         if (StatUtils.getTotal(victim, StatType.MAX_STABILITY) <= 0) return;
         State s = STATES.computeIfAbsent(victim.getUuid(), k -> new State());
         long now = System.currentTimeMillis();
         if (now < s.breachUntilMs) return;
         s.lastHitMs = now;
-        breach(victim, s, now);
+        breach(victim, s, now, ms);
     }
 
     /** True while the entity's guard is broken: it must not move nor attack. */
@@ -148,8 +172,8 @@ public final class StabilityManager {
     /* internals                                                          */
     /* ------------------------------------------------------------------ */
 
-    private static void breach(LivingEntity victim, State s, long now) {
-        s.breachUntilMs = now + t().breachMs;
+    private static void breach(LivingEntity victim, State s, long now, long ms) {
+        s.breachUntilMs = now + ms;
         s.current = 0;
         s.cue = CUE_NONE;
         var speed = victim.getAttribute(Attribute.MOVEMENT_SPEED);

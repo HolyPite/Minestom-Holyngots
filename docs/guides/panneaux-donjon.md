@@ -94,9 +94,16 @@ La source doit être **dans la même salle** (sinon `verifier` prévient). Plusi
 
 | Panneau | Ce qui se passe |
 |---|---|
-| `[gardien]`<br>`sunken_guardian` | Le Gardien apparaît quand le groupe entre dans la salle. **Sa mort est la victoire** : titre « Le Cœur est à découvert », les apparitions répétées s'arrêtent dans tout le donjon, chaque joueur tire le butin du Cœur (avec la roulette), une colonne de lumière « Sortie » s'ouvre là où il est tombé, et le donjon se referme 2 minutes plus tard |
+| `[gardien]`<br>`ostiaire` | Le Gardien (ici l'Ostiaire de la Caverne, `design/gardien.md`) sort du sol quand le groupe entre dans la salle. **Sa mort est la victoire** : titre « Le Cœur est à découvert », les apparitions répétées s'arrêtent dans tout le donjon, chaque joueur tire le butin du Cœur (avec la roulette), une colonne de lumière « Sortie » s'ouvre là où il est tombé, et le donjon se referme 2 minutes plus tard |
 
-Un seul `[gardien]` par Cœur. Plus tard, on pourra y ajouter des phases et des renforts (par exemple un `[mob] … repete` qui ne se déclenche qu'en phase 2).
+Un seul `[gardien]` par Cœur. **Les pièges de la salle du Gardien** (`[piege]`) ne s'arment qu'à sa dernière phase : on apprend la salle d'abord.
+
+### `[ancre]` — les repères du combat
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[ancre]`<br>`coeur` | **Un panneau posé au sol, juste devant le cœur de chair.** En phase 2, l'Ostiaire vient s'y plaquer, le dos au cœur, et regarde vers le centre de la salle. Le cœur affiché qui bat est placé derrière et au-dessus (`gardiens.json5 → ostiaire.heartBack`, `heartUp`). Sans ce panneau, il s'ancre là où il est apparu |
+| `[ancre]`<br>`noeud` | **Un panneau accroché à une paroi**, à hauteur de coup (2 à 3 blocs du sol). Un Nœud de chair y pousse en phase 2. Mets-en au moins 5 (3 seul, un de plus par joueur) ; sans aucun, ils poussent en cercle autour de l'ancre |
 
 ---
 

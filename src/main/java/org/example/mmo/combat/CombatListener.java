@@ -20,6 +20,7 @@ import net.minestom.server.instance.Instance;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
 import org.example.mmo.group.GroupService;
+import org.example.mmo.mob.boss.fx.HitBox;
 import org.example.mmo.combat.history.DamageTracker;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.ui.CombatFx;
@@ -147,7 +148,7 @@ public class CombatListener {
                 boolean playerMelee = attacker instanceof Player && damage.getSource() == attacker;
                 double stabilityBreak = playerMelee ? 0 : StatUtils.getTotal(attacker, StatType.STABILITY_BREAK);
                 if (stabilityBreak > 0) {
-                    StabilityManager.applyStabilityDamage(victim, stabilityBreak);
+                    StabilityManager.applyStabilityDamage(victim, stabilityBreak, attacker);
                 }
 
                 double lifesteal = StatUtils.getTotal(attacker, StatType.LIFESTEAL) / 100.0;
@@ -222,6 +223,12 @@ public class CombatListener {
             }
         });
 
+        // A struck hitbox (a boss's weak point, a Nœud) relays the hit to its owner, with its factors.
+        HitBox aimed = HitBox.consumeAim(attacker);
+        if (aimed != null && !targets.contains(aimed.owner()) && !GroupService.areMates(attacker, aimed.owner())) {
+            targets.add(aimed.owner());
+        }
+
         if (targets.isEmpty()) {
             return;
         }
@@ -278,8 +285,10 @@ public class CombatListener {
                 KnockbackUtils.apply(attacker, victim, result.knockbackStrength());
             }
 
-            StabilityManager.applyStabilityDamage(victim, StabilityManager.meleeImpact(attacker, charge));
-            double dealt = result.damage();
+            boolean weakPoint = aimed != null && victim == aimed.owner();
+            StabilityManager.applyStabilityDamage(victim,
+                    StabilityManager.meleeImpact(attacker, charge) * (weakPoint ? aimed.impactFactor() : 1), attacker);
+            double dealt = result.damage() * (weakPoint ? aimed.damageFactor() : 1);
             if (riposte != null) {
                 dealt *= riposte.damageMultiplier();
                 StabilityManager.applyStabilityDamage(victim, riposte.stabilityDamage());

@@ -39,6 +39,19 @@
 - [ ] **Rejoindre le run du groupe** depuis la fenêtre Groupe (après `/donjon quitter`, ou en arrivant dans le groupe) ; plus possible une fois le Cœur vaincu.
 - [x] **La difficulté à 2, 3, 4** (`groupe.json5 → difficulty`) : nombre de monstres, PV, Gardien ; à peaufiner. *(vérifié 2026-10-25 : la hausse se sent ; l'équilibrage reste à peaufiner)*
 
+## Gardien — l'Ostiaire (`design/gardien.md`)
+*À tester d'abord seul avec `/spawnmob ostiaire` (une « salle » de 16 blocs autour de lui), puis dans la Caverne régénérée (redémarre le serveur).*
+- [ ] **L'éveil** : il sort du sol (animation du Warden), invulnérable pendant ce temps, titre « L'Ostiaire s'éveille », barre de boss jaune.
+- [ ] **La Fauche** (cône rouge au sol, esquive sur le côté), **le Martèlement** (anneau qui s'élargit : sauter ou esquiver à travers), **la Fixation** (« L'Ostiaire te fixe », fil rouge, il ne suit que toi).
+- [ ] **Les hitbox** : frapper son dos (Impact ×1,5, la Garde casse plus vite) ; en Brèche, sa poitrine (dégâts ×1,5). Frapper un Nœud au mur.
+- [ ] **L'Ancrage à 65 %** : rugissement, il va se plaquer devant le cœur, les cordons vers les Nœuds, barre violette « Cordons n/N » ; il ne prend que 25 % des dégâts et se soigne ; Crachat (flaques qui ralentissent), Vrille (cercle sous toi), Appel (Rampants).
+- [ ] **Les cordons cèdent** : le dernier Nœud coupé → Brèche de 8 s, titre, tout le monde frappe.
+- [ ] **L'Arrachement** : barre rouge, plus rapide, Enchaînement, **Charge** (la faire percuter une paroi → assommé 4 s), **Pulsation** toutes les 20 s (❤ · · → esquive au 3e battement, sinon 30 % des PV), les Claqueurs du Cœur s'arment.
+- [ ] **Le Cœur affiché qui bat** dans le mur du fond (plus vite à chaque phase) : bien placé ? (`gardiens.json5 → ostiaire.heartBack`, `heartUp`, `heartSize`).
+- [ ] **Sortir de la salle** 10 s → il se réinitialise (PV pleins, phase 1) ; **sa mort** → la victoire habituelle.
+- [ ] **À plusieurs** : sa cible suit la menace (celui qui casse la Garde le « tient ») ; plus de Nœuds ; la durée visée est de 3 à 5 min à 2.
+- [ ] **L'équilibrage** (PV 900, attaque 22, Garde 300, dégâts de chaque attaque) : tout est dans `gardiens.json5`.
+
 ## Donjon (`design/donjon.md`)
 - [x] **Les Claqueurs sur le chemin** (placement `PASSAGE`) : celui de la Gueule (vers la porte ouest), du couloir des racines, de la salle de l'éboulement et de l'Estomac se marchent dessus sans les chercher.
 - [x] **Les bouchons en roche** : une porte qu'aucun MUR ne peut boucher (salle voisine collée) est murée avec la roche de la paroi autour, plus de plaque de pierre unie.

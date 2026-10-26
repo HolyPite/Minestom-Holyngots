@@ -134,7 +134,7 @@ Chaque jalon a un **critère de fin jouable**. On n'en commence pas un nouveau t
 ### Jalon 2 — Le premier Donjon Vivant
 - [x] Système d'instances de donjon (création à la demande, fermeture à la fin, sortie et mort). *(2026-10-23 — `design/donjon.md` §7 tâche 1)*
 - [ ] Générateur par assemblage de salles + 10 à 15 salles construites. *(Générateur fait le 2026-10-23, testé sur le donjon d'essai ; restent les salles de la Caverne.)*
-- [ ] Symbiotes-pièges (Claqueur, Bulbe Aigre) et un **Gardien** (boss à phases, sur `MobAi.telegraphed`).
+- [x] Symbiotes-pièges (Claqueur, Bulbe Aigre) et un **Gardien** (boss à phases) *(pièges le 2026-10-24 ; l'Ostiaire et le moteur de boss codés le 2026-10-26, `design/gardien.md`, à tester en jeu)*.
 - [x] **Groupe** (invitation, entrée commune, difficulté adaptée de 1 à 4 joueurs) *(codé le 2026-10-25, `design/groupe.md` ; difficulté à peaufiner, à tester à plusieurs)*.
 - [ ] Butin : cristaux d'Éther (puretés), Cercles (premiers drops), artefacts.
 

@@ -22,7 +22,7 @@ Une fiche par système : l'intention, les règles, les choix faits et les questi
 | [`design/cercles-et-reputation.md`](design/cercles-et-reputation.md) | Les Cercles (ex-joyaux) et la réputation qui remplacera les niveaux | 1 → 3 | Cercles codés, réputation à venir |
 | [`design/donjon.md`](design/donjon.md) | Le Donjon Vivant : salles, générateur, panneaux, runs | 2 | En cours (tâches 1 à 6 faites) |
 | [`design/groupe.md`](design/groupe.md) | Le groupe : invitations, chef, appel, coéquipiers sur la barre de localisation, quêtes en commun | 2 | Codé (2026-10-25), à tester à plusieurs |
-| [`design/gardien.md`](design/gardien.md) | Le Gardien du Cœur (l'Ostiaire) et le moteur de boss réutilisable : phases, attaques annoncées, zones, pièces affichées | 2 | Proposition (2026-10-26) |
+| [`design/gardien.md`](design/gardien.md) | Le Gardien du Cœur (l'Ostiaire) et le moteur de boss réutilisable : phases, attaques annoncées, zones, pièces affichées | 2 | Codé (2026-10-26), à tester en jeu |
 
 ## `guides/` — les références d'usage
 | Guide | Pour qui, pour quoi |

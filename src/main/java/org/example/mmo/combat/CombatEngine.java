@@ -1,6 +1,7 @@
 package org.example.mmo.combat;
 
 import net.minestom.server.entity.LivingEntity;
+import org.example.mmo.mob.boss.BossService;
 import org.example.mmo.combat.mechanic.AttackSpeedManager;
 import org.example.mmo.combat.mechanic.damage.DamageElement;
 import org.example.mmo.combat.mechanic.damage.DamageType;
@@ -121,7 +122,8 @@ public final class CombatEngine {
         kbFactor = Math.max(0, kbFactor);
         
         double breachMult = StabilityManager.breachDamageMultiplier(victim)
-                * SacVorbaceService.damageMultiplier(attacker, victim);   // Brèche + weak point
+                * SacVorbaceService.damageMultiplier(attacker, victim)    // Brèche + weak point
+                * BossService.damageTakenFactor(victim);                  // a Guardian held by its cords
         if (breachMult != 1.0) {
             dmg *= breachMult;
             logs.add(String.format("[BRECHE/POINT FAIBLE] x%.2f -> %.1f", breachMult, dmg));
@@ -226,7 +228,8 @@ public final class CombatEngine {
         
         logs.add(String.format("[FINAL] %.1f Dmg", dmg));
 
-        dmg *= StabilityManager.breachDamageMultiplier(victim) * SacVorbaceService.damageMultiplier(attacker, victim);
+        dmg *= StabilityManager.breachDamageMultiplier(victim) * SacVorbaceService.damageMultiplier(attacker, victim)
+                * BossService.damageTakenFactor(victim);
         return new CombatResult(dmg, true, isCrit, HitQuality.NORMAL, kbFactor, logs);
     }
 

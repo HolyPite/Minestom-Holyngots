@@ -34,6 +34,8 @@ import org.example.mmo.loot.LootRoller;
 import org.example.mmo.loot.LootRoulette;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.mob.MobRegistry;
+import org.example.mmo.mob.boss.BossArena;
+import org.example.mmo.mob.boss.BossService;
 import org.example.mmo.player.death.PlayerDeathService;
 import org.example.mmo.world.BlockInteractionHintService;
 import org.slf4j.Logger;
@@ -146,6 +148,9 @@ final class DungeonMarkers {
         for (DungeonRun.PlacedMarker m : room.markers) {
             if (m.spec() instanceof MarkerSpec.Source s) spawnSource(run, s, m.pos());
         }
+        // In the Guardian's room the traps wait for its last phase (design gardien §5): learn the room first.
+        boolean guarded = room.markers.stream().anyMatch(m -> m.spec() instanceof MarkerSpec.Guardian);
+        List<DungeonRun.PlacedMarker> traps = new ArrayList<>();
         for (DungeonRun.PlacedMarker m : room.markers) {
             switch (m.spec()) {
                 case MarkerSpec.Mob mob when mob.mode() == SpawnMode.UNIQUE -> {
@@ -156,14 +161,45 @@ final class DungeonMarkers {
                     // A won dungeon starves: no more repeated spawns.
                     if (run.victoryAtMs < 0) run.spawners.add(new DungeonRun.Spawner(room, mob, m.pos(), now));
                 }
-                case MarkerSpec.Trap trap -> DungeonTraps.arm(run, trap.kind(), m.pos());
+                case MarkerSpec.Trap trap -> {
+                    if (guarded) traps.add(m);
+                    else DungeonTraps.arm(run, trap.kind(), m.pos());
+                }
                 case MarkerSpec.Guardian g -> {
                     LivingEntity boss = spawnMob(run, g.mob(), m.pos(), 0, GroupTuning.Difficulty.at(d.guardianHealth, players));
-                    if (boss != null) boss.setTag(GUARDIAN, true);
+                    if (boss != null) {
+                        boss.setTag(GUARDIAN, true);
+                        BossService.bind(boss, arena(run, room, m.pos(), traps));
+                    }
                 }
                 default -> {}
             }
         }
+    }
+
+    /**
+     * The Guardian's room as a boss arena: the room box, the {@code [ancre] coeur} sign as its anchor (else its own
+     * sign), facing the room's centre, the {@code [ancre] noeud} signs as Nœud spots. The traps of the room are
+     * armed when it enters its last phase; what it summons is removed with the run.
+     */
+    private static BossArena arena(DungeonRun run, DungeonRun.RunRoom room, Vec guardianSign, List<DungeonRun.PlacedMarker> traps) {
+        Box b = room.box;
+        Vec min = new Vec(b.minX(), b.minY(), b.minZ()), max = new Vec(b.maxX() + 1, b.maxY() + 1, b.maxZ() + 1);
+        Vec anchorAt = guardianSign;
+        List<Pos> nodes = new ArrayList<>();
+        for (DungeonRun.PlacedMarker m : room.markers) {
+            if (!(m.spec() instanceof MarkerSpec.Anchor a)) continue;
+            if (a.kind() == MarkerSpec.AnchorKind.COEUR) anchorAt = m.pos();
+            else nodes.add(new Pos(m.pos().x() + 0.5, m.pos().y() + 0.5, m.pos().z() + 0.5));
+        }
+        Pos anchor = new Pos(anchorAt.x() + 0.5, anchorAt.y(), anchorAt.z() + 0.5);
+        Vec centre = min.add(max).div(2);
+        Vec front = centre.sub(anchor.x(), centre.y(), anchor.z()).withY(0);
+        return new BossArena(min, max, anchor, front, List.copyOf(nodes), run.spawned::add, () -> {
+            for (DungeonRun.PlacedMarker m : traps) {
+                if (m.spec() instanceof MarkerSpec.Trap t) DungeonTraps.arm(run, t.kind(), m.pos());
+            }
+        });
     }
 
     private static LivingEntity spawnMob(DungeonRun run, String id, Vec at, double radius, double healthFactor) {

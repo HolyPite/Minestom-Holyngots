@@ -1,6 +1,6 @@
 # Le Gardien du Cœur — fiche de design (jalon 2)
 
-> Statut : **PROPOSITION** du 2026-10-25, à valider. Lore : `Aetheidos/World building/docs/Bestiaire/` (`Anatomie_Donjon.md` §5, `Gestation_des_Monstres.md`).
+> Statut : **VALIDÉ** le 2026-10-26 (nom l'Ostiaire, Warden, 25 % des dégâts pendant les cordons, Pulsation à 30 %), **codé** le 2026-10-26 (`mmo/mob/boss/`), à tester en jeu (`plan/a-tester.md`). Lore : `Aetheidos/World building/docs/Bestiaire/` (`Anatomie_Donjon.md` §5, `Gestation_des_Monstres.md`).
 > Remplace `sunken_guardian`, la doublure actuelle du panneau `[gardien]`.
 
 ## Intention
@@ -199,6 +199,16 @@ Les postures du Warden passent par `setPose` (EMERGING, ROARING, SNIFFING, DIGGI
 - **les animations vanilla du Warden ont leur durée fixe** : on adapte les annonces à elles, pas l'inverse.
 
 Rien de bloquant.
+
+---
+
+### 8 ter. Ce qui est codé (2026-10-26)
+
+- **Le moteur** `mmo/mob/boss/` : `BossService` (un combat par boss vivant, mis à jour à chaque tick, menace = dégâts + Impact × `threatImpactWeight` sur `threatSeconds`), `BossFight` (phases, attaque en cours, cible, Fixation, barre de boss, verrou invulnérable des transitions, enracinement, part des dégâts subis, réinitialisation quand la salle se vide), `BossPhase` (attaques, `until`, `attackWhen`, `chaseWhen`, bonus de vitesse, durée des annonces), `BossScript`, `BossAttack`, `BossArena`.
+- **Les attaques** `attack/` : `Sweep` (Fauche), `Slam` (Martèlement), `Fixate`, `Spit` (Crachat + flaque), `Eruption` (Vrille), `Summon` (Appel), `Charge`, `Combo` (Enchaînement).
+- **Les pièces** `fx/` : `Telegraph` (cône, disque, anneau, ligne en particules), `Displays`, `Pulse`, `Tendril`, `DisplayProjectile`, `Puddle`, `HitBox`. `SolidBox` (blocs barrière) n'a pas été nécessaire : les Nœuds sont sur les parois, au-dessus des têtes, et le Cœur est dans le mur.
+- **L'Ostiaire** : `archetypes/gardiens/OstiaireMob` + `ostiaire/OstiaireScript` (3 phases), `FleshNode`, `HeartPulse`. Valeurs : `config/gardiens.json5`.
+- **Le donjon** : panneaux `[gardien] ostiaire`, `[ancre] coeur`, `[ancre] noeud` (`guides/panneaux-donjon.md`) ; les pièges du Cœur attendent la phase 3 ; la Caverne a été régénérée avec 5 ancres de Nœud et 2 Claqueurs dans le Cœur.
 
 ---
 
