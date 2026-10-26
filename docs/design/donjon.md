@@ -162,7 +162,7 @@ Côté jeu, c'est un vrai choix : **foncer** vers la poche sous la pression des 
 
 Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]` en `repete` la cite avec `source cuve1`. La Poche est une entité immobile avec des points de vie (`donjons.json5 → sources` : nom, entité, points de vie, taille, message). Crevée, elle éclate en mucus, un message prévient le groupe, et les apparitions liées s'arrêtent. *La récolte d'Ichon viendra avec l'objet Ichon.*
 
-*Idée notée (2026-10-26)* : la Poche deviendra un **bloc affiché qui pulse** dans la fosse, avec un corps invisible dessous qu'on frappe, au lieu du magma cube. Elle réutilisera les pièces du moteur de boss (`design/gardien.md` §8, `Pulse` et `HitBody`).
+*Idée notée (2026-10-26)* : la Poche deviendra un **bloc affiché qui pulse** dans la fosse, avec une hitbox invisible (entité `INTERACTION`) qu'on frappe, au lieu du magma cube. Elle réutilisera les pièces du moteur de boss (`design/gardien.md` §8, `Pulse` et `HitBox`).
 
 Le **Slime d'Ichon** (`slime_ichon`) est un premier monstre simple, à valeurs fixes, pour que la Cuve vive. Il rejoindra `bestiaire.json5` quand il aura une vraie fiche.
 

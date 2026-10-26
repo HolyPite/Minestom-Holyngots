@@ -70,7 +70,7 @@ La **phase 2 ne se termine pas sur un seuil de PV** mais quand le **dernier cord
 | **Martèlement** | Il lève les deux poings sur 1,2 s (son de pierre). Un **cercle** s'affiche sous lui | Il frappe le sol. Une **onde en anneau** s'élargit de 1 à 10 blocs en 1 s, et touche ceux qui sont **au sol** quand elle passe | **Sauter** au passage de l'anneau, ou **esquiver à travers** (invulnérabilité). Reculer ne sert à rien : l'anneau va plus loin |
 | **Fixation** | Posture SNIFFING (1 s). Le joueur choisi voit « **L'Ostiaire te fixe** » dans la barre d'action, et un fil de particules le relie au boss | Pendant 8 s, il ne poursuit que lui. Il gagne +15 % de vitesse et sa prochaine Fauche est plus rapide (0,6 s) | Le fixé **kite** (recule, esquive) ; les autres frappent dans le dos. Seul, on survit à la Fixation en gardant son Souffle |
 
-**Coups dans le dos** : comme pour le Sac-Vorbace, un coup porté à plus de 110° de son avant inflige **Impact ×1,5**. Ça récompense ceux qui ne sont pas fixés.
+**Coups dans le dos** : une **hitbox de point faible** est accrochée sur son dos (§8, `HitBox`). La frapper inflige **Impact ×1,5**. Ça récompense ceux qui ne sont pas fixés. En Brèche, une seconde hitbox s'ouvre sur sa poitrine luisante (dégâts ×1,5).
 
 **La Garde** : 300 environ. Une Brèche (règle existante) interrompt l'attaque en cours. Dans cette phase, briser sa Garde est **le** moyen de faire de gros dégâts.
 
@@ -85,7 +85,7 @@ La **phase 2 ne se termine pas sur un seuil de PV** mais quand le **dernier cord
 **Les Nœuds de chair** :
 - Il y en a **3, plus 1 par joueur au-delà du premier** (5 à 3 joueurs).
 - Ce sont des pustules posées sur les parois du Cœur, à portée de coup.
-- **Ce qu'on voit** est un bloc de chair affiché, qui pulse. **Ce qu'on frappe** est un corps invisible juste dessous : une vraie entité vivante, sans IA ni gravité. Tout le combat marche donc sans rien changer : dégâts, chiffres flottants, étiquette avec les PV, frappe en arc.
+- **Ce qu'on voit** est un bloc de chair affiché, qui pulse. **Ce qu'on frappe** est une **hitbox** (entité `INTERACTION`, une boîte invisible et frappable) qui relaie le coup à son propriétaire. Le propriétaire est un corps vivant caché qui porte les PV : tout le combat marche donc sans rien changer (dégâts, chiffres flottants, étiquette avec les PV, frappe en arc). Des **blocs barrière** sous le visuel empêchent de le traverser.
 - Chacun a ~60 PV et aucune Garde. La frappe en arc en touche deux s'ils sont proches.
 
 **Tant qu'il reste au moins un Nœud** :
@@ -165,7 +165,7 @@ L'idée : un **petit moteur de boss réutilisable**, pour que le Gardien du proc
 | `mmo/mob/boss/BossAttack` | Une attaque = **annonce** (durée, posture, son, zone) → **coup** → **récupération**, avec portée min/max et recharge. Bibliothèque de départ : `Fauche` (cône), `Martelement` (anneau), `Fixation`, `Crachat` (projectiles + flaque), `Appel` (invocation), `Charge` (réutilise `ChargeGoal`), `Pulsation` (onde de salle). |
 | `mmo/mob/boss/BossGoal` | Le goal d'IA qui joue le script : choisit l'attaque, passe les phases, respecte la Brèche (qui interrompt l'annonce en cours). |
 | `mmo/mob/boss/TelegraphFx` | Dessine les zones au sol (cône, cercle, anneau, ligne) pour les joueurs proches. En particules d'abord. Si ce n'est pas assez lisible, avec des **plaques affichées** (un bloc de verre teinté rouge, aplati au sol, qui s'agrandit pendant l'annonce). |
-| `mmo/mob/boss/fx/` | Les **pièces affichées** réutilisables, toutes à base de display entities : `Pulse` (un bloc qui bat : le Cœur, les Nœuds), `Tendril` (une chaîne de segments entre deux points, qui se tend, ondule et casse : cordons, vrilles), `DisplayProjectile` (un objet ou bloc affiché que le serveur déplace pas à pas, avec ses propres collisions et dégâts : crachats, et plus tard d'autres boss), `HitBody` (un corps vivant invisible collé sous un visuel affiché, pour qu'on puisse frapper un objet du décor avec tout le combat existant). |
+| `mmo/mob/boss/fx/` | Les **pièces affichées** réutilisables, toutes à base de display entities : `Pulse` (un bloc qui bat : le Cœur, les Nœuds), `Tendril` (une chaîne de segments entre deux points, qui se tend, ondule et casse : cordons, vrilles), `DisplayProjectile` (un objet ou bloc affiché que le serveur déplace pas à pas, avec ses propres collisions et dégâts : crachats, et plus tard d'autres boss), `HitBox` (une entité `INTERACTION` de taille choisie, accrochée à un visuel ou à un mob, qui **relaie** chaque coup à un propriétaire vivant avec un multiplicateur de dégâts et d'Impact : points faibles d'un boss, Nœuds, Cœur, Poche d'Ichon), `SolidBox` (des blocs barrière posés et retirés sous un visuel fixe, pour qu'on ne le traverse pas). |
 | `mmo/mob/boss/BossThreat` | Menace par joueur (dégâts, Impact ×3), avec une décroissance sur 10 s. |
 | `mmo/mob/boss/BossBarService` | La barre de boss par run : nom, PV, couleur de phase, compteur. |
 | `archetypes/gardiens/Ostiaire` | L'archétype Warden et son `BossScript`. Le panneau devient `[gardien] ostiaire`. |
@@ -185,7 +185,9 @@ Les postures du Warden passent par `setPose` (EMERGING, ROARING, SNIFFING, DIGGI
 | Gardien agrandi | L'attribut `SCALE` grossit le modèle et la hitbox **côté client** ; **le serveur ne grossit pas sa boîte** | ⚠️ On agrandit nous-mêmes sa `BoundingBox` (sinon le serveur peut refuser un coup de loin : le contrôle de portée mesure la distance à la boîte du serveur). Le Cœur fait 27×17×27, avec 6 blocs de hauteur libre : assez pour un Warden de 3,8 blocs |
 | Blocs et objets affichés | `BlockDisplayMeta`, `ItemDisplayMeta` : bloc ou objet, `scale`, `translation`, rotations (quaternions), luminosité, lueur colorée | ✅ Déjà utilisés (pierres de résurrection, étiquettes en `TextDisplay`) |
 | Animation douce | `setTransformationInterpolationDuration` et `StartDelta` (le client interpole l'échelle et la rotation), `setPosRotInterpolationDuration` (déplacements lissés) | ✅ Le battement du Cœur et le dépli d'une vrille sont **calculés par le client**. Le serveur n'envoie qu'un début et une fin : très peu de paquets |
-| Frapper un objet affiché | Une display n'a **pas de hitbox**. Il existe l'entité `INTERACTION` (boîte invisible cliquable) : frapper une entité, quelle qu'elle soit, déclenche `EntityAttackEvent` | ✅ Mais notre moteur de combat ne connaît que les entités vivantes. On préfère donc `HitBody` (un vrai corps vivant invisible) : tout le combat marche sans pont à écrire |
+| Hitbox d'un objet affiché, points faibles | Une display n'a pas de hitbox, mais l'entité `INTERACTION` en est une : boîte invisible de largeur et hauteur choisies, que le client vise et frappe. Frapper n'importe quelle entité déclenche `EntityAttackEvent` (`UseEntityListener`) | ✅ `HitBox` relaie le coup à un propriétaire vivant (notre combat ne connaît que les entités vivantes). Limite : la boîte est droite, à base carrée, sans rotation ; une forme longue se fait avec plusieurs boîtes |
+| Collision qui bloque le joueur | Le client gère son propre mouvement et ne se cogne qu'à des blocs (ou à des entités solides comme le shulker) | ✅ Décor fixe : blocs barrière sous le visuel (`SolidBox`). Obstacle mobile : un shulker invisible déplacé, possible mais pas nécessaire ici |
+| Collision côté serveur (touches) | `BoundingBox`, `CollisionUtils` | ✅ Crachats, vrilles, anneau : nos tests de boîtes et de formes simples |
 | Projectiles affichés | Aucun moteur de projectile pour les displays, mais une display se déplace comme toute entité | ✅ `DisplayProjectile` : le serveur avance le globule à chaque tick, teste le sol et les joueurs (nos propres collisions), le client lisse le trajet |
 | Barre de boss | Adventure `BossBar` (`player.showBossBar`) | ✅ Natif |
 | Zones au sol | Particules `DUST` colorées (déjà dans la Visu salles), ou plaques affichées | ✅ |
@@ -193,7 +195,7 @@ Les postures du Warden passent par `setPose` (EMERGING, ROARING, SNIFFING, DIGGI
 | Brèche forcée | `StabilityManager.forceBreach` | ✅ Déjà fait |
 
 **Les deux limites à garder en tête** :
-- **les displays n'ont aucune collision** : les touches (crachat, vrille, anneau) sont calculées par nos soins, avec des formes simples (sphère, cylindre, cône) ;
+- **les displays n'ont ni hitbox ni collision par eux-mêmes** : on leur en donne (hitbox `INTERACTION`, blocs barrière), et les touches (crachat, vrille, anneau) sont calculées par nos soins avec des formes simples (sphère, cylindre, cône) ;
 - **les animations vanilla du Warden ont leur durée fixe** : on adapte les annonces à elles, pas l'inverse.
 
 Rien de bloquant.
@@ -205,7 +207,7 @@ Rien de bloquant.
 - Le butin propre au Gardien (un « Éclat d'Ostiaire », un Cercle garanti) : c'est la **tâche 7**, le butin du donjon.
 - Un mode difficile ou des affixes, un Gardien qui « apprend » de ses défaites (les vieux donjons adaptatifs du lore) : excellent pour les rangs supérieurs, pas pour le jalon 2.
 - Le Gardien de chaque nouveau biome : il réutilisera le moteur de §8.
-- **La Poche d'Ichon en display** (idée de HolyPite) : la source de la Cuve devient un bloc affiché qui pulse dans la fosse de mucus, avec un `HitBody` dessous. C'est ce qu'il faut « tuer ». Elle remplace le magma cube actuel et réutilise `Pulse` et `HitBody`. Même idée pour les **Chrysalides** du lore. À faire juste après le Gardien.
+- **La Poche d'Ichon en display** (idée de HolyPite) : la source de la Cuve devient un bloc affiché qui pulse dans la fosse de mucus, avec une `HitBox` dessus. C'est ce qu'il faut « tuer ». Elle remplace le magma cube actuel et réutilise `Pulse` et `HitBox`. Même idée pour les **Chrysalides** du lore. À faire juste après le Gardien.
 
 ---
 
