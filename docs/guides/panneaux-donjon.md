@@ -83,12 +83,14 @@ La source doit être **dans la même salle** (sinon `verifier` prévient). Plusi
 | *(aucun panneau, dans une `CUVE`)* | Toute l'eau de la Cuve est un bassin d'Ichon (`donjons/general.json5 → cuveLiquid`) |
 | `[bassin]`<br>`ichon` | L'eau **reliée** au panneau (à 2 blocs du panneau pour commencer, puis tout ce qui touche, jusqu'à `radius` = 8 blocs) est un bassin d'Ichon. Utile dans une grande Cuve qui n'a qu'un bassin à un endroit, ou dans une autre salle |
 | `[bassin]`<br>`ichon source cuve1` | Pareil, nourri par la source « cuve1 » (sans `source`, la source de la salle s'il y en a une) |
+| `[bassin]`<br>`acide` | Une fosse d'acide de l'Estomac : l'eau reliée au panneau **brûle et ralentit** les joueurs qui y mettent les pieds. Elle ne baisse jamais ; l'acide actif (5 doses) s'épuise, et se voit aux bulles. Seules les fioles de cristal le tiennent sans risque. **Un panneau par fosse** : une fosse sans panneau n'est que de l'eau |
 
 - **Le liquide est de l'eau** posée en construisant. Dans le run, elle prend la couleur du liquide (vert-jaune pour l'Ichon). Un panneau = un bassin, chacun son stock.
 - **Le stock est partagé par le groupe** : `capacity` doses (`donjons/bassins.json5`) × le facteur de groupe (`groupe.json5 → difficulty.basinCapacity` : 100 / 150 / 200 / 250 %).
 - **Avec une source**, il démarre à `startFillPercent` %, gagne 1 dose toutes les `rechargeSeconds` tant qu'elle vit (une récolte peut alors réveiller un Slime, `disturbChance`), et reçoit `burstDoses` quand elle éclate. **Sans source**, c'est un stock fixe, plein au départ.
 - **Il baisse en `steps` paliers** : la couche du dessus d'abord, puis du bord vers le centre. À sec, le fond devient de la boue (`crust`).
 - Un bassin de 2 ou 3 blocs de profondeur se voit mieux baisser qu'un bassin plat.
+- **Les bassins `FIXE`** (`level`, l'acide) ne baissent pas : leur stock se lit aux bulles à la surface, et ils peuvent brûler (`contactDamagePerSecond`) et ralentir (`contactSlowPercent`) les joueurs.
 
 ---
 
@@ -136,6 +138,20 @@ Les monstres du donjon ne déclenchent jamais les pièges et ne craignent pas le
 
 ---
 
+## `[cadavre]` — un cadavre à fouiller
+
+| Panneau | Ce qui se passe |
+|---|---|
+| `[cadavre]` | **Peut-être** un cadavre ici : chaque run en pose 2 à 4 par salle (`donjons/estomac.json5 → corpsesPerStomach`), tirés au hasard parmi ses panneaux `[cadavre]`. Sa catégorie est tirée : monstre 85 %, aventurier 13 %, marchand 2 % |
+| `[cadavre]`<br>`marchand` | Un cadavre de cette catégorie (`monstre`, `aventurier` ou `marchand`), s'il est tiré parmi les panneaux de la salle |
+
+- **Un panneau posé au sol**, là où le cadavre doit reposer. Mets-en plus que de cadavres voulus (5 ou 6 dans un Estomac) : ils ne seront pas toujours au même endroit.
+- Chaque catégorie a 3 modèles qui se reconnaissent de loin : tas d'os, carcasse de bête, carapace de Rampant ; aventurier couché, face contre terre, à moitié digéré ; marchand et son sac, caisse éventrée, marchand sur sa malle.
+- **La fouille** est celle des coffres : un tirage par joueur, une fenêtre à vider à son rythme. Tables `butin/tables/donjon/cadavre_monstre`, `cadavre_aventurier`, `cadavre_marchand` (palier = la taille du donjon).
+- Les cadavres apparaissent dès que la salle d'avant s'éveille : ils sont déjà là quand on regarde dans leur salle.
+
+---
+
 ## Panneaux décoratifs
 
 | Panneau | Ce qui se passe |
@@ -155,6 +171,17 @@ Les monstres du donjon ne déclenchent jamais les pièges et ne craignent pas le
    bassin)             bassin)                                  on doit la crever pour y aller)
 ```
 Pas besoin de `[bassin]` ici : toute l'eau de la Cuve est le bassin d'Ichon, nourri par la Poche.
+
+## Une autre salle, pour exemple : « l'Estomac »
+On y entre **en hauteur** : la porte s'ouvre sur une corniche, une rampe descend le long de la paroi jusqu'au fond.
+```
+  [bassin]       [bassin]       [cadavre] ×5-6     [piege]          [piege]
+  acide          acide                             bulbe            claqueur
+  (au bord de    (au bord de    (au fond, entre    (sur la paroi,   (sur la rampe)
+   la 1re fosse)  la 2e fosse)   les fosses et      le long de
+                                 sous la corniche)  la rampe)
+```
+L'odeur et le gaz viennent tout seuls : le jeu sait quelles salles mènent à l'Estomac.
 
 ## Ce qui pourrait venir ensuite
 Des idées pour élargir le système quand on en aura besoin, sans les coder maintenant :

@@ -1,0 +1,123 @@
+// Une table de butin. Elle est rangée par catégorie (le dossier : qui s'en sert) puis par nom (le fichier).
+// Ajoute un fichier, /reloadconfig, et la table est tout de suite testable avec /butin simuler <catégorie> <table>.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Chances de rareté (en %), tirées en cascade du haut vers le bas : MYTHIC, puis LEGENDARY, EPIC, RARE, UNCOMMON.
+  // La première qui réussit l'emporte ; si aucune ne passe, c'est COMMON. Toutes sont multipliées par la chance du palier :
+  // quand UNCOMMON dépasse 100 %, il devient le plancher, puis RARE, etc.
+  "rarityChances": {
+    "MYTHIC": 0.01,
+    "LEGENDARY": 0.3,
+    "EPIC": 6.0,
+    "RARE": 35.0,
+    "UNCOMMON": 100.0
+  },
+  // Multiplicateur de chance à chaque palier (1.6 = ×1,6 par palier, cumulé : ×1 · ×1,6 · ×2,6 · ×4,1 · ×6,6 · ×10,5... ; 1 = pas de croissance).
+  "luckGrowthPerTier": 1.6,
+  // Combien d'exemplaires sortent d'un coup, "min-max" ou un nombre fixe. Clé en MAJUSCULES = une catégorie d'objet
+  // (AMMO, MATERIAL...), clé en minuscules = l'id d'un objet, qui l'emporte sur sa catégorie. Ce qui n'est pas listé sort à 1.
+  "quantities": {
+    "AMMO": "8-16",
+    "MATERIAL": "1-3"
+  },
+  // Multiplicateur de quantité à chaque palier (1.2 = +20 % par palier, cumulé ; 1 = pas de croissance).
+  "quantityGrowthPerTier": 1.2,
+
+  // Les tirages de la table, lancés l'un après l'autre.
+  "draws": [
+    {
+      // ARGENT, CERCLE ou OBJET.
+      "type": "ARGENT",
+      // Chance (en %) que ce tirage donne quelque chose (100 = garanti).
+      "chance": 70.0,
+      // Nombre de fois que ce tirage est lancé.
+      "count": 1,
+
+      // ARGENT seulement : base × croissance^palier, à plus ou moins la marge.
+      "money": {
+        // Montant au premier palier, en pièces de cuivre (100 PC = 1 PA, 10 000 PC = 1 PO).
+        "baseCopper": 2500,
+        // Multiplicateur à chaque palier (1.4 = +40 % par palier, cumulé).
+        "growthPerTier": 1.4,
+        // Incertitude : 0.25 = le montant varie de -25 % à +25 %.
+        "margin": 0.25
+      }
+    },
+    {
+      "type": "OBJET",
+      "chance": 100.0,
+      "count": 1,
+      "itemCategories": [
+        "WEAPON",
+        "ARMOR"
+      ],
+      "excluded": [
+        "admin_slayer"
+      ]
+    },
+    {
+      "type": "OBJET",
+      "chance": 60.0,
+      "count": 1,
+      "itemCategories": [
+        "MATERIAL",
+        "AMMO"
+      ],
+      "excluded": []
+    },
+    {
+      "type": "OBJET",
+      "chance": 15.0,
+      "count": 1,
+      "itemCategories": [
+        "CONTAINER"
+      ],
+      "excluded": []
+    },
+    {
+      "type": "CERCLE",
+      "chance": 10.0,
+      "count": 1
+    }
+  ],
+
+  // Facultatif, pour les coffres fouillés (donjons) : le remplissage posé au hasard autour du butin,
+  // des objets un peu nuls mais parfois utiles. Sans lui, le coffre ne contient que le tirage.
+  "filler": {
+    // Nombre de piles de remplissage dans le coffre, "min-max" ou un nombre.
+    "stacks": "2-4",
+
+    // Les objets possibles, tirés au poids.
+    "items": [
+      {
+        // Id de l'objet (comme pour /giveitem).
+        "id": "os_ronge",
+        // Poids : plus il est haut, plus l'objet sort souvent (relatif aux autres).
+        "weight": 5.0,
+        // Quantité d'une pile, "min-max" ou un nombre.
+        "amount": "1-4"
+      },
+      {
+        "id": "fragment_chitine",
+        "weight": 3.0,
+        "amount": "1-4"
+      },
+      {
+        "id": "dent_cariee",
+        "weight": 3.0,
+        "amount": "1-3"
+      },
+      {
+        "id": "boucle_rouillee",
+        "weight": 3.0,
+        "amount": "1-2"
+      },
+      {
+        "id": "croute_ichon",
+        "weight": 1.0,
+        "amount": "1-2"
+      }
+    ]
+  }
+}

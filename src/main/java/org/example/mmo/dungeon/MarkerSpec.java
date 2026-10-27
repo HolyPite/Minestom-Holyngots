@@ -25,6 +25,7 @@ import java.util.Locale;
  * [piege]    claqueur | bulbe                  a symbiote trap (DungeonTraps)
  * [ancre]    coeur | noeud                     a spot of the Guardian's fight (the heart it anchors to, a Nœud)
  * [bassin]   ichon [source cuve1]              the liquid next to the sign is a basin to fill vials from (DungeonBasins)
+ * [cadavre]  [monstre|aventurier|marchand]     maybe a searchable corpse, of that kind or drawn (DungeonCorpses)
  * </pre>
  * Accents and case do not matter ({@code [Piège]}, {@code Répète}).
  */
@@ -52,6 +53,9 @@ sealed interface MarkerSpec {
 
     /** A basin of {@code liquid} (the liquid connected to the sign); fed by the source {@code source}, or the room's. */
     record Basin(String liquid, String source) implements MarkerSpec {}
+
+    /** A spot for a searchable corpse; {@code kind} null = drawn by the run. */
+    record Corpse(DungeonTuning.CorpseKind kind) implements MarkerSpec {}
 
     /** A bracketed first line that could not be read. */
     record Invalid(String problem) implements MarkerSpec {}
@@ -127,7 +131,17 @@ sealed interface MarkerSpec {
                 if (!rest.isEmpty()) warnings.add("mots ignorés : " + String.join(" ", rest));
                 yield new Basin(words.getFirst(), source);
             }
-            default -> new Invalid("type de panneau inconnu : [" + kind + "] (mob, coffre, gardien, source, piege, ancre, bassin)");
+            case "cadavre" -> {
+                if (words.isEmpty()) yield new Corpse(null);
+                extra(words, 1, warnings);
+                yield switch (words.getFirst()) {
+                    case "monstre" -> new Corpse(DungeonTuning.CorpseKind.MONSTRE);
+                    case "aventurier" -> new Corpse(DungeonTuning.CorpseKind.AVENTURIER);
+                    case "marchand" -> new Corpse(DungeonTuning.CorpseKind.MARCHAND);
+                    default -> new Invalid("cadavre inconnu : " + words.getFirst() + " (monstre, aventurier, marchand, ou rien)");
+                };
+            }
+            default -> new Invalid("type de panneau inconnu : [" + kind + "] (mob, coffre, gardien, source, piege, ancre, bassin, cadavre)");
         };
         return new Parsed(spec, warnings);
     }
@@ -201,6 +215,11 @@ sealed interface MarkerSpec {
             case Source s -> DungeonTuning.get().source(s.kind()) == null ? "type de source inconnu : " + s.kind() : null;
             case Trap t -> null;
             case Anchor a -> null;
+            case Corpse c -> {
+                String table = DungeonTuning.get().stomach.table(c.kind() != null ? c.kind() : DungeonTuning.CorpseKind.MONSTRE);
+                String cat = DungeonTuning.get().markers.chestCategory;
+                yield LootTuning.get().table(cat, table) == null ? "table de butin inconnue : " + cat + " > " + table : null;
+            }
             case Basin b -> DungeonTuning.get().basin(b.liquid()) == null ? "bassin inconnu : " + b.liquid() + " (config/donjons/bassins.json5)"
                     : org.example.mmo.alchemy.AlchemyTuning.get().liquid(b.liquid()) == null ? "liquide inconnu : " + b.liquid() + " (config/alchimie/liquides.json5)" : null;
             case Invalid inv -> inv.problem();
@@ -219,6 +238,7 @@ sealed interface MarkerSpec {
             case Trap t -> t.kind() == TrapKind.CLAQUEUR ? "piège : Claqueur (au sol)" : "piège : Bulbe Aigre (un bloc de miel à la place du panneau)";
             case Anchor a -> a.kind() == AnchorKind.COEUR ? "ancre : le Cœur (le Gardien s'y ancre en phase 2)" : "ancre : un Nœud de chair (phase 2 du Gardien)";
             case Basin b -> "bassin de " + b.liquid() + (b.source() != null ? ", nourri par la source « " + b.source() + " »" : "") + " (le liquide relié au panneau)";
+            case Corpse c -> "cadavre à fouiller (" + (c.kind() == null ? "monstre, aventurier ou marchand, au hasard" : c.kind().name().toLowerCase()) + ")";
             case Invalid inv -> "illisible";
         };
     }

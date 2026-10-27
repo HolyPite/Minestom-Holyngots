@@ -12,6 +12,11 @@ import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.PlayerHand;
+import net.minestom.server.entity.attribute.Attribute;
+import net.minestom.server.entity.attribute.AttributeModifier;
+import net.minestom.server.entity.attribute.AttributeOperation;
+import net.minestom.server.entity.damage.Damage;
+import net.minestom.server.entity.damage.DamageType;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.player.PlayerBlockInteractEvent;
@@ -27,6 +32,7 @@ import net.minestom.server.world.biome.BiomeEffects;
 import org.example.mmo.alchemy.AlchemyTuning;
 import org.example.mmo.alchemy.Vials;
 import org.example.mmo.dungeon.DungeonTuning.BasinKind;
+import org.example.mmo.dungeon.DungeonTuning.BasinLevel;
 import org.example.mmo.dungeon.DungeonTuning.Box;
 import org.example.mmo.group.GroupTuning;
 import org.example.mmo.item.GameItem;
@@ -52,6 +58,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code [bassin]} sign) holds a stock of doses shared by the whole run. A player right-clicking it with a vial
  * fills the vial; the liquid drops a step at each threshold crossed and gives way to a crust when dry. While its
  * source lives the basin fills up slowly and harvesting may wake a monster; the source bursting pours a last gush.
+ * A {@code FIXE} basin (the Estomac's acid, design {@code estomac.md} §1) never drops: its stock shows as bubbles
+ * on its surface, it may burn and slow the players standing in it, and its liquid may crack an unsuitable vial.
  */
 final class DungeonBasins {
 
@@ -62,6 +70,11 @@ final class DungeonBasins {
     private static final Sound SQUISH = Sound.sound(Key.key("entity.slime.squish"), Sound.Source.BLOCK, 0.7f, 0.7f);
     private static final Sound DRAIN = Sound.sound(Key.key("block.honey_block.slide"), Sound.Source.BLOCK, 1f, 0.6f);
     private static final Sound GUSH = Sound.sound(Key.key("block.slime_block.place"), Sound.Source.BLOCK, 1.4f, 0.5f);
+    private static final Sound CRACK = Sound.sound(Key.key("block.glass.break"), Sound.Source.PLAYER, 1f, 1.3f);
+    private static final Sound SIZZLE = Sound.sound(Key.key("block.fire.extinguish"), Sound.Source.PLAYER, 0.5f, 1.6f);
+    private static final Key SLOW = Key.key("holyngots", "acid_slow");
+    /** Players slowed by a liquid, until when. */
+    private static final Map<Player, Long> SLOWED = new ConcurrentHashMap<>();
 
     /** One biome per liquid (water tinted with its colour), registered at boot: clients learn the registry on login. */
     private static final Map<String, RegistryKey<Biome>> BIOMES = new ConcurrentHashMap<>();
@@ -74,6 +87,8 @@ final class DungeonBasins {
         final String source;
         final List<Vec> cells;
         final Set<Vec> cellSet;
+        /** Cells with no cell of the basin above them: where bubbles rise. */
+        final List<Vec> surface;
         final boolean[] wet;
         final int capacity;
         volatile int doses;
@@ -85,6 +100,7 @@ final class DungeonBasins {
             this.source = source;
             this.cells = List.copyOf(cells);
             this.cellSet = new HashSet<>(cells);
+            this.surface = cells.stream().filter(c -> !cellSet.contains(c.add(0, 1, 0))).toList();
             this.wet = new boolean[cells.size()];
             java.util.Arrays.fill(wet, true);
             this.capacity = capacity;
@@ -170,8 +186,14 @@ final class DungeonBasins {
         show(run, basin, false);
     }
 
-    /** Every 10 ticks: basins fed by a living source gain a dose now and then. */
+    /** Every 10 ticks: basins fed by a living source gain a dose now and then; fixed ones bubble and burn. */
     static void tick(DungeonRun run, long now) {
+        for (Basin b : run.basins) {
+            BasinKind kind = DungeonTuning.get().basin(b.liquid);
+            if (kind == null) continue;
+            if (kind.level == BasinLevel.FIXE) bubble(run, b);
+            if (kind.contactDamagePerSecond > 0 || kind.contactSlowPercent > 0) contact(run, b, kind, now);
+        }
         if (run.victoryAtMs >= 0) return;   // a won dungeon starves
         for (Basin b : run.basins) {
             BasinKind kind = DungeonTuning.get().basin(b.liquid);
@@ -185,6 +207,65 @@ final class DungeonBasins {
             b.nextRechargeAt = now + kind.rechargeSeconds * 1000L;
             show(run, b, true);
         }
+    }
+
+    /** Every 10 ticks, once for all runs: the slow of players out of the liquid wears off. */
+    static void tickSlows(long now) {
+        SLOWED.entrySet().removeIf(e -> {
+            Player p = e.getKey();
+            if (p.isOnline() && now < e.getValue() && DungeonService.runAt(p.getInstance()) != null) return false;
+            p.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(SLOW);
+            return true;
+        });
+    }
+
+    /** Players with their feet in the liquid are burnt (half a second's worth) and slowed. */
+    private static void contact(DungeonRun run, Basin b, BasinKind kind, long now) {
+        for (Player p : run.instance.getPlayers()) {
+            if (!DungeonTraps.targetable(p)) continue;
+            Pos pos = p.getPosition();
+            Vec feet = new Vec(pos.blockX(), pos.blockY(), pos.blockZ());
+            if (!b.cellSet.contains(feet) && !b.cellSet.contains(feet.add(0, 1, 0))) continue;
+            if (kind.contactDamagePerSecond > 0) {
+                p.damage(Damage.fromPosition(DamageType.GENERIC, pos, (float) (kind.contactDamagePerSecond * 0.5)));
+                p.playSound(SIZZLE);
+                run.instance.sendGroupedPacket(new ParticlePacket(Particle.DUST.withProperties(new Color(colour(b)), 1.2f),
+                        pos.x(), pos.y() + 0.3, pos.z(), 0.3f, 0.2f, 0.3f, 0f, 8));
+                AlchemyTuning.Liquid liquid = AlchemyTuning.get().liquid(b.liquid);
+                p.sendActionBar(Component.text((liquid == null ? "Le liquide" : liquid.name) + " te ronge !", NamedTextColor.RED));
+            }
+            if (kind.contactSlowPercent > 0) {
+                var speed = p.getAttribute(Attribute.MOVEMENT_SPEED);
+                speed.removeModifier(SLOW);
+                speed.addModifier(new AttributeModifier(SLOW, -Math.min(100, kind.contactSlowPercent) / 100.0, AttributeOperation.ADD_MULTIPLIED_TOTAL));
+                SLOWED.put(p, now + 1000);
+            }
+        }
+    }
+
+    /** A fixed basin shows its stock: the fuller, the more it froths; still when spent. */
+    private static void bubble(DungeonRun run, Basin b) {
+        if (b.doses <= 0 || b.surface.isEmpty()) return;
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        double ratio = Math.min(1, (double) b.doses / b.capacity);
+        int count = (int) Math.round(b.surface.size() * 0.25 * ratio) + 1;
+        Particle froth = Particle.DUST.withProperties(new Color(colour(b)), 0.9f);
+        for (int i = 0; i < count; i++) {
+            Vec c = b.surface.get(r.nextInt(b.surface.size()));
+            double x = c.x() + r.nextDouble(), y = c.y() + 0.95, z = c.z() + r.nextDouble();
+            run.instance.sendGroupedPacket(new ParticlePacket(Particle.BUBBLE_POP, x, y, z, 0.1f, 0f, 0.1f, 0.02f, 2));
+            run.instance.sendGroupedPacket(new ParticlePacket(froth, x, y + 0.1, z, 0.15f, 0.05f, 0.15f, 0f, 1));
+        }
+        if (r.nextDouble() < 0.15 * ratio + 0.03) {
+            Vec c = b.surface.get(r.nextInt(b.surface.size()));
+            run.instance.playSound(Sound.sound(Key.key("block.lava.pop"), Sound.Source.BLOCK, 0.4f, 1.4f + r.nextFloat() * 0.4f),
+                    c.x() + 0.5, c.y() + 1, c.z() + 0.5);
+        }
+    }
+
+    private static int colour(Basin b) {
+        AlchemyTuning.Liquid liquid = AlchemyTuning.get().liquid(b.liquid);
+        return liquid == null ? 0x808080 : liquid.rgb();
     }
 
     /** The source {@code name} burst: the basins it fed get its last gush. */
@@ -223,7 +304,8 @@ final class DungeonBasins {
         if (last != null && now - last < HARVEST_GAP_MS) return true;   // the same click, sent twice by the client
         AlchemyTuning.Liquid liquid = AlchemyTuning.get().liquid(basin.liquid);
         if (!basin.wetAt(target) || basin.doses <= 0) {
-            player.sendActionBar(Component.text("Le bassin est à sec", NamedTextColor.GRAY));
+            BasinKind kind = DungeonTuning.get().basin(basin.liquid);
+            player.sendActionBar(Component.text(kind == null || kind.emptyMessage == null ? "Le bassin est à sec" : kind.emptyMessage, NamedTextColor.GRAY));
             return true;
         }
         String held = Vials.liquid(stack);
@@ -235,6 +317,10 @@ final class DungeonBasins {
         }
         if (current >= capacity) {
             player.sendActionBar(Component.text("Cette fiole est pleine", NamedTextColor.GRAY));
+            return true;
+        }
+        if (liquid != null && !liquid.holdsSafely(item.getId()) && ThreadLocalRandom.current().nextDouble(100) < liquid.crackChance) {
+            crack(run, player, hand, stack, liquid, target);
             return true;
         }
         int take = Math.min(capacity - current, basin.doses);
@@ -265,6 +351,20 @@ final class DungeonBasins {
         return true;
     }
 
+    /** The liquid eats through the vial: one vial lost, a splash on the player. The basin keeps its doses. */
+    private static void crack(DungeonRun run, Player player, PlayerHand hand, ItemStack stack, AlchemyTuning.Liquid liquid, Vec at) {
+        player.setItemInHand(hand, stack.amount() > 1 ? stack.withAmount(stack.amount() - 1) : ItemStack.AIR);
+        player.playSound(CRACK, at.x() + 0.5, at.y() + 0.5, at.z() + 0.5);
+        if (liquid.crackDamage > 0 && DungeonTraps.targetable(player)) {
+            player.damage(Damage.fromPosition(DamageType.GENERIC, at, (float) liquid.crackDamage));
+        }
+        Pos p = player.getPosition();
+        run.instance.sendGroupedPacket(new ParticlePacket(Particle.DUST.withProperties(new Color(liquid.rgb()), 1.3f),
+                p.x(), p.y() + 1, p.z(), 0.4f, 0.4f, 0.4f, 0f, 20));
+        player.sendActionBar(Component.text("Le verre se fend, " + liquid.name.toLowerCase(java.util.Locale.ROOT)
+                + " te gicle dessus ! (seules les fioles de cristal le tiennent)", NamedTextColor.RED));
+    }
+
     /** Harvesting a fed basin may wake a monster out of the liquid (one at most per harvest). */
     private static void disturb(DungeonRun run, Basin basin, Vec at, int doses) {
         BasinKind kind = DungeonTuning.get().basin(basin.liquid);
@@ -288,11 +388,20 @@ final class DungeonBasins {
         if (basin == null) return null;
         AlchemyTuning.Liquid liquid = AlchemyTuning.get().liquid(basin.liquid);
         String name = liquid == null ? basin.liquid : liquid.name;
-        if (basin.doses <= 0 || !basin.wetAt(at)) return Component.text("Bassin " + nameOf(liquid, basin.liquid) + " à sec", NamedTextColor.GRAY);
+        BasinKind kind = DungeonTuning.get().basin(basin.liquid);
+        if (basin.doses <= 0 || !basin.wetAt(at)) {
+            return Component.text(kind != null && kind.level == BasinLevel.FIXE && kind.emptyMessage != null ? kind.emptyMessage
+                    : "Bassin " + nameOf(liquid, basin.liquid) + " à sec", NamedTextColor.GRAY);
+        }
         if (!Vials.isVial(player.getItemInMainHand())) {
             return Component.text("Bassin " + nameOf(liquid, basin.liquid) + " · " + basin.doses + " doses — il te faut une fiole", NamedTextColor.GRAY);
         }
-        return BlockInteractionHintService.hint("Récolter : " + name + " (" + basin.doses + " doses)", "Clic droit");
+        Component hint = BlockInteractionHintService.hint("Récolter : " + name + " (" + basin.doses + " doses)", "Clic droit");
+        GameItem held = ItemUtils.resolve(player.getItemInMainHand());
+        if (liquid != null && held != null && !liquid.holdsSafely(held.getId()) && liquid.crackChance > 0) {
+            hint = hint.append(Component.text("  ·  ta fiole risque de se fendre", NamedTextColor.RED));
+        }
+        return hint;
     }
 
     private static String nameOf(AlchemyTuning.Liquid liquid, String id) {
@@ -321,6 +430,7 @@ final class DungeonBasins {
     /** Lays the basin's cells out for its stock: one step down at each threshold crossed, a crust when dry. */
     private static void show(DungeonRun run, Basin b, boolean cue) {
         BasinKind kind = DungeonTuning.get().basin(b.liquid);
+        if (kind != null && kind.level == BasinLevel.FIXE) return;
         int steps = kind == null ? 3 : Math.max(1, kind.steps);
         int n = b.cells.size();
         int visible;

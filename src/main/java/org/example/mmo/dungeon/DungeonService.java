@@ -97,6 +97,8 @@ public final class DungeonService {
         DungeonTraps.init(gameNode);
         DungeonBasins.init(gameNode);
         DisplayedSource.init();
+        DungeonStomach.init();
+        DungeonCorpses.init(gameNode);
         GroupService.addAction(p -> {
             DungeonRun run = groupRun(p);
             return run == null ? List.of() : List.of(new GroupService.Action(
@@ -368,8 +370,16 @@ public final class DungeonService {
                 report.add(Component.text("Aucun MUR déclaré : les portes inutilisées sont bouchées en " + def.wallBlock + ".", NamedTextColor.YELLOW));
             }
             Map<Vec, Block> fills = new HashMap<>(layout.fills());
-            List<DungeonRun.RunRoom> runRooms = layout.rooms().stream().filter(p -> p.role != DungeonGenerator.Role.WALL)
-                    .map(p -> runRoom(p.template, p.at, fills)).toList();
+            Map<DungeonGenerator.Placed, DungeonRun.RunRoom> byPlaced = new java.util.LinkedHashMap<>();
+            for (DungeonGenerator.Placed p : layout.rooms()) {
+                if (p.role != DungeonGenerator.Role.WALL) byPlaced.put(p, runRoom(p.template, p.at, fills));
+            }
+            byPlaced.forEach((p, room) -> {
+                room.parent = p.parent == null ? null : byPlaced.get(p.parent);
+                room.entryDoor = p.entryDoor;
+            });
+            List<DungeonRun.RunRoom> runRooms = List.copyOf(byPlaced.values());
+            DungeonStomach.markSmell(runRooms);
             markerReport(layout.rooms().stream().map(p -> p.template).distinct().toList(), runRooms, report);
             return new Plan(placements, fills, runRooms, report);
         });
@@ -396,7 +406,7 @@ public final class DungeonService {
 
     /** Counts the markers of the run by kind, then lists the problems of the rooms used (admins only). */
     private static void markerReport(List<RoomTemplate> used, List<DungeonRun.RunRoom> rooms, List<Component> report) {
-        int mobs = 0, chests = 0, sources = 0, guardians = 0, traps = 0, anchors = 0, basins = 0;
+        int mobs = 0, chests = 0, sources = 0, guardians = 0, traps = 0, anchors = 0, basins = 0, corpses = 0;
         for (DungeonRun.RunRoom r : rooms) {
             for (DungeonRun.PlacedMarker m : r.markers) {
                 switch (m.spec()) {
@@ -407,12 +417,13 @@ public final class DungeonService {
                     case MarkerSpec.Trap x -> traps++;
                     case MarkerSpec.Anchor x -> anchors++;
                     case MarkerSpec.Basin x -> basins++;
+                    case MarkerSpec.Corpse x -> corpses++;
                     default -> {}
                 }
             }
         }
         report.add(Component.text("Panneaux : " + mobs + " apparition(s) de monstres, " + chests + " coffre(s), " + sources
-                + " source(s), " + guardians + " gardien(s), " + traps + " piège(s), " + anchors + " ancre(s), " + basins + " bassin(s).", NamedTextColor.GRAY));
+                + " source(s), " + guardians + " gardien(s), " + traps + " piège(s), " + anchors + " ancre(s), " + basins + " bassin(s), " + corpses + " cadavre(s) possible(s).", NamedTextColor.GRAY));
         List<String> problems = new ArrayList<>();
         for (RoomTemplate t : used) problems.addAll(DungeonMarkers.problems(t));
         for (String p : problems.stream().distinct().limit(8).toList()) report.add(Component.text("  ⚠ " + p, NamedTextColor.YELLOW));
@@ -485,6 +496,7 @@ public final class DungeonService {
     private static void tick() {
         long now = System.currentTimeMillis();
         DungeonTuning t = DungeonTuning.get();
+        DungeonBasins.tickSlows(now);
         for (DungeonRun run : List.copyOf(runs.values())) {
             DungeonMarkers.tick(run, now);
             DungeonBasins.tick(run, now);

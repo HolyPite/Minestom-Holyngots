@@ -20,6 +20,29 @@
     // Bloc qui remplace le liquide disparu au fond du bassin (au-dessus d'un autre liquide, c'est de l'air).
     "crust": "minecraft:mud",
     // Un panneau [bassin] prend le liquide relié à lui jusqu'à cette distance (en blocs).
-    "radius": 8.0
+    "radius": 8.0,
+    // BAISSE : le liquide baisse à mesure qu'on le récolte. FIXE : il ne bouge jamais, ce qui reste se voit aux bulles à la surface.
+    "level": "BAISSE",
+    // Dégâts par seconde aux joueurs qui ont les pieds dedans (0 = inoffensif ; les monstres n'y craignent rien).
+    "contactDamagePerSecond": 0.0,
+    // Ralentissement (%) des joueurs qui ont les pieds dedans, jusqu'à une seconde après en être sortis.
+    "contactSlowPercent": 0.0,
+    // Message quand on essaie de récolter un bassin vide.
+    "emptyMessage": "Le bassin est à sec"
+  },
+  "acide": {
+    "capacity": 5,
+    "startFillPercent": 100.0,
+    "rechargeSeconds": 0,
+    "disturbChance": 0.0,
+    "disturbMob": "slime_ichon",
+    "burstDoses": 0,
+    "steps": 1,
+    "crust": "minecraft:mud",
+    "radius": 8.0,
+    "level": "FIXE",
+    "contactDamagePerSecond": 5.0,
+    "contactSlowPercent": 30.0,
+    "emptyMessage": "L'acide est éventé, il ne mord plus"
   }
 }

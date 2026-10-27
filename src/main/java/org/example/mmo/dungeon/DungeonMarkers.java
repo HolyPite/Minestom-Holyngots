@@ -122,6 +122,9 @@ final class DungeonMarkers {
             if (m.spec() instanceof MarkerSpec.Source s) spawnSource(run, s, m.pos());
         }
         DungeonBasins.activate(run, room, players);
+        // Corpses are laid one room ahead, so they are already there when one looks into their room.
+        DungeonCorpses.lay(run, room);
+        for (DungeonRun.RunRoom next : run.rooms) if (next.parent == room) DungeonCorpses.lay(run, next);
         // In the Guardian's room the traps wait for its last phase (design gardien §5): learn the room first.
         boolean guarded = room.markers.stream().anyMatch(m -> m.spec() instanceof MarkerSpec.Guardian);
         List<DungeonRun.PlacedMarker> traps = new ArrayList<>();
@@ -262,6 +265,7 @@ final class DungeonMarkers {
             if (!e.isRemoved()) e.remove();
         }
         run.spawned.clear();
+        DungeonCorpses.clear(run);
     }
 
     /** Problems of a room's markers, for reports: unknown mob / table / source, sources named but missing. */

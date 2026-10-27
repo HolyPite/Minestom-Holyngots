@@ -39,6 +39,12 @@ final class DungeonRun {
         /** The liquid its water is tinted as (a basin room), or null. */
         final String liquid;
         volatile boolean active;
+        /** The room it hangs from in the layout (null for the Gueule), and the door cell between them. */
+        RunRoom parent;
+        Vec entryDoor;
+        /** Rooms from here to the nearest Estomac down its branch (1 = right before it), 0 = no smell. */
+        int smell;
+        volatile boolean corpsesLaid;
 
         RunRoom(String name, DungeonTuning.RoomType type, DungeonTuning.Box box, List<PlacedMarker> markers) {
             this.name = name;
@@ -101,6 +107,13 @@ final class DungeonRun {
     final List<DungeonTraps.Trap> traps = new java.util.concurrent.CopyOnWriteArrayList<>();
     final List<DungeonBasins.Basin> basins = new java.util.concurrent.CopyOnWriteArrayList<>();
     final List<DisplayedSource> displayedSources = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Players who got the smell message, gas clouds drifting, next gas per Estomac room (see {@link DungeonStomach}). */
+    final Set<UUID> smelled = ConcurrentHashMap.newKeySet();
+    final List<DungeonStomach.Gas> gases = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final Map<RunRoom, Long> nextGasAt = new ConcurrentHashMap<>();
+    /** Corpses laid, by sign position (their loot lives in {@link #chestLoot} under the same key), and their pieces. */
+    final Map<Vec, DungeonCorpses.Corpse> corpses = new ConcurrentHashMap<>();
+    final List<net.minestom.server.entity.Entity> corpseParts = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     DungeonRun(String dungeonId, String dungeonName, DungeonTuning.DungeonSize size, List<Placement> placements, Map<Vec, Block> fills,
                long seed, List<RunRoom> rooms) {

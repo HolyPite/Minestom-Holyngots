@@ -36,8 +36,8 @@ Le générateur suit l'anatomie du lore. Chaque salle construite porte un **type
 | `ESCALIER` | Un passage vertical qu'on peut remonter (échelle, échafaudage, escalier en colimaçon) : une porte au plafond, les autres sur les côtés, en bas. Il relie deux salles d'un même étage, descend, ou monte vers un étage au-dessus | Partout ; **seul passage vertical permis sur une branche** |
 | `CARREFOUR` | Une salle à 3 sorties ou plus, qui crée les embranchements | Quelques-uns |
 | `SALLE` | Une salle de combat ou de découverte (chrysalides, coffre) | Plusieurs |
-| `CUVE` | La Cuve à Ichon : des slimes y naissent sans arrêt | 1 par run (garantie si le donjon en a une), toujours sur une branche latérale |
-| `ESTOMAC` | Un cul-de-sac piégé (fosses, gaz), avec des cadavres à fouiller — voir `estomac.md` | 0 ou 1, en cul-de-sac |
+| `CUVE` | La Cuve à Ichon : des slimes y naissent sans arrêt | Selon la taille (`estomac.md` §4) : 0 ou 1 en PETIT, 1 en MOYEN, 1 ou 2 en GRAND, 2 en GEANT ; toujours sur une branche latérale |
+| `ESTOMAC` | Un cul-de-sac piégé (fosses, gaz), avec des cadavres à fouiller — voir `estomac.md` | Selon la taille : 0 ou 1 en PETIT et MOYEN, 1 en GRAND, 1 ou 2 en GEANT ; en cul-de-sac |
 | `COEUR` | La salle du Gardien et du meilleur butin | 1, au bout du chemin principal |
 | `MUR` | Pas une salle : un **bouchon construit** (éboulis, racines, paroi de chair) posé devant une porte inutilisée | Autant que de portes libres |
 
@@ -178,7 +178,7 @@ Le **Slime d'Ichon** (`slime_ichon`) est un premier monstre simple, à valeurs f
 - **Pas de rotation des salles en v1** : tu mets des portes sur plusieurs côtés. La rotation est au Parking (`plan/vision-et-roadmap.md` §7).
 - **Une salle évite de se répéter** dans un même run tant qu'il en reste d'autres du même type.
 - **Le rythme** : après un couloir ou un puits, le générateur préfère une salle ou un carrefour ; après une salle, un couloir.
-- **Un seul exemplaire** de Gueule, de Cœur, de Cuve et d'Estomac par run. Les branches finissent sur la Cuve tant qu'elle n'est pas posée, puis sur l'Estomac, si le donjon en a. **Chaque run a sa Cuve** : si aucune branche n'a pu la poser, le générateur ajoute des branches pour elle (d'abord sur une porte libre, puis derrière une ou deux salles), puis recommence avec une autre graine dérivée ; ce n'est qu'après 20 essais qu'il accepte un run sans Cuve. *(Vérifié le 2026-10-27 sur 200 graines par taille, Caverne et donjon d'essai : 100 %. Avant : de 12 % en GEANT à 58 % en PETIT.)* Les autres branches finissent de préférence sur une `SALLE` (un cul-de-sac à coffre).
+- **Un seul exemplaire** de Gueule et de Cœur par run. **Les Cuves et les Estomacs sont tirés par taille** (`estomac.md` §4 : PETIT l'un ou l'autre, jusqu'à 2 Cuves et 2 Estomacs en GEANT). Les branches finissent sur les Cuves tant qu'il en manque, puis sur les Estomacs. **Ce qui est tiré est posé** : si aucune branche n'a pu poser un organe, le générateur ajoute des branches pour lui (d'abord sur une porte libre, puis derrière une ou deux salles), puis recommence avec une autre graine dérivée ; ce n'est qu'après 20 essais qu'il accepte le run auquel il en manque le moins. *(Vérifié le 2026-10-27 sur 200 graines par taille, Caverne et donjon d'essai : 100 %. Avant : de 12 % en GEANT à 58 % en PETIT.)* Les autres branches finissent de préférence sur une `SALLE` (un cul-de-sac à coffre).
 - **Les branches** partent d'abord des carrefours, puis de n'importe quelle porte libre, y compris celle d'une autre branche.
 - **Les boucles** (revu le 2026-10-24 : elles sont voulues, c'est drôle de retomber sur une salle connue). Le générateur les cherche (`loopChance`, 60 % par défaut) :
   - en posant une salle, il préfère, avec cette chance, une position où ses autres portes de côté tombent pile contre des portes libres ;

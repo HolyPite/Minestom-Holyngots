@@ -35,6 +35,9 @@ public final class DungeonTuning {
     /** Dungeon sizes: only the number of rooms changes (design §4). */
     public enum DungeonSize { PETIT, MOYEN, GRAND, GEANT }
 
+    /** How the organs of a size are drawn (design estomac §4). */
+    public enum Organs { CHACUN, UN_SEUL }
+
     public static final class SizeRule {
         @Comment("Salles du chemin principal, Gueule et Cœur compris (\"min-max\" ou un nombre).")
         public String mainPath = "8-12";
@@ -42,13 +45,33 @@ public final class DungeonTuning {
         public String branches = "2-3";
         @Comment("Salles par branche.")
         public String branchLength = "1-3";
+        @Comment("Cuves du run, en % : 150 = une garantie, plus 50 % de chance d'une deuxième.")
+        public int cuve = 100;
+        @Comment("Estomacs du run, en % (comme cuve).")
+        public int estomac = 50;
+        @Comment("CHACUN : la Cuve et l'Estomac sont tirés chacun de leur côté. UN_SEUL : un seul des deux, la Cuve à son pourcentage, sinon l'Estomac.")
+        public Organs organs = Organs.CHACUN;
 
         public SizeRule() {}
 
-        SizeRule(String mainPath, String branches, String branchLength) {
+        SizeRule(String mainPath, String branches, String branchLength, int cuve, int estomac, Organs organs) {
             this.mainPath = mainPath;
             this.branches = branches;
             this.branchLength = branchLength;
+            this.cuve = cuve;
+            this.estomac = estomac;
+            this.organs = organs;
+        }
+
+        /** How many of each organ a run gets: {cuves, estomacs}. */
+        int[] drawOrgans(java.util.Random r) {
+            if (organs == Organs.UN_SEUL) return r.nextInt(100) < cuve ? new int[]{1, 0} : new int[]{0, 1};
+            return new int[]{count(cuve, r), count(estomac, r)};
+        }
+
+        private static int count(int percent, java.util.Random r) {
+            int p = Math.max(0, percent);
+            return p / 100 + (r.nextInt(100) < p % 100 ? 1 : 0);
         }
     }
 
@@ -142,6 +165,9 @@ public final class DungeonTuning {
         public SourceKind() {}
     }
 
+    /** Whether a basin's liquid drops as it is harvested, or stays (design estomac §1). */
+    public enum BasinLevel { BAISSE, FIXE }
+
     /** A basin of liquid players fill their vials from (design fioles-et-ichon §2–3), per liquid id. */
     public static final class BasinKind {
         @Comment("Doses du bassin pour 1 joueur (× groupe.json5 → difficulty.basinCapacity, selon les joueurs debout quand la salle s'éveille).")
@@ -162,8 +188,91 @@ public final class DungeonTuning {
         public String crust = "minecraft:mud";
         @Comment("Un panneau [bassin] prend le liquide relié à lui jusqu'à cette distance (en blocs).")
         public double radius = 8;
+        @Comment("BAISSE : le liquide baisse à mesure qu'on le récolte. FIXE : il ne bouge jamais, ce qui reste se voit aux bulles à la surface.")
+        public BasinLevel level = BasinLevel.BAISSE;
+        @Comment("Dégâts par seconde aux joueurs qui ont les pieds dedans (0 = inoffensif ; les monstres n'y craignent rien).")
+        public double contactDamagePerSecond = 0;
+        @Comment("Ralentissement (%) des joueurs qui ont les pieds dedans, jusqu'à une seconde après en être sortis.")
+        public double contactSlowPercent = 0;
+        @Comment("Message quand on essaie de récolter un bassin vide.")
+        public String emptyMessage = "Le bassin est à sec";
 
         public BasinKind() {}
+
+        static BasinKind acid() {
+            BasinKind k = new BasinKind();
+            k.capacity = 5;
+            k.startFillPercent = 100;
+            k.rechargeSeconds = 0;
+            k.disturbChance = 0;
+            k.disturbMob = null;
+            k.burstDoses = 0;
+            k.steps = 1;
+            k.level = BasinLevel.FIXE;
+            k.contactDamagePerSecond = 5;
+            k.contactSlowPercent = 30;
+            k.emptyMessage = "L'acide est éventé, il ne mord plus";
+            return k;
+        }
+    }
+
+    /** The three kinds of corpse an Estomac holds (design estomac §3). */
+    public enum CorpseKind { MONSTRE, AVENTURIER, MARCHAND }
+
+    /** The Estomac: its smell, its gas, its corpses (design estomac §2–3). */
+    public static final class Stomach {
+        @Comment("L'odeur flotte dans les N dernières salles de la branche qui mène à l'Estomac (0 = aucune odeur).")
+        public int smellRooms = 2;
+        @Comment("Message (barre d'action), une fois par joueur et par run, en entrant dans la salle juste avant l'Estomac.")
+        public String smellMessage = "Une odeur âcre te prend à la gorge…";
+        @Comment("Particules d'odeur par seconde autour d'un joueur, dans la salle juste avant (moitié moins une salle plus loin).")
+        public int smellParticles = 6;
+        @Comment("Un nuage de gaz sort de l'Estomac toutes les N secondes en moyenne, quand un joueur est à moins de 48 blocs (0 = jamais).")
+        public double gasEverySeconds = 40;
+        @Comment("Le gaz remonte la branche sur ce nombre de salles avant de se dissiper.")
+        public int gasRooms = 3;
+        @Comment("Vitesse du gaz au départ, en blocs par seconde (il ralentit en chemin).")
+        public double gasSpeed = 1.8;
+        @Comment("Cadavres par Estomac (\"min-max\"), tirés parmi ses panneaux [cadavre] ; les autres restent vides.")
+        public String corpsesPerStomach = "2-4";
+        @Comment("Chance (en poids) de chaque catégorie de cadavre, pour un panneau [cadavre] qui ne la force pas.")
+        public Map<CorpseKind, Double> corpseChances = defaultCorpseChances();
+        @Comment("Table de butin de chaque catégorie (dans la catégorie des coffres, markers.chestCategory). Palier : la taille du donjon (PETIT 0 … GEANT 3).")
+        public Map<CorpseKind, String> corpseTables = defaultCorpseTables();
+
+        public Stomach() {}
+
+        private static Map<CorpseKind, Double> defaultCorpseChances() {
+            Map<CorpseKind, Double> map = new LinkedHashMap<>();
+            map.put(CorpseKind.MONSTRE, 85.0);
+            map.put(CorpseKind.AVENTURIER, 13.0);
+            map.put(CorpseKind.MARCHAND, 2.0);
+            return map;
+        }
+
+        private static Map<CorpseKind, String> defaultCorpseTables() {
+            Map<CorpseKind, String> map = new LinkedHashMap<>();
+            map.put(CorpseKind.MONSTRE, "cadavre_monstre");
+            map.put(CorpseKind.AVENTURIER, "cadavre_aventurier");
+            map.put(CorpseKind.MARCHAND, "cadavre_marchand");
+            return map;
+        }
+
+        CorpseKind drawKind(java.util.Random r) {
+            Map<CorpseKind, Double> chances = corpseChances == null || corpseChances.isEmpty() ? defaultCorpseChances() : corpseChances;
+            double total = chances.values().stream().mapToDouble(v -> Math.max(0, v)).sum();
+            double roll = r.nextDouble() * total;
+            for (Map.Entry<CorpseKind, Double> e : chances.entrySet()) {
+                roll -= Math.max(0, e.getValue());
+                if (roll < 0) return e.getKey();
+            }
+            return CorpseKind.MONSTRE;
+        }
+
+        String table(CorpseKind kind) {
+            String t = corpseTables == null ? null : corpseTables.get(kind);
+            return t != null ? t : defaultCorpseTables().get(kind);
+        }
     }
 
     /** {@code "min-max"} or a single number; unreadable = {@code fallback}. */
@@ -281,6 +390,9 @@ public final class DungeonTuning {
     @Comment("Les bassins où l'on remplit ses fioles, par liquide (« [bassin] ichon », ou tout le liquide d'une Cuve sans panneau).")
     @ConfigFile("bassins")
     public Map<String, BasinKind> basins = defaultBasins();
+    @Comment("L'Estomac : son odeur, son gaz, ses cadavres.")
+    @ConfigFile("estomac")
+    public Stomach stomach = new Stomach();
     @Comment("Le liquide du bassin d'une Cuve qui n'a pas de panneau [bassin] (vide = aucun bassin).")
     public String cuveLiquid = "ichon";
     @Comment("Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.")
@@ -298,6 +410,7 @@ public final class DungeonTuning {
     private static Map<String, BasinKind> defaultBasins() {
         Map<String, BasinKind> map = new LinkedHashMap<>();
         map.put("ichon", new BasinKind());
+        map.put("acide", BasinKind.acid());
         return map;
     }
 
@@ -315,10 +428,10 @@ public final class DungeonTuning {
 
     private static Map<DungeonSize, SizeRule> defaultSizes() {
         Map<DungeonSize, SizeRule> map = new LinkedHashMap<>();
-        map.put(DungeonSize.PETIT, new SizeRule("4-6", "1", "1-2"));
-        map.put(DungeonSize.MOYEN, new SizeRule("8-12", "2-3", "1-3"));
-        map.put(DungeonSize.GRAND, new SizeRule("14-20", "4-6", "1-3"));
-        map.put(DungeonSize.GEANT, new SizeRule("25-35", "8-12", "2-4"));
+        map.put(DungeonSize.PETIT, new SizeRule("4-6", "1", "1-2", 75, 25, Organs.UN_SEUL));
+        map.put(DungeonSize.MOYEN, new SizeRule("8-12", "2-3", "1-3", 100, 50, Organs.CHACUN));
+        map.put(DungeonSize.GRAND, new SizeRule("14-20", "4-6", "1-3", 150, 100, Organs.CHACUN));
+        map.put(DungeonSize.GEANT, new SizeRule("25-35", "8-12", "2-4", 200, 150, Organs.CHACUN));
         return map;
     }
 

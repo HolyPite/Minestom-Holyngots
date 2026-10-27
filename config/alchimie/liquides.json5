@@ -10,18 +10,38 @@
     // Couleur du liquide (hexadécimal) : dans la fiole, et l'eau d'un bassin de ce liquide (la couleur de l'eau ne change qu'au redémarrage du serveur).
     "color": "#A8B820",
     // Une ligne de description dans le lore de la fiole pleine.
-    "lore": "Le mucus brut des Cuves. Il sert à presque tout, dit-on à la Guilde."
+    "lore": "Le mucus brut des Cuves. Il sert à presque tout, dit-on à la Guilde.",
+    // Avec une autre fiole : chance (%) qu'elle se fissure au remplissage (la fiole est perdue).
+    "crackChance": 0.0,
+    // Dégâts de l'éclaboussure quand une fiole se fissure.
+    "crackDamage": 0.0
   },
   "eau": {
     "name": "Eau",
     "suffix": "d'eau",
     "color": "#6CB8F0",
-    "lore": "De l'eau claire, rare si profond sous terre."
+    "lore": "De l'eau claire, rare si profond sous terre.",
+    "crackChance": 0.0,
+    "crackDamage": 0.0
   },
   "vie": {
     "name": "Sang de vie",
     "suffix": "de vie",
     "color": "#7A1424",
-    "lore": "Épais et chaud. Les alchimistes en font des soins."
+    "lore": "Épais et chaud. Les alchimistes en font des soins.",
+    "crackChance": 0.0,
+    "crackDamage": 0.0
+  },
+  "acide": {
+    "name": "Acide",
+    "suffix": "d'acide",
+    "color": "#7FE03A",
+    "lore": "Le suc de l'Estomac, encore actif. Il ronge le verre ordinaire.",
+    "vials": [
+      "petite_fiole_cristal",
+      "grande_fiole_cristal"
+    ],
+    "crackChance": 50.0,
+    "crackDamage": 6.0
   }
 }

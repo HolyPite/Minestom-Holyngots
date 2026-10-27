@@ -1,0 +1,31 @@
+// L'Estomac : son odeur, son gaz, ses cadavres.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // L'odeur flotte dans les N dernières salles de la branche qui mène à l'Estomac (0 = aucune odeur).
+  "smellRooms": 2,
+  // Message (barre d'action), une fois par joueur et par run, en entrant dans la salle juste avant l'Estomac.
+  "smellMessage": "Une odeur âcre te prend à la gorge…",
+  // Particules d'odeur par seconde autour d'un joueur, dans la salle juste avant (moitié moins une salle plus loin).
+  "smellParticles": 6,
+  // Un nuage de gaz sort de l'Estomac toutes les N secondes en moyenne, quand un joueur est à moins de 48 blocs (0 = jamais).
+  "gasEverySeconds": 40.0,
+  // Le gaz remonte la branche sur ce nombre de salles avant de se dissiper.
+  "gasRooms": 3,
+  // Vitesse du gaz au départ, en blocs par seconde (il ralentit en chemin).
+  "gasSpeed": 1.8,
+  // Cadavres par Estomac ("min-max"), tirés parmi ses panneaux [cadavre] ; les autres restent vides.
+  "corpsesPerStomach": "2-4",
+  // Chance (en poids) de chaque catégorie de cadavre, pour un panneau [cadavre] qui ne la force pas.
+  "corpseChances": {
+    "MONSTRE": 85.0,
+    "AVENTURIER": 13.0,
+    "MARCHAND": 2.0
+  },
+  // Table de butin de chaque catégorie (dans la catégorie des coffres, markers.chestCategory). Palier : la taille du donjon (PETIT 0 … GEANT 3).
+  "corpseTables": {
+    "MONSTRE": "cadavre_monstre",
+    "AVENTURIER": "cadavre_aventurier",
+    "MARCHAND": "cadavre_marchand"
+  }
+}

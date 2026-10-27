@@ -211,7 +211,66 @@ public final class LootTuning {
         Map<String, LootTable> dungeon = new LinkedHashMap<>();
         dungeon.put("caverne_salle", chest);
         dungeon.put("caverne_coeur", heart);
+        dungeon.putAll(corpseTables());
         return dungeon;
+    }
+
+    /** The Estomac's corpses (design estomac §3): mostly junk, sometimes an adventurer's kit, rarely a merchant's goods. */
+    private static Map<String, LootTable> corpseTables() {
+        LootTable monster = new LootTable();
+        monster.rarityChances = rarities(0, 0.005, 0.1, 0.8, 8);
+        monster.draws.add(Draw.item(30, List.of(Category.MATERIAL), List.of()));
+        monster.filler = corpseFiller("3-6");
+
+        LootTable adventurer = new LootTable();
+        adventurer.rarityChances = rarities(0.01, 0.3, 6, 35, 100);
+        Money purse = new Money();
+        purse.baseCopper = 2500;
+        adventurer.draws.add(Draw.money(70, purse));
+        adventurer.draws.add(Draw.item(100, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
+        adventurer.draws.add(Draw.item(60, List.of(Category.MATERIAL, Category.AMMO), List.of()));
+        adventurer.draws.add(Draw.item(15, List.of(Category.CONTAINER), List.of()));
+        adventurer.draws.add(Draw.circle(10));
+        adventurer.filler = corpseFiller("2-4");
+
+        LootTable merchant = new LootTable();
+        merchant.rarityChances = rarities(0.3, 5, 30, 100, 100);
+        merchant.luckGrowthPerTier = 1.4;
+        Money till = new Money();
+        till.baseCopper = 12000;
+        merchant.draws.add(Draw.money(100, till));
+        merchant.draws.add(Draw.item(100, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
+        merchant.draws.add(Draw.item(100, List.of(Category.MATERIAL), List.of()));
+        merchant.draws.add(Draw.item(50, List.of(Category.CONTAINER), List.of()));
+        merchant.draws.add(Draw.circle(30));
+        merchant.filler = corpseFiller("2-4");
+
+        Map<String, LootTable> m = new LinkedHashMap<>();
+        m.put("cadavre_monstre", monster);
+        m.put("cadavre_aventurier", adventurer);
+        m.put("cadavre_marchand", merchant);
+        return m;
+    }
+
+    private static Map<Rarity, Double> rarities(double mythic, double legendary, double epic, double rare, double uncommon) {
+        Map<Rarity, Double> m = new LinkedHashMap<>();
+        m.put(Rarity.MYTHIC, mythic);
+        m.put(Rarity.LEGENDARY, legendary);
+        m.put(Rarity.EPIC, epic);
+        m.put(Rarity.RARE, rare);
+        m.put(Rarity.UNCOMMON, uncommon);
+        return m;
+    }
+
+    private static Filler corpseFiller(String stacks) {
+        Filler f = new Filler();
+        f.stacks = stacks;
+        f.items.add(new FillerItem("os_ronge", 5, "1-4"));
+        f.items.add(new FillerItem("fragment_chitine", 3, "1-4"));
+        f.items.add(new FillerItem("dent_cariee", 3, "1-3"));
+        f.items.add(new FillerItem("boucle_rouillee", 3, "1-2"));
+        f.items.add(new FillerItem("croute_ichon", 1, "1-2"));
+        return f;
     }
 
     private static Filler caverneFiller() {

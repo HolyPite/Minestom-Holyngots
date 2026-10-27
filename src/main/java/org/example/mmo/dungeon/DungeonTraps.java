@@ -119,7 +119,7 @@ final class DungeonTraps {
         }
     }
 
-    private static boolean targetable(Player p) {
+    static boolean targetable(Player p) {
         return !PlayerDeathService.isDying(p) && (p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE);
     }
 

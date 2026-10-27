@@ -51,7 +51,10 @@ public final class CaverneWorldGenerator {
      */
     private enum Where { CENTRE, MUR, FOND, PASSAGE, PAROI, POINT }
 
-    /** @param at for {@code POINT}: the x, z the sign should stand nearest to (room coordinates), else null */
+    /**
+     * @param at for {@code POINT}: the x, z the sign should stand nearest to (room coordinates), and which floor when
+     *           several are stacked there (a ramp over the bottom): 1 = the highest, -1 = the lowest, 0 = any; else null
+     */
     private record SignSpec(Where where, List<String> lines, int[] at) {}
 
     /** A room recipe. */
@@ -108,7 +111,13 @@ public final class CaverneWorldGenerator {
 
         /** A standing sign on the floor as near as possible to (x, z). */
         R signAt(int x, int z, String... lines) {
-            signs.add(new SignSpec(Where.POINT, List.of(lines), new int[]{x, z}));
+            signs.add(new SignSpec(Where.POINT, List.of(lines), new int[]{x, z, 0}));
+            return this;
+        }
+
+        /** {@link #signAt}, on the highest floor there (a ramp) or the lowest (the bottom). */
+        R signAt(int x, int z, boolean high, String... lines) {
+            signs.add(new SignSpec(Where.POINT, List.of(lines), new int[]{x, z, high ? 1 : -1}));
             return this;
         }
 
@@ -296,12 +305,41 @@ public final class CaverneWorldGenerator {
                 .dress(c -> veins(c, 0.05))
                 .sign(Where.FOND, "[source]", "poche_ichon", "nom cuve1")
                 .sign(Where.CENTRE, "[mob]", "slime_ichon 1", "repete 5s max 8", "rayon 4 source cuve1"));
-        list.add(new R("estomac", RoomType.ESTOMAC, Style.CHAIR, 18, 10, 18).s(13).walls(3)
-                .dress(c -> veins(c, 0.08))
+        list.add(new R("cuve_longue", RoomType.CUVE, Style.VIVANT, 27, 11, 13).n(13).headroom(5).flat()
+                .shape(c -> vatAt(c, 6.5, 7.5, 4.2, 3.4))
+                .shape(c -> vatAt(c, 20.5, 7, 4.0, 3.6))
+                .dress(c -> veins(c, 0.05))
+                .sign(Where.FOND, "[source]", "poche_ichon", "nom cuve2")
+                .sign(Where.CENTRE, "[mob]", "slime_ichon 1", "repete 5s max 8", "rayon 6 source cuve2"));
+        // Estomacs (design estomac §5): deep pits one enters high in the wall, where the monsters throw the corpses down.
+        // A ledge at the door, a ramp spiralling down the walls, acid pits and corpses at the bottom.
+        list.add(stomach(new R("estomac_fosse", RoomType.ESTOMAC, Style.CHAIR, 18, 22, 18).side(Facing.SOUTH, 13, 13),
+                8.4, 8.4, -1, 40)
+                .shape(c -> acidPit(c, 6, 11, 2.4))
+                .shape(c -> acidPit(c, 12, 6, 2.0))
+                .signAt(6, 11, false, "[bassin]", "acide")
+                .signAt(12, 6, false, "[bassin]", "acide")
+                .signAt(12, 15, false, "[cadavre]")
+                .signAt(14, 14, false, "[cadavre]")
+                .signAt(9, 9, false, "[cadavre]")
+                .signAt(4, 6, false, "[cadavre]")
+                .signAt(14, 9, false, "[cadavre]")
+                .signAt(5, 14, false, "[cadavre]")
                 .sign(Where.PAROI, "[piege]", "bulbe")
                 .sign(Where.PAROI, "[piege]", "bulbe")
-                .sign(Where.CENTRE, "[piege]", "claqueur")
-                .sign(Where.PASSAGE, "[piege]", "claqueur"));
+                .signAt(16, 9, true, "[piege]", "claqueur"));
+        list.add(stomach(new R("estomac_gouffre", RoomType.ESTOMAC, Style.CHAIR, 13, 30, 13).side(Facing.WEST, 4, 22),
+                5.7, 5.7, 1, 20)
+                .shape(c -> acidPit(c, 6, 6, 2.2))
+                .signAt(6, 6, false, "[bassin]", "acide")
+                .signAt(3, 7, false, "[cadavre]")
+                .signAt(9, 5, false, "[cadavre]")
+                .signAt(7, 9, false, "[cadavre]")
+                .signAt(5, 3, false, "[cadavre]")
+                .signAt(9, 9, false, "[cadavre]")
+                .sign(Where.PAROI, "[piege]", "bulbe")
+                .sign(Where.PAROI, "[piege]", "bulbe")
+                .sign(Where.PAROI, "[piege]", "bulbe"));
         list.add(new R("coeur", RoomType.COEUR, Style.CRISTAL, 27, 17, 27).s(13).walls(3).headroom(6).flat()
                 .shape(c -> pillars(c, 4, 29))
                 .dress(c -> heart(c))
@@ -425,6 +463,75 @@ public final class CaverneWorldGenerator {
         r.dress(c -> {
             // Light down the open shaft (invisible, it does not stop a fall).
             for (int y = 4; y < c.sy - 1; y += 3) if (c.air(4, y, 4)) c.set(4, y, 4, RoomCanvas.light(12));
+        });
+        return r;
+    }
+
+    /**
+     * An Estomac pit (design estomac §5): its only door is high in the wall; a ledge in front of it, then a ramp two
+     * blocks wide spiralling down the round wall ({@code dir} 1 or -1, {@code perTurn} half-blocks lost per turn: at most
+     * the inner ring's length, so each step is half a block) to the bottom. The inner side is open: a fall ends below.
+     */
+    private static R stomach(R r, double rx, double rz, int dir, int perTurn) {
+        r.shaft = true;
+        r.bumps = false;
+        r.walls(1);
+        r.lightLevel = 9;
+        DoorSpec door = r.doors.getFirst();
+        int high = door.b();
+        Block step = Block.MUD_BRICKS, slab = Block.MUD_BRICK_SLAB;
+        r.shape(c -> {
+            double cx = (c.sx - 1) / 2.0, cz = (c.sz - 1) / 2.0;
+            // A round chamber, ragged.
+            for (int y = D + 1; y < c.sy - 1; y++) {
+                for (int z = 1; z < c.sz - 1; z++) {
+                    for (int x = 1; x < c.sx - 1; x++) {
+                        double d = Math.hypot((x - cx) / rx, (z - cz) / rz) + (c.noise(x * 0.35, y * 0.2, z * 0.35, 301) - 0.5) * 0.16;
+                        if (d > 1 && !c.kept(x, y, z)) c.set(x, y, z, RoomCanvas.ROCK);
+                    }
+                }
+            }
+            // The ledge, three blocks deep in front of the door.
+            int[] face = jigsawPos(r, door);
+            Facing f = door.facing();
+            for (int k = 0; k <= 4; k++) {
+                for (int l = -2; l <= 2; l++) {
+                    int x = face[0] - f.dx * k + (f.dz != 0 ? l : 0), z = face[2] - f.dz * k + (f.dx != 0 ? l : 0);
+                    if (x < 1 || z < 1 || x > c.sx - 2 || z > c.sz - 2) continue;
+                    for (int y = high - 2; y <= high; y++) c.set(x, y, z, RoomCanvas.ROCK);
+                    for (int y = high + 1; y <= high + 3; y++) {
+                        if (!c.kept(x, y, z)) c.set(x, y, z, Block.AIR);
+                        c.keep(x, y, z);
+                    }
+                }
+            }
+            // The ramp: the two rings of air along the wall, lower and lower with the angle from the door.
+            int hsTop = 2 * (high + 1), hsFloor = 2 * (D + 1);
+            double ring = Math.min(rx, rz);
+            double theta0 = Math.toDegrees(Math.atan2(face[2] - cz, face[0] - cx));
+            for (int z = 1; z < c.sz - 1; z++) {
+                for (int x = 1; x < c.sx - 1; x++) {
+                    double d = Math.hypot((x - cx) / rx, (z - cz) / rz);
+                    if (d > 1.02 || (1 - d) * ring > 2.3) continue;
+                    double theta = Math.toDegrees(Math.atan2(z - cz, x - cx));
+                    double u = Math.floorMod((long) Math.round(dir * (theta - theta0) * 10), 3600) / 10.0;
+                    for (int turn = 0; ; turn++) {
+                        int hs = hsTop - (int) Math.round((u + 360 * turn) / 360 * perTurn);
+                        if (hs <= hsFloor + 1) break;
+                        step(c, x, z, hs, step, slab);
+                    }
+                }
+            }
+        });
+        r.dress(c -> veins(c, 0.08));
+        r.dress(c -> {
+            // Light all the way down the pit (invisible, it does not stop a fall).
+            int cx = c.sx / 2, cz = c.sz / 2;
+            for (int y = D + 4; y < c.sy - 2; y += 4) {
+                for (int[] o : new int[][]{{-2, -2}, {2, 2}, {-2, 2}, {2, -2}}) {
+                    if (c.air(cx + o[0], y, cz + o[1])) c.set(cx + o[0], y, cz + o[1], RoomCanvas.light(9));
+                }
+            }
         });
         return r;
     }
@@ -846,7 +953,7 @@ public final class CaverneWorldGenerator {
                             case PASSAGE -> c.onPath(x, z) && doorDist > 3 && Math.hypot(x - cx, z - cz) > 3
                                     ? noise - Math.min(doorDist, 6) * 0.3 : Double.MAX_VALUE;
                             case PAROI -> Math.hypot(x - cx, z - cz) * 0.3 + noise * 3;
-                            case POINT -> Math.hypot(x - s.at()[0], z - s.at()[1]) + noise * 0.01;
+                            case POINT -> Math.hypot(x - s.at()[0], z - s.at()[1]) + noise * 0.01 - s.at()[2] * y * 0.3;
                         };
                         if (score < bestScore) {
                             bestScore = score;
@@ -1142,6 +1249,38 @@ public final class CaverneWorldGenerator {
     }
 
     /** The Cuve: a pit of mucus (water over slime) ringed with flesh, away from the door. */
+    /** An acid pit on the Estomac's bottom: two blocks deep, a rim of mud and flesh. */
+    private static void acidPit(RoomCanvas c, int px, int pz, double radius) {
+        for (int z = 1; z < c.sz - 1; z++) {
+            for (int x = 1; x < c.sx - 1; x++) {
+                double d = Math.hypot(x - px, z - pz) + (c.noise(x * 0.4, 0, z * 0.4, 311) - 0.5) * 0.8;
+                if (c.floorAt(x, z) != D) continue;
+                if (d <= radius) {
+                    c.set(x, D, z, Block.WATER);
+                    c.set(x, D - 1, z, d <= radius - 0.8 ? Block.WATER : Block.MUD);
+                } else if (d <= radius + 1) {
+                    c.set(x, D, z, c.rand(x, 0, z, 312) < 0.5 ? Block.NETHER_WART_BLOCK : Block.MUD);
+                }
+            }
+        }
+    }
+
+    /** A mucus pit (an elliptic vat) at (px, pz). */
+    private static void vatAt(RoomCanvas c, double px, double pz, double rx, double rz) {
+        for (int z = 1; z < c.sz - 1; z++) {
+            for (int x = 1; x < c.sx - 1; x++) {
+                double d = Math.hypot((x - px) / rx, (z - pz) / rz) + (c.noise(x * 0.3, 0, z * 0.3, 201) - 0.5) * 0.35;
+                if (c.onPath(x, z) && d > 0.7 || c.floorAt(x, z) != D) continue;
+                if (d <= 1) {
+                    c.set(x, D, z, Block.WATER);
+                    c.set(x, D - 1, z, Block.SLIME_BLOCK);
+                } else if (d <= 1.35) {
+                    c.set(x, D, z, c.rand(x, 0, z, 202) < 0.6 ? Block.NETHER_WART_BLOCK : Block.MUD);
+                }
+            }
+        }
+    }
+
     private static void vat(RoomCanvas c) {
         double px = c.sx / 2.0, pz = c.sz * 0.62;
         for (int z = 1; z < c.sz - 1; z++) {

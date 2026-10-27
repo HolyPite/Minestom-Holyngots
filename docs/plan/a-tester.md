@@ -64,6 +64,19 @@
 - [ ] **Le donjon d'essai** : la `cuve` a un bassin 3×3 (régénérer `worlds/donjon_test` avec `TestWorldGenerator`, serveur arrêté).
 - [ ] **Équilibrage** : contenance (20 doses), recharge, chance de Slime, jet final (`donjons/bassins.json5`), contenance des fioles (`alchimie/fioles.json5`).
 
+## L'Estomac (`design/estomac.md`)
+- [ ] **Les organes par taille** : en PETIT tantôt une Cuve, tantôt un Estomac ; en GRAND parfois deux Cuves (les deux modèles, `cuve` et `cuve_longue`, chacune sa Poche) ; en GEANT deux Cuves et parfois deux Estomacs. *(vérifié hors jeu sur 200 graines, reste à voir en jeu)*
+- [ ] **L'Estomac en hauteur** (`estomac_fosse`, `estomac_gouffre`, régénérer `worlds/donjon_caverne`) : la porte donne sur une corniche, la rampe se descend et se remonte sans sauter, on tombe dans le vide côté intérieur ; la salle est assez éclairée ; les Bulbes le long de la rampe, le Claqueur sur la rampe.
+- [ ] **Les fosses d'acide** : eau vert acide ; y mettre les pieds brûle (« L'acide te ronge ! ») et ralentit, jusqu'à 1 s après ; les monstres n'y craignent rien ; le niveau ne baisse pas ; les bulles diminuent avec le stock et s'arrêtent à zéro (« L'acide est éventé, il ne mord plus »).
+- [ ] **Récolter l'acide** : fiole de cristal = sans risque ; fiole ordinaire = « ta fiole risque de se fendre » dans l'indice, une chance sur deux de perdre la fiole avec une éclaboussure ; fiole verte « Petite fiole d'acide ».
+- [ ] **L'odeur** : particules verdâtres autour de soi dans les 2 salles avant l'Estomac, gargouillis, le message une fois en entrant dans la salle juste avant.
+- [ ] **Le gaz** : de temps en temps un nuage vert sort de l'Estomac, remonte la branche de porte en porte, ralentit et s'étiole ; le souffle qui l'annonce.
+- [ ] **Les cadavres** : 2 à 4 par Estomac, déjà posés quand on arrive sur la corniche ; les 9 modèles (os, cage thoracique, carapace ; Mannequins couchés, face contre terre, à moitié digérés ; sac à dos, caisse éventrée, malle) ont l'air de cadavres (Mannequin couché bien au sol, sans étiquette « NPC ») ; on les distingue de loin ; aucun ne bouge ni ne prend de coups.
+- [ ] **La fouille d'un cadavre** : clic droit dessus → fenêtre au nom du cadavre, butin + camelote ; « Fouiller : … » / « reprendre » / « vide » en le visant ; chacun son tirage à deux.
+- [ ] **Les cadavres disparaissent** à la fermeture du run, et restent à la victoire.
+- [ ] **Le donjon d'essai** : l'Estomac orange a une fosse d'acide 3×3 et deux panneaux `[cadavre]` (dont un marchand forcé).
+- [ ] **Équilibrage** : tables `cadavre_*` (`/butin simuler donjon cadavre_marchand 3`), chances de catégorie, 5 doses d'acide par fosse, dégâts (5/s), fréquence du gaz (40 s).
+
 ## Donjon (`design/donjon.md`)
 - [x] **Les coffres fouillés** (`butin.md` §9 bis) : un vrai coffre s'ouvre, le butin mêlé au remplissage (os rongé, chitine, flèches…) ; son et particules selon la meilleure rareté ; les pièces prises sont encaissées tout de suite (aussi en glissant, en Maj+clic, en fermant avec une pile sous le curseur).
 - [x] **Les trois états** : « Fouiller » → « Déjà fouillé — reprendre » → « Vide » ; le couvercle reste ouvert pour toi seulement, aussi après t'être éloigné et revenu ; à deux, chacun a son propre coffre. *(vérifié seul le 2026-10-26 ; « chacun son coffre » reste à voir à deux)*

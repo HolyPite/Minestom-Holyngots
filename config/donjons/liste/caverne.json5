@@ -209,88 +209,100 @@
       "corner2": "120 75 91"
     },
     {
-      "name": "estomac",
-      "type": "ESTOMAC",
+      "name": "cuve_longue",
+      "type": "CUVE",
       "corner1": "125 63 72",
-      "corner2": "144 74 91"
+      "corner2": "153 75 86"
+    },
+    {
+      "name": "estomac_fosse",
+      "type": "ESTOMAC",
+      "corner1": "0 63 96",
+      "corner2": "19 86 115"
+    },
+    {
+      "name": "estomac_gouffre",
+      "type": "ESTOMAC",
+      "corner1": "24 63 96",
+      "corner2": "38 94 110"
     },
     {
       "name": "coeur",
       "type": "COEUR",
-      "corner1": "149 63 72",
-      "corner2": "177 81 100"
+      "corner1": "43 63 96",
+      "corner2": "71 81 124"
     },
     {
       "name": "eboulis_nord",
       "type": "MUR",
-      "corner1": "0 63 105",
-      "corner2": "6 70 109"
+      "corner1": "76 63 96",
+      "corner2": "82 70 100"
     },
     {
       "name": "racines_nord",
       "type": "MUR",
-      "corner1": "11 63 105",
-      "corner2": "17 70 109"
+      "corner1": "87 63 96",
+      "corner2": "93 70 100"
     },
     {
       "name": "eboulis_sud",
       "type": "MUR",
-      "corner1": "22 63 105",
-      "corner2": "28 70 109"
+      "corner1": "98 63 96",
+      "corner2": "104 70 100"
     },
     {
       "name": "racines_sud",
       "type": "MUR",
-      "corner1": "33 63 105",
-      "corner2": "39 70 109"
+      "corner1": "109 63 96",
+      "corner2": "115 70 100"
     },
     {
       "name": "eboulis_est",
       "type": "MUR",
-      "corner1": "44 63 105",
-      "corner2": "48 70 111"
+      "corner1": "120 63 96",
+      "corner2": "124 70 102"
     },
     {
       "name": "racines_est",
       "type": "MUR",
-      "corner1": "53 63 105",
-      "corner2": "57 70 111"
+      "corner1": "129 63 96",
+      "corner2": "133 70 102"
     },
     {
       "name": "eboulis_ouest",
       "type": "MUR",
-      "corner1": "62 63 105",
-      "corner2": "66 70 111"
+      "corner1": "138 63 96",
+      "corner2": "142 70 102"
     },
     {
       "name": "racines_ouest",
       "type": "MUR",
-      "corner1": "71 63 105",
-      "corner2": "75 70 111"
+      "corner1": "147 63 96",
+      "corner2": "151 70 102"
     },
     {
       "name": "eboulis_sol",
       "type": "MUR",
-      "corner1": "80 63 105",
-      "corner2": "84 66 109"
+      "corner1": "0 63 129",
+      "corner2": "4 66 133"
     },
     {
       "name": "eboulis_plafond",
       "type": "MUR",
-      "corner1": "89 63 105",
-      "corner2": "93 66 109"
+      "corner1": "9 63 129",
+      "corner2": "13 66 133"
     },
     {
       "name": "racines_sol",
       "type": "MUR",
-      "corner1": "98 63 105",
-      "corner2": "102 66 109"
+      "corner1": "18 63 129",
+      "corner2": "22 66 133"
     },
     {
       "name": "racines_plafond",
       "type": "MUR",
-      "corner1": "107 63 105",
-      "corner2": "111 66 109"
+      "corner1": "27 63 129",
+      "corner2": "31 66 133"
     }
   ],
   // Taille d'un run quand /donjon entrer ne la précise pas : PETIT, MOYEN, GRAND ou GEANT.
@@ -306,22 +318,37 @@
       // Nombre de branches qui partent du chemin (ou d'une autre branche).
       "branches": "1",
       // Salles par branche.
-      "branchLength": "1-2"
+      "branchLength": "1-2",
+      // Cuves du run, en % : 150 = une garantie, plus 50 % de chance d'une deuxième.
+      "cuve": 75,
+      // Estomacs du run, en % (comme cuve).
+      "estomac": 25,
+      // CHACUN : la Cuve et l'Estomac sont tirés chacun de leur côté. UN_SEUL : un seul des deux, la Cuve à son pourcentage, sinon l'Estomac.
+      "organs": "UN_SEUL"
     },
     "MOYEN": {
       "mainPath": "8-12",
       "branches": "2-3",
-      "branchLength": "1-3"
+      "branchLength": "1-3",
+      "cuve": 100,
+      "estomac": 50,
+      "organs": "CHACUN"
     },
     "GRAND": {
       "mainPath": "14-20",
       "branches": "4-6",
-      "branchLength": "1-3"
+      "branchLength": "1-3",
+      "cuve": 150,
+      "estomac": 100,
+      "organs": "CHACUN"
     },
     "GEANT": {
       "mainPath": "25-35",
       "branches": "8-12",
-      "branchLength": "2-4"
+      "branchLength": "2-4",
+      "cuve": 200,
+      "estomac": 150,
+      "organs": "CHACUN"
     }
   }
 }

@@ -1,6 +1,6 @@
 # L'Estomac — fiche de design
 
-> **Statut : PROPOSITION** (2026-10-27), idée de HolyPite. Jalon 2 (le donjon).
+> **Statut : VALIDÉ, codé** (2026-10-27, à tester en jeu), idée de HolyPite. Jalon 2 (le donjon).
 > Lore : `Anatomie_Donjon.md` §4 (l'Estomac) et §5 (le Cœur), `Economie_Donjon.md` §3 (les « estomacs » d'un vieux donjon), `Collecteurs/Zone_d_Influence.md` (les Collecteurs régurgitent leur collecte dans les fosses digestives), `Symbiotes/Bulbe_Aigre.md`.
 > S'appuie sur `fioles-et-ichon.md` (fioles, bassins) et `donjon.md` §2–3 (générateur, panneaux).
 
@@ -24,7 +24,7 @@ Des fosses de suc digestif, déclarées comme un bassin : le panneau `[bassin] a
 
 **Les fosses ne baissent jamais.** L'Estomac sécrète du suc en continu : le niveau reste le même, les fosses restent dangereuses. Le bassin gagne un réglage `niveau` : `BAISSE` (l'Ichon, comme aujourd'hui) ou `FIXE` (l'acide).
 
-**Mais l'acide actif s'épuise.** Ce qu'un alchimiste veut, c'est la partie fraîche et concentrée qui mousse à la surface. C'est un stock partagé par le run, comme l'Ichon : capacité × le facteur de groupe (`groupe.json5 → difficulty.basinCapacity`), avec une recharge très lente (ou nulle).
+**Mais l'acide actif s'épuise.** Ce qu'un alchimiste veut, c'est la partie fraîche et concentrée qui mousse à la surface. C'est un stock partagé par le run, comme l'Ichon : capacité (5 doses par fosse) × le facteur de groupe (`groupe.json5 → difficulty.basinCapacity`), **sans recharge** : ce qui est pris est pris pour le run.
 - **On voit le stock aux bulles.** La surface mousse et bouillonne (particules et petit son) en proportion de ce qui reste. À zéro, elle est calme.
 - **Épuisé**, la récolte refuse : « L'acide est éventé, il ne mord plus. »
 
@@ -37,6 +37,8 @@ La limite vient donc de deux côtés : le stock du run, et la rareté des fioles
 L'Estomac se trahit avant qu'on y entre, pour qu'un joueur attentif puisse faire demi-tour.
 - **Dans les salles qui y mènent** (les `odeurSalles` dernières salles de sa branche, 2 par défaut), quelques particules verdâtres flottent dans l'air et un gargouillis sourd revient de temps en temps. Plus on approche, plus il y en a.
 - **En entrant dans la salle juste avant**, une fois par joueur et par run, dans la barre d'action : « Une odeur âcre te prend à la gorge… »
+
+- **Le gaz.** De temps à autre, un nuage de gaz verdâtre (des particules) sort de l'Estomac et remonte sa branche : il passe de salle en salle par les portes, sur quelques salles, ralentit, s'étiole et disparaît. Il est inoffensif, mais il donne une **direction visuelle** : on voit d'où il vient.
 
 Le générateur sait quelles salles mènent à l'Estomac (c'est sa branche) : le run les marque au moment de la génération, il n'y a rien à construire.
 
@@ -56,7 +58,9 @@ Un panneau `[cadavre]` pose un cadavre à cet endroit. À chaque run, le cadavre
 
 **Les tables** : `butin/tables/donjon/cadavre_monstre.json5`, `cadavre_aventurier.json5`, `cadavre_marchand.json5`, avec un palier = la taille du donjon (comme le Cœur). La camelote de la Caverne (os rongés, fragments de chitine, dents cariées, boucles rouillées) sert de remplissage.
 
-**Combien ?** Les `cadavresParEstomac` premiers panneaux `[cadavre]` de la salle, tirés au hasard (3 par défaut), donc pas toujours au même endroit. Les autres restent vides.
+**Quand ?** Les cadavres sont posés dès que la salle d'avant s'éveille, pour qu'ils soient déjà là quand on regarde dans l'Estomac depuis la corniche.
+
+**Combien ?** De 2 à 4 cadavres par Estomac (`corpsesPerStomach`, `"2-4"`), tirés au hasard parmi les panneaux `[cadavre]` de la salle, donc pas toujours au même endroit. Les autres restent vides.
 
 ## 4. Les organes par taille
 
@@ -69,17 +73,19 @@ Un donjon plus grand est un organisme plus vieux, qui a développé plus d'organ
 | GRAND | 150 % (1 ou 2) | 100 % |
 | GEANT | 200 % (2) | 150 % (1 ou 2) |
 
+- *Vérifié hors jeu le 2026-10-27 sur 200 graines par taille (Caverne et donjon d'essai) : PETIT 72 % Cuve / 28 % Estomac ; MOYEN 1 Cuve, 52 % d'Estomac ; GRAND 1 ou 2 Cuves (45 % deux), 1 Estomac ; GEANT 2 Cuves, 1 ou 2 Estomacs. Un seul run Caverne GEANT sur 198 manque d'un organe (faute de place), et 2 GEANT sur 200 échouaient déjà avant.*
 - Chaque taille (`liste/<id>.json5 → sizes`) gagne `cuve` et `estomac` (en %), et `organes` : `CHACUN` (chaque organe tiré à part) ou `UN_SEUL` (un seul organe : la Cuve à son pourcentage, sinon l'Estomac).
 - **Ce qui est tiré est garanti.** Le générateur tire d'abord le nombre de Cuves et d'Estomacs du run, puis les pose comme il pose déjà la Cuve garantie : des branches strictes en plus, puis un autre essai avec une graine dérivée. Un run qui manque un organe n'est accepté qu'en dernier recours.
 - **Plus d'un exemplaire par run.** La règle « un seul exemplaire de Cuve et d'Estomac » devient « autant que tiré ». La Gueule et le Cœur restent uniques.
 - **Chaque Cuve est indépendante** : sa Poche, son bassin, ses Slimes. Deux Cuves = deux Poches à crever ou à laisser vivre.
-- **En PETIT, un run sur quatre n'a pas d'Ichon.** C'est voulu : c'est un petit donjon jeune.
+- **En PETIT, un run sur quatre n'a pas d'Ichon.** Ce n'est pas grave : un PETIT donjon sera peu joué.
 - **Où.** L'Anatomie place l'Estomac « au point le plus bas, avant le Cœur ». On ne l'impose pas : il reste en bout de branche, n'importe laquelle.
 
 ## 5. La Caverne
 
-- **Une deuxième Cuve et un deuxième Estomac** dans `CaverneWorldGenerator`, pour que deux organes d'un même run ne soient pas identiques. Une Cuve en longueur avec deux fosses ; un Estomac plus bas de plafond.
-- **L'Estomac gagne ses fosses** : deux ou trois fosses d'acide de 1 à 2 blocs de profondeur avec un bord, une ou plusieurs avec `[bassin] acide`. Il garde ses Bulbes et ses Claqueurs, avec des cadavres entre les fosses et au fond (5 à 6 panneaux `[cadavre]`).
+- **Une deuxième Cuve** dans `CaverneWorldGenerator`, pour que deux Cuves d'un même run ne soient pas identiques : en longueur, avec deux fosses.
+- **L'Estomac est une fosse profonde où l'on entre en hauteur.** Les monstres y jettent les cadavres d'en haut : la porte s'ouvre sur une corniche, haut dans la paroi, et la salle plonge en dessous. Une rampe étroite descend le long des parois jusqu'au fond (c'est aussi le chemin du retour) ; en tomber, c'est finir dans l'acide. Au fond, les fosses d'acide (une ou plusieurs avec `[bassin] acide`), les cadavres entre les fosses et au pied de la paroi d'entrée, là où ils tombent (5 à 6 panneaux `[cadavre]`). Il garde ses Bulbes (sur les parois, le long de la rampe) et ses Claqueurs (sur la rampe).
+- **Deux Estomacs** sur ce modèle : un rond et large, un étroit et plus profond.
 - **Le donjon d'essai** : l'Estomac orange gagne une fosse d'acide et deux panneaux `[cadavre]`.
 
 ## 6. Réglages
@@ -89,8 +95,8 @@ Tout se règle, avec `/reloadconfig` (sauf la couleur de l'eau, au redémarrage 
 | Fichier | Ajout |
 |---|---|
 | `alchimie/liquides.json5` | le liquide `acide` ; pour chaque liquide, `vials` (fioles autorisées, vide = toutes) et `crackChance` (% de fissure des autres) |
-| `donjons/bassins.json5` | `level` `BAISSE` / `FIXE` ; le bassin `acide` (capacité, recharge, dégâts par seconde, ralentissement, éclaboussure) |
-| `donjons/estomac.json5` | `smellRooms`, message et particules de l'odeur ; `corpsesPerStomach` ; chance de chaque catégorie de cadavre ; jeux d'armure des Mannequins |
+| `donjons/bassins.json5` | `level` `BAISSE` / `FIXE` ; le bassin `acide` (capacité, sans recharge, dégâts par seconde, ralentissement, éclaboussure) |
+| `donjons/estomac.json5` | `smellRooms`, message et particules de l'odeur ; le gaz (fréquence, salles parcourues, vitesse) ; `corpsesPerStomach` (`"2-4"`) ; chance de chaque catégorie de cadavre ; jeux d'armure des Mannequins |
 | `donjons/liste/<id>.json5 → sizes` | `cuve`, `estomac` (%), `organs` `CHACUN` / `UN_SEUL` |
 | `butin/tables/donjon/` | `cadavre_monstre`, `cadavre_aventurier`, `cadavre_marchand` |
 
@@ -107,7 +113,7 @@ Les clés des réglages sont en anglais dans le code, avec leur description en f
 
 1. Les paliers d'organes par taille dans le générateur (plusieurs Cuves et Estomacs, tirage garanti), vérifiés hors jeu sur 200 graines par taille.
 2. L'acide : le liquide, `niveau FIXE`, les bulles, la brûlure, les fioles de cristal et la fissure.
-3. L'odeur.
+3. L'odeur et le gaz.
 4. Les cadavres : le panneau, les modèles, la fouille, les trois tables.
-5. La Caverne (deuxième Cuve, deuxième Estomac, fosses, cadavres) et le donjon d'essai.
+5. La Caverne (deuxième Cuve, deux Estomacs profonds où l'on entre en hauteur) et le donjon d'essai.
 6. CLAUDE.md, le catalogue des panneaux, `a-tester.md`.

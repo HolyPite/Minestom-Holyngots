@@ -81,7 +81,8 @@ final class DungeonChests {
             if (chest == null) return;
             e.setCancelled(true);
             e.setBlockingItemUse(true);
-            open(e.getPlayer(), run, at, chest);
+            search(e.getPlayer(), run, at, chest.category(), chest.table(), Math.max(0, DungeonTuning.get().markers.chestTier - 1),
+                    Component.text("Coffre — " + run.dungeonName), "Tu as vidé ce coffre");
         });
         // Coins taken out of a chest are cashed in (the next tick: the click has moved them by then).
         var global = MinecraftServer.getGlobalEventHandler();
@@ -104,15 +105,19 @@ final class DungeonChests {
         return State.VIDE;
     }
 
-    private static void open(Player player, DungeonRun run, Vec at, MarkerSpec.Chest chest) {
+    /**
+     * Opens what {@code at} holds for this player (a chest, a corpse): rolled from {@code category > table} the first
+     * time, then the same window until it is empty.
+     */
+    static void search(Player player, DungeonRun run, Vec at, String category, String table, int tier, Component title, String emptied) {
         Map<UUID, Inventory> opened = run.chestLoot.computeIfAbsent(at, v -> new ConcurrentHashMap<>());
         Inventory inv = opened.get(player.getUuid());
         if (inv == null) {
-            inv = fill(player, run, at, chest);
+            inv = fill(player, at, category, table, tier, title);
             if (inv == null) return;
             opened.put(player.getUuid(), inv);
         } else if (state(run, at, player) == State.VIDE) {
-            player.sendActionBar(Component.text("Tu as vidé ce coffre", NamedTextColor.GRAY));
+            player.sendActionBar(Component.text(emptied, NamedTextColor.GRAY));
             return;
         }
         lid(player, run, at);
@@ -120,17 +125,16 @@ final class DungeonChests {
     }
 
     /** The first opening: the roll, laid out with filler, and the cue of the best rarity found. */
-    private static Inventory fill(Player player, DungeonRun run, Vec at, MarkerSpec.Chest chest) {
-        int tier = Math.max(0, DungeonTuning.get().markers.chestTier - 1);
-        LootRoller.Drop drop = LootRoller.roll(chest.category(), chest.table(), tier);
+    private static Inventory fill(Player player, Vec at, String category, String table, int tier, Component title) {
+        LootRoller.Drop drop = LootRoller.roll(category, table, tier);
         if (drop == null) {
-            LOG.warn("Dungeon chest: loot table {} > {} not found", chest.category(), chest.table());
-            player.sendMessage(Component.text("Ce coffre n'a pas de table de butin (" + chest.category() + " > " + chest.table() + ").", NamedTextColor.RED));
+            LOG.warn("Dungeon search: loot table {} > {} not found", category, table);
+            player.sendMessage(Component.text("Rien à fouiller ici : pas de table de butin (" + category + " > " + table + ").", NamedTextColor.RED));
             return null;
         }
         List<ItemStack> overflow = new ArrayList<>();
         ItemStack[] slots = LootChest.layout(drop, overflow);
-        Inventory inv = new Inventory(InventoryType.CHEST_3_ROW, Component.text("Coffre — " + run.dungeonName));
+        Inventory inv = new Inventory(InventoryType.CHEST_3_ROW, title);
         for (int i = 0; i < slots.length; i++) inv.setItemStack(i, slots[i]);
         CHESTS.add(inv);
         for (ItemStack stack : overflow) {

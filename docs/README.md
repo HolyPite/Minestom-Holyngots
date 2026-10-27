@@ -24,7 +24,7 @@ Une fiche par système : l'intention, les règles, les choix faits et les questi
 | [`design/groupe.md`](design/groupe.md) | Le groupe : invitations, chef, appel, coéquipiers sur la barre de localisation, quêtes en commun | 2 | Codé (2026-10-25), à tester à plusieurs |
 | [`design/gardien.md`](design/gardien.md) | Le Gardien du Cœur (l'Ostiaire) et le moteur de boss réutilisable : phases, attaques annoncées, zones, pièces affichées | 2 | Codé (2026-10-26), à tester en jeu |
 | [`design/fioles-et-ichon.md`](design/fioles-et-ichon.md) | Les fioles à contenu générique (couleur du liquide) et la récolte d'Ichon dans la Cuve | 2 | Codé (2026-10-27), à tester en jeu |
-| [`design/estomac.md`](design/estomac.md) | L'Estomac : fosses d'acide, odeur, cadavres fouillables (monstre, aventurier, marchand), nombre de Cuves et d'Estomacs par taille | 2 | Proposition (2026-10-27) |
+| [`design/estomac.md`](design/estomac.md) | L'Estomac : fosses d'acide, odeur, cadavres fouillables (monstre, aventurier, marchand), nombre de Cuves et d'Estomacs par taille | 2 | Codé (2026-10-27), à tester en jeu |
 
 ## `guides/` — les références d'usage
 | Guide | Pour qui, pour quoi |
