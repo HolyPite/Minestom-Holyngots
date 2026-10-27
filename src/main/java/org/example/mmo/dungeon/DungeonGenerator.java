@@ -30,8 +30,9 @@ import java.util.Set;
  *   <li>the Gueule at {@link DungeonRun#ORIGIN};</li>
  *   <li>the main path, room after room, ending with the Cœur (retried from scratch with a derived seed
  *       when it gets stuck);</li>
- *   <li>branches from free doors (crossroads first): the first one ends with the Cuve, the second with the
- *       Estomac, when the dungeon has them;</li>
+ *   <li>branches from free doors (crossroads first): they end with the Cuve until it is placed, then with the
+ *       Estomac, when the dungeon has them; extra branches are grown until the Cuve fits (every dungeon has one;
+ *       if it never fits, another attempt, and only after {@link #CUVE_ATTEMPTS} a layout without it);</li>
  *   <li>free doors that happen to face each other are joined (a loop), the others get a {@code MUR}, or are
  *       filled with the wall block when none fits.</li>
  * </ol>
@@ -76,6 +77,8 @@ final class DungeonGenerator {
     }
 
     private static final int MIN_Y = -60, MAX_Y = 300, FILL_LIMIT = 512;
+    /** Extra branches tried for the Cuve when the regular ones did not place it, then attempts before giving up on it. */
+    private static final int CUVE_EXTRA_BRANCHES = 6, CUVE_ATTEMPTS = 20;
     // A list, not Set.of: its iteration order changes from one JVM to the next, and a seed must give the same run after a restart.
     private static final List<RoomType> PATH_TYPES = List.of(RoomType.COULOIR, RoomType.PUITS, RoomType.ESCALIER, RoomType.CARREFOUR, RoomType.SALLE);
     private static final Map<RoomType, Integer> MAX_PER_RUN = Map.of(RoomType.GUEULE, 1, RoomType.COEUR, 1, RoomType.CUVE, 1, RoomType.ESTOMAC, 1);
@@ -99,6 +102,8 @@ final class DungeonGenerator {
         if (!has(RoomType.GUEULE)) return null;
         Random master = new Random(seed);
         Range main = Range.of(rule.mainPath, 8), branches = Range.of(rule.branches, 2), length = Range.of(rule.branchLength, 2);
+        Layout withoutCuve = null;
+        int cuveTries = 0;
         for (int attempt = 0; attempt < Math.max(1, attempts); attempt++) {
             Random r = new Random(master.nextLong());
             Run run = new Run(r, Math.max(0, Math.min(1, loopChance)));
@@ -108,15 +113,30 @@ final class DungeonGenerator {
             int mainLength = Math.max(2, main.pick(r));
             if (!run.mainPath(mainLength)) continue;
             int wanted = branches.pick(r), made = 0;
+            // Branches end on the Cuve until it is placed, then on the Estomac.
             for (int b = 0; b < wanted; b++) {
-                RoomType end = b == 0 && has(RoomType.CUVE) ? RoomType.CUVE : b == 1 && has(RoomType.ESTOMAC) ? RoomType.ESTOMAC : null;
-                if (run.branch(Math.max(1, length.pick(r)), end)) made++;
+                if (run.branch(Math.max(1, length.pick(r)), wantedEnd(run))) made++;
+            }
+            // Every dungeon has its Cuve (design §1): extra branches until it fits.
+            // Straight onto a free door first, then behind one or two rooms (no fallback room: at worst a stub, walled up).
+            for (int extra = 0; extra < CUVE_EXTRA_BRANCHES && has(RoomType.CUVE) && !run.placed(RoomType.CUVE); extra++) {
+                if (run.branch(extra == 0 ? 1 : 2 + extra % 2, RoomType.CUVE, true) && run.placed(RoomType.CUVE)) made++;
             }
             run.bridge();
             int[] closing = run.close();
-            return new Layout(seed, attempt, List.copyOf(run.rooms), Map.copyOf(run.fills), mainLength, made,
+            Layout layout = new Layout(seed, attempt, List.copyOf(run.rooms), Map.copyOf(run.fills), mainLength, made,
                     run.loops + closing[0], closing[1], closing[2]);
+            if (!has(RoomType.CUVE) || run.placed(RoomType.CUVE)) return layout;
+            // No room left for it here: another attempt, a few times, else this layout without a Cuve.
+            if (withoutCuve == null) withoutCuve = layout;
+            if (++cuveTries >= CUVE_ATTEMPTS) break;
         }
+        return withoutCuve;
+    }
+
+    private RoomType wantedEnd(Run run) {
+        if (has(RoomType.CUVE) && !run.placed(RoomType.CUVE)) return RoomType.CUVE;
+        if (has(RoomType.ESTOMAC) && !run.placed(RoomType.ESTOMAC)) return RoomType.ESTOMAC;
         return null;
     }
 
@@ -133,6 +153,10 @@ final class DungeonGenerator {
         Run(Random r, double loopChance) {
             this.r = r;
             this.loopChance = loopChance;
+        }
+
+        boolean placed(RoomType type) {
+            return perType.getOrDefault(type, 0) > 0;
         }
 
         void add(Placed p) {
@@ -154,6 +178,11 @@ final class DungeonGenerator {
         }
 
         boolean branch(int length, RoomType end) {
+            return branch(length, end, false);
+        }
+
+        /** @param strict the last room is {@code end} or nothing (no ordinary room in its place) */
+        boolean branch(int length, RoomType end, boolean strict) {
             List<Placed> starts = new ArrayList<>(rooms.stream()
                     .filter(p -> p.role != Role.WALL && p.template.type() != RoomType.COEUR).toList());
             shuffle(starts);
@@ -164,7 +193,7 @@ final class DungeonGenerator {
                 List<RoomType> types = last ? (end != null ? List.of(end) : List.of(RoomType.SALLE)) : pathTypes(current);
                 List<Placed> from = current == null ? starts : List.of(current);
                 Placed next = attach(from, types, Role.BRANCH);
-                if (next == null && last) next = attach(from, PATH_TYPES, Role.BRANCH);
+                if (next == null && last && !strict) next = attach(from, PATH_TYPES, Role.BRANCH);
                 if (next == null) return current != null;
                 current = next;
             }
