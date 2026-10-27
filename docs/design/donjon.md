@@ -37,7 +37,7 @@ Le générateur suit l'anatomie du lore. Chaque salle construite porte un **type
 | `CARREFOUR` | Une salle à 3 sorties ou plus, qui crée les embranchements | Quelques-uns |
 | `SALLE` | Une salle de combat ou de découverte (chrysalides, coffre) | Plusieurs |
 | `CUVE` | La Cuve à Ichon : des slimes y naissent sans arrêt | 1 par run (garantie si le donjon en a une), toujours sur une branche latérale |
-| `ESTOMAC` | Un cul-de-sac piégé (fosses, gaz), sans butin | 0 ou 1, en cul-de-sac |
+| `ESTOMAC` | Un cul-de-sac piégé (fosses, gaz), avec des cadavres à fouiller — voir `estomac.md` | 0 ou 1, en cul-de-sac |
 | `COEUR` | La salle du Gardien et du meilleur butin | 1, au bout du chemin principal |
 | `MUR` | Pas une salle : un **bouchon construit** (éboulis, racines, paroi de chair) posé devant une porte inutilisée | Autant que de portes libres |
 
