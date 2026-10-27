@@ -28,7 +28,7 @@ public enum WaterMovement {
         return archetype != null && archetype.water() == FLOTTE && inWater(entity);
     }
 
-    static boolean inWater(Entity entity) {
+    public static boolean inWater(Entity entity) {
         Instance instance = entity.getInstance();
         if (instance == null) return false;
         Pos p = entity.getPosition();

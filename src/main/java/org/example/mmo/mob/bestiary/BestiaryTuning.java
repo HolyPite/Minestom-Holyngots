@@ -19,6 +19,9 @@ import java.util.Map;
         Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.""")
 public final class BestiaryTuning {
 
+    @Comment("=== COMMUN : ce qui vaut pour tous les monstres ===")
+    @ConfigFile("commun")
+    public Common common = new Common();
     @Comment("=== GRÉGANE : la meute qui agrippe ===")
     @ConfigFile("gregane")
     public Gregane gregane = new Gregane();
@@ -59,6 +62,11 @@ public final class BestiaryTuning {
             if (garde > 0) map.put(StatType.MAX_STABILITY, garde);
             return map;
         }
+    }
+
+    public static final class Common {
+        @Comment("Vitesse d'un monstre qui marche ou nage dans l'eau, en % de sa vitesse au sol (40 = 40 %).")
+        public double waterSpeedPercent = 40;
     }
 
     public static final class Gregane {

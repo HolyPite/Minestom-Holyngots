@@ -13,6 +13,7 @@ import net.minestom.server.instance.Instance;
 import net.minestom.server.utils.position.PositionUtils;
 import org.example.mmo.mob.MobMetadataKeys;
 import org.example.mmo.mob.WaterMovement;
+import org.example.mmo.mob.bestiary.BestiaryTuning;
 
 /**
  * Ground node follower that adds boid-style separation against other mobs on top of the
@@ -49,6 +50,9 @@ public final class CrowdAwareGroundNodeFollower extends GroundNodeFollower {
         final double dxLook = lookAt.x() - position.x();
         final double dyLook = lookAt.y() - position.y();
         final double dzLook = lookAt.z() - position.z();
+
+        // Wading or swimming is slower than walking (bestiaire/commun.json5).
+        if (WaterMovement.inWater(entity)) speed *= BestiaryTuning.get().common.waterSpeedPercent / 100.0;
 
         final double distSquared = dx * dx + dy * dy + dz * dz;
         if (speed > distSquared) {
