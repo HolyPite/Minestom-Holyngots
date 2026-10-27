@@ -1,6 +1,6 @@
 # Les fioles et l'Ichon de la Cuve — fiche de design
 
-> **Statut : PROPOSITION** (2026-10-27), idée de HolyPite. Jalon 2 (le donjon), avec une porte ouverte sur l'alchimie (plus tard).
+> **Statut : VALIDÉ, codé** (2026-10-27, à tester en jeu), idée de HolyPite. Jalon 2 (le donjon), avec une porte ouverte sur l'alchimie (plus tard).
 > Lore : `Anatomie_Donjon.md` §3 (la Cuve), `Gestation_des_Monstres.md`, `Economie_Donjon.md` (le mucus polyvalent).
 
 ## Intention
@@ -38,13 +38,13 @@ Les capacités sont réglables, comme le reste.
 
 ## 2. Le bassin d'Ichon
 
-- **Où il est.** Par défaut, tout le liquide de la salle `CUVE`. Un panneau **`[bassin] ichon`** le délimite quand la Cuve est grande et n'a qu'un bassin à un endroit : c'est le liquide **relié** à ce panneau (proche, jusqu'à un rayon réglable). Un panneau = un bassin : plusieurs panneaux, plusieurs bassins, chacun son stock.
-- **Son liquide** est de l'eau (le client sait l'afficher et on peut la viser). Il est **teinté** par un biome `holyngots:cuve` à l'eau vert-jaune, posé sur la zone de la Cuve dans le run. Minestom accepte les biomes à couleur d'eau personnalisée. Le reste du donjon garde ses couleurs.
+- **Où il est.** Par défaut, toute l'eau de la salle `CUVE`. Un panneau **`[bassin] ichon`** le délimite quand la Cuve est grande et n'a qu'un bassin à un endroit : c'est le liquide **relié** à ce panneau (proche, jusqu'à un rayon réglable). Un panneau = un bassin : plusieurs panneaux, plusieurs bassins, chacun son stock.
+- **Son liquide** est de l'eau (le client sait l'afficher et on peut la viser). Il est **teinté** par un biome par liquide (`holyngots:bassin_<liquide>`, eau de la couleur du liquide), posé sur toute la salle dans le run. Le reste du donjon garde ses couleurs. Les biomes sont envoyés au client à la connexion : une nouvelle couleur ou un nouveau liquide demandent un redémarrage du serveur.
 - **Récolter.** Un clic droit, une fiole en main, en visant le liquide à moins de 4 blocs : un rayon part des yeux (le client n'envoie pas de clic sur un liquide). Ça fait un glouglou, des particules de slime, et la jauge du lore monte. Un indice « Récolter l'Ichon — Clic droit » s'affiche quand on vise le bassin avec une fiole. Sans fiole en main, l'indice dit « Il te faut une fiole ».
 - **Le stock est partagé par le groupe.** Le bassin a un nombre de doses commun à tous les joueurs du run. On se le partage, ou on se le dispute. Il est fixé à l'activation de la salle :
-  - `capacité × facteur de groupe`, avec les facteurs **1 joueur 100 %, 2 joueurs 150 %, 3 joueurs 200 %, 4 joueurs 250 %** (`groupe.json5 → difficulty.ichon`, comme `mobCount`) ;
-  - le bassin démarre à `remplissageInitial` de sa capacité, par exemple 60 %, pour laisser de la place à la Poche.
-- **On le voit baisser.** Le liquide a jusqu'à 3 couches. Chaque fois que le stock passe sous un palier (2/3, 1/3), la couche du dessus disparaît, avec un bruit de succion. À 0, la dernière couche devient une **croûte** (du slime ou de la terre durcie), et l'indice dit « Bassin à sec ». Remonter au-dessus d'un palier rend la couche.
+  - `capacité × facteur de groupe`, avec les facteurs **1 joueur 100 %, 2 joueurs 150 %, 3 joueurs 200 %, 4 joueurs 250 %** (`groupe.json5 → difficulty.basinCapacity`, comme `mobCount`) ;
+  - un bassin **nourri par une source** démarre à `startFillPercent` de sa capacité (60 %), pour laisser de la place à la Poche ; un bassin **sans source** est un stock fixe, plein au départ.
+- **On le voit baisser**, en `steps` paliers (3). Chaque fois que le stock passe sous un palier (2/3, 1/3), une part du liquide disparaît, avec un bruit de succion : la couche du dessus d'abord, puis du bord vers le centre (un bassin plat se rétrécit, un bassin profond baisse). À 0, le fond devient une **croûte** (`crust`, de la boue), et l'indice dit « à sec ». Remonter au-dessus d'un palier rend le liquide.
 
 ## 3. La Poche nourrit le bassin
 
@@ -61,21 +61,15 @@ Les trois façons de jouer : crever tout de suite (la salle est sûre, mais le s
 
 Elle remplace le magma cube : un **bloc affiché qui pulse** dans la fosse (`Pulse` du moteur de boss), de la chair et du slime, avec une **`HitBox`** invisible qu'on frappe. Ses points de vie passent par une entité invisible qui porte la barre de vie, comme les Nœuds de l'Ostiaire (`FleshNode`). Elle pulse plus vite à mesure qu'elle perd ses PV. À sa mort, le cube enfle puis éclate en mucus. Le reste (message, arrêt des Slimes) ne change pas.
 
-Les `[source]` gardent leur entité au choix dans `donjons/sources.json5`. Un nouveau mot `affichee` (ou un champ `display` de la source) choisit le rendu affiché. La même pièce servira aux **Chrysalides** plus tard.
+Chaque type de `[source]` choisit son rendu dans `donjons/sources.json5` : `look` `AFFICHEE` (le bloc `block`, de `displaySize` blocs) ou `ENTITE` (l'ancienne entité). La Poche d'Ichon est `AFFICHEE`. La même pièce servira aux **Chrysalides** plus tard.
 
-## 5. Réglages (`config/donjons/`)
+## 5. Réglages
 
-Un nouveau fichier **`bassins.json5`**, avec une entrée par liquide de bassin (`ichon` pour l'instant) :
-- `liquide` (id du contenu) ;
-- `capacite` (doses pour 1 joueur), `remplissageInitial` (%) ;
-- `rechargeSecondes`, `chanceSlime` (%), `jetFinal` ;
-- `couches` (1 à 3) ;
-- `rayon` (jusqu'où un panneau prend le liquide relié) ;
-- `couleurEau` du biome.
-
-Les liquides (nom, couleur de la fiole, lore) et les fioles (capacité) vont dans un nouveau dossier **`config/alchimie/`** : `liquides.json5` et `fioles.json5`. L'alchimie viendra s'y ranger.
-
-Le facteur de groupe va dans `groupe.json5 → difficulty.ichon` : `[1.0, 1.5, 2.0, 2.5]`.
+- **`config/alchimie/`** : `liquides.json5` (par id : `name`, `suffix` ajouté au nom de la fiole, `color`, `lore`) et `fioles.json5` (contenance en doses par id d'objet). L'alchimie viendra s'y ranger. Trois liquides de départ : `ichon`, `eau`, `vie`.
+- **`config/donjons/bassins.json5`**, une entrée par liquide de bassin (`ichon`) : `capacity` (doses pour 1 joueur), `startFillPercent`, `rechargeSeconds`, `disturbChance` (%) et `disturbMob`, `burstDoses`, `steps`, `crust`, `radius` (jusqu'où un panneau prend le liquide relié).
+- **`config/donjons/general.json5 → cuveLiquid`** : le liquide de l'eau d'une Cuve sans panneau `[bassin]` (`ichon`).
+- **`config/donjons/sources.json5`** : `look` `AFFICHEE` / `ENTITE`, `block` et `displaySize` pour l'affichée.
+- **`groupe.json5 → difficulty.basinCapacity`** : `[1.0, 1.5, 2.0, 2.5]`.
 
 ## 6. Plus tard (noté, pas codé)
 

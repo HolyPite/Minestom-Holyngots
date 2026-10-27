@@ -44,6 +44,13 @@
       1.6,
       2.2,
       2.8
+    ],
+    // Multiplicateur de la contenance d'un bassin (l'Ichon de la Cuve, partagé par le groupe), pour 1, 2, 3, 4 joueurs debout quand la salle s'éveille.
+    "basinCapacity": [
+      1.0,
+      1.5,
+      2.0,
+      2.5
     ]
   }
 }

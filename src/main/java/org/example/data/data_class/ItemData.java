@@ -8,6 +8,10 @@ public class ItemData {
     public int amount;
     /** Inventory slot, or -1 if unspecified (legacy data). */
     public int slot = -1;
+    /** What a vial holds (liquid id), null when empty or not a vial — {@code mmo/alchemy/Vials}. */
+    public String liquid;
+    /** Doses of {@link #liquid}. */
+    public int doses;
 
     public ItemData() {}
 

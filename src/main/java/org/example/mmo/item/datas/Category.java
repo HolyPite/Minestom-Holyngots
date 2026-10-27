@@ -10,5 +10,7 @@ public enum Category {
     QUEST,
     DEV,
     CURRENCY,
-    GEM
+    GEM,
+    /** Fioles et récipients : leur contenu (liquide, doses) est porté par l'objet (mmo/alchemy/Vials). */
+    CONTAINER
 }

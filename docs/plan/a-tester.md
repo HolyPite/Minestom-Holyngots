@@ -52,6 +52,18 @@
 - [ ] **À plusieurs** : sa cible suit la menace (celui qui casse la Garde le « tient ») ; plus de Nœuds ; la durée visée est de 3 à 5 min à 2.
 - [ ] **L'équilibrage** (PV 900, attaque 22, Garde 300, dégâts de chaque attaque) : tout est dans `gardiens/`.
 
+## Fioles et Ichon (`design/fioles-et-ichon.md`)
+- [ ] **Les fioles** (`/giveitem petite_fiole` … `grande_fiole_cristal`) : bouteille vide qui s'empile par 16, nom et lore (« Vide · contenance N doses » dans les coffres) ; remplie, une fiole de potion vert-jaune qu'on ne peut pas boire, nom « Petite fiole d'Ichon », lore `Ichon · 3/4 doses` + jauge, seule dans sa case.
+- [ ] **La fiole garde son contenu** à la déconnexion / reconnexion, et en passant d'un monde à l'autre (arène, donjon, monde de construction).
+- [ ] **La récolte dans la Cuve** : l'eau de la Cuve est vert-jaune ; l'indice « Récolter : Ichon (N doses) » fiole en main, « il te faut une fiole » sans ; clic droit = glouglou, particules, barre d'action `+N doses d'Ichon · bassin : X/Y` ; une pile de fioles vides en donne une pleine dans l'inventaire ; fiole pleine, fiole d'un autre liquide et inventaire plein refusés.
+- [ ] **Le bassin qui baisse** : un cran (du bord vers le centre) à chaque tiers, boue au fond à sec, « à sec » en le visant ; remonte quand la Poche le remplit.
+- [ ] **La Poche nourrit le bassin** : démarre à 60 %, +1 dose toutes les 20 s tant qu'elle vit, un Slime surgit parfois en récoltant (« Le bassin s'agite ! »), +6 doses d'un coup quand elle éclate, plus rien après la victoire.
+- [ ] **La Poche affichée** : un bloc de slime qui pulse sur son panneau, de plus en plus vite quand on la frappe ; barre de vie au-dessus ; on la touche à l'épée (et à l'arc ?) ; elle éclate en mucus, les Slimes s'arrêtent ; elle disparaît proprement à la victoire et à la fermeture du run.
+- [ ] **Les fioles dans les coffres** : petites fioles dans le remplissage, une fiole (rareté au tirage) dans 25 % des coffres de salle.
+- [ ] **À plusieurs** : le bassin partagé (150 % à deux), deux joueurs qui récoltent en même temps.
+- [ ] **Le donjon d'essai** : la `cuve` a un bassin 3×3 (régénérer `worlds/donjon_test` avec `TestWorldGenerator`, serveur arrêté).
+- [ ] **Équilibrage** : contenance (20 doses), recharge, chance de Slime, jet final (`donjons/bassins.json5`), contenance des fioles (`alchimie/fioles.json5`).
+
 ## Donjon (`design/donjon.md`)
 - [x] **Les coffres fouillés** (`butin.md` §9 bis) : un vrai coffre s'ouvre, le butin mêlé au remplissage (os rongé, chitine, flèches…) ; son et particules selon la meilleure rareté ; les pièces prises sont encaissées tout de suite (aussi en glissant, en Maj+clic, en fermant avec une pile sous le curseur).
 - [x] **Les trois états** : « Fouiller » → « Déjà fouillé — reprendre » → « Vide » ; le couvercle reste ouvert pour toi seulement, aussi après t'être éloigné et revenu ; à deux, chacun a son propre coffre. *(vérifié seul le 2026-10-26 ; « chacun son coffre » reste à voir à deux)*

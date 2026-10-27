@@ -5,11 +5,17 @@
   "poche_ichon": {
     // Nom affiché au-dessus.
     "name": "Poche d'Ichon",
-    // Entité Minecraft qui la représente (minecraft:slime, minecraft:magma_cube…).
+    // Son apparence : AFFICHEE (un bloc affiché qui pulse, qu'on frappe) ou ENTITE (l'entité ci-dessous).
+    "look": "AFFICHEE",
+    // AFFICHEE : le bloc affiché (minecraft:slime_block, minecraft:nether_wart_block…).
+    "block": "minecraft:slime_block",
+    // AFFICHEE : la taille du cube, en blocs.
+    "displaySize": 1.6,
+    // ENTITE : l'entité Minecraft qui la représente (minecraft:slime, minecraft:magma_cube…).
     "entity": "minecraft:slime",
     // Points de vie.
     "health": 60.0,
-    // Taille, pour un slime ou un cube de magma (1 = petit, 4 = gros).
+    // ENTITE : la taille, pour un slime ou un cube de magma (1 = petit, 4 = gros).
     "size": 4,
     // Message à tous les joueurs du run quand elle est détruite.
     "destroyedMessage": "La Poche d'Ichon éclate : la Cuve se tait."

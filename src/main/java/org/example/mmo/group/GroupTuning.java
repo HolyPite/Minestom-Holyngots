@@ -26,6 +26,8 @@ public final class GroupTuning {
         public List<Double> mobHealth = new ArrayList<>(List.of(1.0, 1.25, 1.5, 1.75));
         @Comment("Multiplicateur des PV du Gardien, pour 1, 2, 3, 4 joueurs.")
         public List<Double> guardianHealth = new ArrayList<>(List.of(1.0, 1.6, 2.2, 2.8));
+        @Comment("Multiplicateur de la contenance d'un bassin (l'Ichon de la Cuve, partagé par le groupe), pour 1, 2, 3, 4 joueurs debout quand la salle s'éveille.")
+        public List<Double> basinCapacity = new ArrayList<>(List.of(1.0, 1.5, 2.0, 2.5));
 
         public Difficulty() {}
 

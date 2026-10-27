@@ -1,0 +1,25 @@
+// Les bassins où l'on remplit ses fioles, par liquide (« [bassin] ichon », ou tout le liquide d'une Cuve sans panneau).
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "ichon": {
+    // Doses du bassin pour 1 joueur (× groupe.json5 → difficulty.basinCapacity, selon les joueurs debout quand la salle s'éveille).
+    "capacity": 20,
+    // Remplissage au départ, en % de la contenance (le reste, la source le remplit).
+    "startFillPercent": 60.0,
+    // Tant que sa source vit : secondes pour gagner 1 dose (0 = jamais).
+    "rechargeSeconds": 20,
+    // Tant que sa source vit : chance (%) par dose récoltée de faire surgir un monstre du liquide.
+    "disturbChance": 5.0,
+    // Le monstre qui surgit quand on dérange le bassin.
+    "disturbMob": "slime_ichon",
+    // Doses versées d'un coup quand la source est crevée (sans dépasser la contenance).
+    "burstDoses": 6,
+    // Paliers visibles : le liquide baisse d'un cran à chaque palier franchi (1 = il ne disparaît qu'à sec).
+    "steps": 3,
+    // Bloc qui remplace le liquide disparu au fond du bassin (au-dessus d'un autre liquide, c'est de l'air).
+    "crust": "minecraft:mud",
+    // Un panneau [bassin] prend le liquide relié à lui jusqu'à cette distance (en blocs).
+    "radius": 8.0
+  }
+}

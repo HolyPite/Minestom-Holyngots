@@ -8,6 +8,8 @@
   "groupWipe": "ECHEC",
   // Un joueur qui tombe plus bas que ce nombre de blocs sous la salle la plus basse du run est ramené à la Gueule (porte ouverte sur le vide).
   "voidFallDepth": 24,
+  // Le liquide du bassin d'une Cuve qui n'a pas de panneau [bassin] (vide = aucun bassin).
+  "cuveLiquid": "ichon",
   // Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.
   "generationAttempts": 300
 }

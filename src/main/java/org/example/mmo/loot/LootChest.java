@@ -3,6 +3,7 @@ package org.example.mmo.loot;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.minestom.server.item.ItemStack;
+import org.example.mmo.alchemy.Vials;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.Rarity;
@@ -131,7 +132,7 @@ public final class LootChest {
         }
         List<ItemStack> out = new ArrayList<>();
         int max = Math.max(1, item.maxStack);
-        for (int left = n; left > 0; left -= max) out.add(item.toItemStack().withAmount(Math.min(max, left)));
+        for (int left = n; left > 0; left -= max) out.add(Vials.render(item, null, 0, Math.min(max, left)));
         return out;
     }
 
@@ -152,7 +153,7 @@ public final class LootChest {
                 if (item == null) {
                     LOG.warn("Loot chest filler: unknown item '{}'", f.id);
                 } else {
-                    out.add(item.toItemStack().withAmount(Math.max(1, Math.min(item.maxStack, pick(f.amount, 1)))));
+                    out.add(Vials.render(item, null, 0, Math.max(1, Math.min(item.maxStack, pick(f.amount, 1)))));
                 }
                 break;
             }

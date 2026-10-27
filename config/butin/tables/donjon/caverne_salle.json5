@@ -69,6 +69,14 @@
       "type": "CERCLE",
       "chance": 10.0,
       "count": 1
+    },
+    {
+      "type": "OBJET",
+      "chance": 25.0,
+      "count": 1,
+      "itemCategories": [
+        "CONTAINER"
+      ]
     }
   ],
 
@@ -121,6 +129,11 @@
       {
         "id": "wolf_fang",
         "weight": 1.0,
+        "amount": "1-2"
+      },
+      {
+        "id": "petite_fiole",
+        "weight": 2.0,
         "amount": "1-2"
       }
     ]

@@ -21,6 +21,7 @@ import org.example.mmo.mob.boss.GardienTuning;
 import org.example.mmo.arena.ArenaTuning;
 import org.example.mmo.loot.LootTuning;
 import org.example.mmo.dungeon.DungeonTuning;
+import org.example.mmo.alchemy.AlchemyTuning;
 import org.example.mmo.group.GroupTuning;
 import org.example.mmo.player.data.PlayerDataUtils;
 import org.example.data.data_class.PlayerData;
@@ -55,6 +56,7 @@ public class Main {
         LootTuning.init();
         DungeonTuning.init();
         GroupTuning.init();
+        AlchemyTuning.init();
         GardienTuning.init();
 
         // Bootstrap the world instances and game systems

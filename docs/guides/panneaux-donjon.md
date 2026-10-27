@@ -61,16 +61,34 @@ La source doit être **dans la même salle** (sinon `verifier` prévient). Plusi
 
 | Panneau | Ce qui se passe |
 |---|---|
-| `[source]`<br>`poche_ichon`<br>`nom cuve1` | Une Poche d'Ichon (gros slime immobile, 60 PV) nommée « cuve1 » |
+| `[source]`<br>`poche_ichon`<br>`nom cuve1` | Une Poche d'Ichon (un bloc de slime affiché qui pulse, 60 PV) nommée « cuve1 » |
 | `[source]`<br>`poche_ichon` | Pareil ; son nom est alors `poche_ichon` (`source poche_ichon` côté `[mob]`) |
 
 - À sa mort : éclaboussure de mucus, bruit, message au groupe (« La Poche d'Ichon éclate : la Cuve se tait. »), et tous les `[mob] … source <nom>` s'arrêtent.
-- **De nouveaux types** se créent dans `donjons/sources.json5`, sans code : nom affiché, entité (`minecraft:slime`, `minecraft:magma_cube`…), points de vie, taille, message. Par exemple une `chrysalide` en cube de magma de 40 PV, ou un `nid` plus solide.
+- Elle **pulse** sur le panneau, de plus en plus vite à mesure qu'elle perd ses PV. On frappe le bloc (une hitbox invisible).
+- Si la salle a un bassin, la Poche le **nourrit** tant qu'elle vit (voir `[bassin]`), et y verse un dernier jet en éclatant.
+- **De nouveaux types** se créent dans `donjons/sources.json5`, sans code : nom affiché, apparence `AFFICHEE` (un bloc qui pulse : `block`, `displaySize`) ou `ENTITE` (`entity` : `minecraft:slime`, `minecraft:magma_cube`… et `size`), points de vie, message. Par exemple une `chrysalide` en bloc de miel de 40 PV, ou un `nid` plus solide.
 
 **Idées** :
 - la Cuve classique : une Poche au fond du bassin, un `[mob] slime_ichon … source` de chaque côté, et le joueur doit traverser l'essaim ;
 - deux sources dans la même salle, chacune avec son propre essaim (`nom gauche`, `nom droite`) ;
 - une salle de nids : une source par alcôve, avec un `[mob] rampant 1 repete 8s max 3 source nidN` à côté de chacune.
+
+---
+
+## `[bassin]` — un liquide où remplir ses fioles
+
+| Panneau | Ce qui se passe |
+|---|---|
+| *(aucun panneau, dans une `CUVE`)* | Toute l'eau de la Cuve est un bassin d'Ichon (`donjons/general.json5 → cuveLiquid`) |
+| `[bassin]`<br>`ichon` | L'eau **reliée** au panneau (à 2 blocs du panneau pour commencer, puis tout ce qui touche, jusqu'à `radius` = 8 blocs) est un bassin d'Ichon. Utile dans une grande Cuve qui n'a qu'un bassin à un endroit, ou dans une autre salle |
+| `[bassin]`<br>`ichon source cuve1` | Pareil, nourri par la source « cuve1 » (sans `source`, la source de la salle s'il y en a une) |
+
+- **Le liquide est de l'eau** posée en construisant. Dans le run, elle prend la couleur du liquide (vert-jaune pour l'Ichon). Un panneau = un bassin, chacun son stock.
+- **Le stock est partagé par le groupe** : `capacity` doses (`donjons/bassins.json5`) × le facteur de groupe (`groupe.json5 → difficulty.basinCapacity` : 100 / 150 / 200 / 250 %).
+- **Avec une source**, il démarre à `startFillPercent` %, gagne 1 dose toutes les `rechargeSeconds` tant qu'elle vit (une récolte peut alors réveiller un Slime, `disturbChance`), et reçoit `burstDoses` quand elle éclate. **Sans source**, c'est un stock fixe, plein au départ.
+- **Il baisse en `steps` paliers** : la couche du dessus d'abord, puis du bord vers le centre. À sec, le fond devient de la boue (`crust`).
+- Un bassin de 2 ou 3 blocs de profondeur se voit mieux baisser qu'un bassin plat.
 
 ---
 
@@ -136,12 +154,12 @@ Les monstres du donjon ne déclenchent jamais les pièges et ne craignent pas le
   (au fond du         (à gauche du        (à droite)          (derrière la Poche :
    bassin)             bassin)                                  on doit la crever pour y aller)
 ```
+Pas besoin de `[bassin]` ici : toute l'eau de la Cuve est le bassin d'Ichon, nourri par la Poche.
 
 ## Ce qui pourrait venir ensuite
 Des idées pour élargir le système quand on en aura besoin, sans les coder maintenant :
 - `[mob] … total 20` : un nombre total d'apparitions, puis plus rien ;
 - `[mob] … phase 2` : des renforts qui n'arrivent qu'à une phase du Gardien ;
-- `[source] … drop ichon 3` : ce qu'on récolte en la crevant (quand l'objet Ichon existera) ;
 - `[spawn]` : le point d'arrivée exact dans la Gueule (aujourd'hui, la case libre la plus proche du centre) ;
 - `[sortie]` : où apparaît la sortie après la victoire ;
 - `[zone] nom` : une zone d'apparition nommée, pour les salles en L qu'un rayon couvre mal.

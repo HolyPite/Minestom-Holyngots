@@ -1,0 +1,10 @@
+// Contenance de chaque fiole, en doses, par identifiant d'objet.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "petite_fiole": 1,
+  "grande_fiole": 2,
+  "fiole_alchimiste": 4,
+  "petite_fiole_cristal": 6,
+  "grande_fiole_cristal": 10
+}

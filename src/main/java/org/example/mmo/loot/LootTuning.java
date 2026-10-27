@@ -195,6 +195,7 @@ public final class LootTuning {
         chest.draws.add(Draw.item(60, List.of(Category.MATERIAL, Category.AMMO), List.of()));
         chest.draws.add(Draw.item(15, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
         chest.draws.add(Draw.circle(10));
+        chest.draws.add(Draw.item(25, List.of(Category.CONTAINER), List.of()));
         // The Cœur, rolled by each player when the Guardian falls (tier = run size): richer, a Circle guaranteed.
         LootTable heart = new LootTable();
         heart.rarityChances = new java.util.EnumMap<>(Map.of(Rarity.MYTHIC, 0.05, Rarity.LEGENDARY, 0.5, Rarity.EPIC, 3.0,
@@ -224,6 +225,7 @@ public final class LootTuning {
         f.items.add(new FillerItem("steel_arrow_bundle", 2, "2-6"));
         f.items.add(new FillerItem("mystic_essence", 1, "1-3"));
         f.items.add(new FillerItem("wolf_fang", 1, "1-2"));
+        f.items.add(new FillerItem("petite_fiole", 2, "1-2"));
         return f;
     }
 

@@ -52,6 +52,7 @@ final class DungeonMarkers {
 
     static final Tag<String> SOURCE = Tag.String("holyngots:dungeon_source");
     static final Tag<Boolean> GUARDIAN = Tag.Boolean("holyngots:dungeon_guardian");
+    private static final Tag<String> SOURCE_KIND = Tag.String("holyngots:dungeon_source_kind");
     private static final Key GROUP_HEALTH = Key.key("holyngots", "group_health");
 
     private static final Sound SOURCE_BURST = Sound.sound(Key.key("block.slime_block.break"), Sound.Source.HOSTILE, 1.2f, 0.6f);
@@ -68,10 +69,11 @@ final class DungeonMarkers {
             String name = e.getEntity().getTag(SOURCE);
             DungeonRun run = name == null ? null : DungeonService.runAt(e.getEntity().getInstance());
             if (run == null || !run.destroyedSources.add(name)) return;
+            DungeonBasins.sourceDestroyed(run, name);
             Pos p = e.getEntity().getPosition();
             run.instance.playSound(SOURCE_BURST, p.x(), p.y(), p.z());
             run.instance.sendGroupedPacket(new ParticlePacket(Particle.ITEM_SLIME, p.x(), p.y() + 0.5, p.z(), 1.2f, 0.8f, 1.2f, 0.2f, 80));
-            String kind = e.getEntity().getTag(Tag.String("holyngots:dungeon_source_kind"));
+            String kind = e.getEntity().getTag(SOURCE_KIND);
             SourceKind k = DungeonTuning.get().source(kind);
             String message = k != null && k.destroyedMessage != null ? k.destroyedMessage : "La source est détruite.";
             run.instance.getPlayers().forEach(pl -> pl.sendMessage(Component.text(message, NamedTextColor.GREEN)));
@@ -119,6 +121,7 @@ final class DungeonMarkers {
         for (DungeonRun.PlacedMarker m : room.markers) {
             if (m.spec() instanceof MarkerSpec.Source s) spawnSource(run, s, m.pos());
         }
+        DungeonBasins.activate(run, room, players);
         // In the Guardian's room the traps wait for its last phase (design gardien §5): learn the room first.
         boolean guarded = room.markers.stream().anyMatch(m -> m.spec() instanceof MarkerSpec.Guardian);
         List<DungeonRun.PlacedMarker> traps = new ArrayList<>();
@@ -201,9 +204,18 @@ final class DungeonMarkers {
         return whole + (ThreadLocalRandom.current().nextDouble() < v - whole ? 1 : 0);
     }
 
+    /** A monster woken out of a basin (no group health bonus: it is a nuisance, not a fight). */
+    static LivingEntity spawnFromBasin(DungeonRun run, String id, Vec at) {
+        return spawnMob(run, id, at, 0, 1);
+    }
+
     private static void spawnSource(DungeonRun run, MarkerSpec.Source spec, Vec at) {
         SourceKind kind = DungeonTuning.get().source(spec.kind());
         if (kind == null) return;
+        if (kind.look != DungeonTuning.SourceLook.ENTITE) {
+            DisplayedSource.spawn(run, spec, kind, SOURCE_KIND, at);
+            return;
+        }
         EntityType type = EntityType.fromKey(kind.entity == null ? "minecraft:slime" : kind.entity.trim());
         EntityCreature source = new EntityCreature(type != null ? type : EntityType.SLIME);
         if (source.getEntityMeta() instanceof SlimeMeta slime) slime.setSize(Math.max(1, kind.size));
@@ -215,7 +227,7 @@ final class DungeonMarkers {
         source.setCustomName(Component.text(kind.name, NamedTextColor.LIGHT_PURPLE));
         source.setCustomNameVisible(true);
         source.setTag(SOURCE, spec.name());
-        source.setTag(Tag.String("holyngots:dungeon_source_kind"), spec.kind());
+        source.setTag(SOURCE_KIND, spec.kind());
         source.setInstance(run.instance, new Pos(at.x() + 0.5, at.y(), at.z() + 0.5));
         run.spawned.add(source);
     }
@@ -264,6 +276,9 @@ final class DungeonMarkers {
             for (String w : m.warnings()) out.add(where + " : " + w);
             if (m.spec() instanceof MarkerSpec.Mob mob && mob.source() != null && !sources.contains(mob.source())) {
                 out.add(where + " : la source « " + mob.source() + " » n'est pas dans cette salle");
+            }
+            if (m.spec() instanceof MarkerSpec.Basin b && b.source() != null && !sources.contains(b.source())) {
+                out.add(where + " : la source « " + b.source() + " » n'est pas dans cette salle");
             }
         }
         return out;

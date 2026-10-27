@@ -27,6 +27,7 @@ import org.example.data.data_class.PlayerData;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.ItemUtils;
+import org.example.mmo.alchemy.Vials;
 import org.example.utils.ToastManager;
 
 import java.util.HashMap;
@@ -213,13 +214,17 @@ public class PlayerDataService {
     private ItemData stackToItemData(ItemStack stack, int slot) {
         String gameItemId = ItemUtils.getId(stack);
         String identifier = gameItemId != null ? gameItemId : stack.material().name();
-        return new ItemData(identifier, stack.amount(), slot);
+        ItemData data = new ItemData(identifier, stack.amount(), slot);
+        data.liquid = Vials.liquid(stack);
+        data.doses = data.liquid == null ? 0 : Vials.doses(stack);
+        return data;
     }
 
     private ItemStack dataToItem(ItemData data) {
         GameItem gameItem = ItemRegistry.byId(data.itemId);
         if (gameItem != null) {
-            return gameItem.toItemStack().withAmount(data.amount);
+            return Vials.isVial(gameItem) ? Vials.render(gameItem, data.liquid, data.doses, data.amount)
+                    : gameItem.toItemStack().withAmount(data.amount);
         }
         Material material = resolveMaterial(data.itemId);
         return material != null ? ItemStack.of(material, data.amount) : ItemStack.AIR;

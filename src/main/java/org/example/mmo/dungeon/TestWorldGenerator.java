@@ -96,6 +96,15 @@ public final class TestWorldGenerator {
                 }
             }
         }
+        if (s.type() == RoomType.CUVE) {
+            // A 3×3 basin of water in a concrete rim, on the floor: the Ichon to fill vials from.
+            for (int z = 4; z <= 8; z++) {
+                for (int x = 3; x <= 7; x++) {
+                    boolean inner = x >= 4 && x <= 6 && z >= 5 && z <= 7;
+                    world.set(ox + x, oy + 1, oz + z, inner ? Block.WATER : concrete);
+                }
+            }
+        }
         if (s.type() == RoomType.ESCALIER) {
             // A scaffolding column beside the holes: climb it to go back up.
             for (int y = 1; y < s.sy(); y++) world.set(ox + s.sx() / 2 + 1, oy + y, oz + s.sz() / 2, Block.SCAFFOLDING);

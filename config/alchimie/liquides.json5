@@ -1,0 +1,27 @@
+// Les liquides, par identifiant (celui d'un panneau « [bassin] <liquide> »).
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "ichon": {
+    // Nom du liquide, dans le lore de la fiole (« Ichon · 3/4 doses »).
+    "name": "Ichon",
+    // Ce qu'on ajoute au nom de la fiole pleine : « Petite fiole » + « d'Ichon ».
+    "suffix": "d'Ichon",
+    // Couleur du liquide (hexadécimal) : dans la fiole, et l'eau d'un bassin de ce liquide (la couleur de l'eau ne change qu'au redémarrage du serveur).
+    "color": "#A8B820",
+    // Une ligne de description dans le lore de la fiole pleine.
+    "lore": "Le mucus brut des Cuves. Il sert à presque tout, dit-on à la Guilde."
+  },
+  "eau": {
+    "name": "Eau",
+    "suffix": "d'eau",
+    "color": "#6CB8F0",
+    "lore": "De l'eau claire, rare si profond sous terre."
+  },
+  "vie": {
+    "name": "Sang de vie",
+    "suffix": "de vie",
+    "color": "#7A1424",
+    "lore": "Épais et chaud. Les alchimistes en font des soins."
+  }
+}

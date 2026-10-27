@@ -118,19 +118,52 @@ public final class DungeonTuning {
     }
 
     /** A destructible source ({@code [source]} sign): an entity with hit points, still, that feeds repeated spawns. */
+    /** How a source is drawn: a real entity, or a displayed block that beats with a hitbox (design fioles-et-ichon §4). */
+    public enum SourceLook { AFFICHEE, ENTITE }
+
     public static final class SourceKind {
         @Comment("Nom affiché au-dessus.")
         public String name = "Poche d'Ichon";
-        @Comment("Entité Minecraft qui la représente (minecraft:slime, minecraft:magma_cube…).")
+        @Comment("Son apparence : AFFICHEE (un bloc affiché qui pulse, qu'on frappe) ou ENTITE (l'entité ci-dessous).")
+        public SourceLook look = SourceLook.AFFICHEE;
+        @Comment("AFFICHEE : le bloc affiché (minecraft:slime_block, minecraft:nether_wart_block…).")
+        public String block = "minecraft:slime_block";
+        @Comment("AFFICHEE : la taille du cube, en blocs.")
+        public double displaySize = 1.6;
+        @Comment("ENTITE : l'entité Minecraft qui la représente (minecraft:slime, minecraft:magma_cube…).")
         public String entity = "minecraft:slime";
         @Comment("Points de vie.")
         public double health = 60;
-        @Comment("Taille, pour un slime ou un cube de magma (1 = petit, 4 = gros).")
+        @Comment("ENTITE : la taille, pour un slime ou un cube de magma (1 = petit, 4 = gros).")
         public int size = 4;
         @Comment("Message à tous les joueurs du run quand elle est détruite.")
         public String destroyedMessage = "La Poche d'Ichon éclate : la Cuve se tait.";
 
         public SourceKind() {}
+    }
+
+    /** A basin of liquid players fill their vials from (design fioles-et-ichon §2–3), per liquid id. */
+    public static final class BasinKind {
+        @Comment("Doses du bassin pour 1 joueur (× groupe.json5 → difficulty.basinCapacity, selon les joueurs debout quand la salle s'éveille).")
+        public int capacity = 20;
+        @Comment("Remplissage au départ, en % de la contenance (le reste, la source le remplit).")
+        public double startFillPercent = 60;
+        @Comment("Tant que sa source vit : secondes pour gagner 1 dose (0 = jamais).")
+        public int rechargeSeconds = 20;
+        @Comment("Tant que sa source vit : chance (%) par dose récoltée de faire surgir un monstre du liquide.")
+        public double disturbChance = 5;
+        @Comment("Le monstre qui surgit quand on dérange le bassin.")
+        public String disturbMob = "slime_ichon";
+        @Comment("Doses versées d'un coup quand la source est crevée (sans dépasser la contenance).")
+        public int burstDoses = 6;
+        @Comment("Paliers visibles : le liquide baisse d'un cran à chaque palier franchi (1 = il ne disparaît qu'à sec).")
+        public int steps = 3;
+        @Comment("Bloc qui remplace le liquide disparu au fond du bassin (au-dessus d'un autre liquide, c'est de l'air).")
+        public String crust = "minecraft:mud";
+        @Comment("Un panneau [bassin] prend le liquide relié à lui jusqu'à cette distance (en blocs).")
+        public double radius = 8;
+
+        public BasinKind() {}
     }
 
     /** {@code "min-max"} or a single number; unreadable = {@code fallback}. */
@@ -245,6 +278,11 @@ public final class DungeonTuning {
     @Comment("Les types de source d'un panneau [source] (« [source] / poche_ichon / nom cuve1 »).")
     @ConfigFile("sources")
     public Map<String, SourceKind> sources = defaultSources();
+    @Comment("Les bassins où l'on remplit ses fioles, par liquide (« [bassin] ichon », ou tout le liquide d'une Cuve sans panneau).")
+    @ConfigFile("bassins")
+    public Map<String, BasinKind> basins = defaultBasins();
+    @Comment("Le liquide du bassin d'une Cuve qui n'a pas de panneau [bassin] (vide = aucun bassin).")
+    public String cuveLiquid = "ichon";
     @Comment("Essais du générateur avant d'abandonner (chaque essai repart d'une graine dérivée). S'il échoue, le run n'a que la Gueule.")
     public int generationAttempts = 300;
     @Comment("Un donjon : son nom, son monde de construction, ses salles. Le nom du fichier est son identifiant (celui de /donjon entrer <id>).")
@@ -255,6 +293,16 @@ public final class DungeonTuning {
         Map<String, SourceKind> map = new LinkedHashMap<>();
         map.put("poche_ichon", new SourceKind());
         return map;
+    }
+
+    private static Map<String, BasinKind> defaultBasins() {
+        Map<String, BasinKind> map = new LinkedHashMap<>();
+        map.put("ichon", new BasinKind());
+        return map;
+    }
+
+    BasinKind basin(String liquid) {
+        return basins == null || liquid == null ? null : basins.get(liquid);
     }
 
     SourceKind source(String kind) {

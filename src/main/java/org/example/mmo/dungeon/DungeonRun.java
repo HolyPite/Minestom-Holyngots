@@ -36,6 +36,8 @@ final class DungeonRun {
         final DungeonTuning.RoomType type;
         final DungeonTuning.Box box;
         final List<PlacedMarker> markers;
+        /** The liquid its water is tinted as (a basin room), or null. */
+        final String liquid;
         volatile boolean active;
 
         RunRoom(String name, DungeonTuning.RoomType type, DungeonTuning.Box box, List<PlacedMarker> markers) {
@@ -43,6 +45,7 @@ final class DungeonRun {
             this.type = type;
             this.box = box;
             this.markers = markers;
+            this.liquid = DungeonBasins.roomLiquid(type, markers);
         }
     }
 
@@ -96,6 +99,8 @@ final class DungeonRun {
     /** Last closing reminder sent (seconds left), so each is sent once. */
     volatile int lastReminder = Integer.MAX_VALUE;
     final List<DungeonTraps.Trap> traps = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final List<DungeonBasins.Basin> basins = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final List<DisplayedSource> displayedSources = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     DungeonRun(String dungeonId, String dungeonName, DungeonTuning.DungeonSize size, List<Placement> placements, Map<Vec, Block> fills,
                long seed, List<RunRoom> rooms) {
@@ -135,6 +140,20 @@ final class DungeonRun {
                         Block b = room.get(x - ox, y - oy, z - oz);
                         if (!b.air()) unit.modifier().setBlock(x, y, z, b);
                     }
+                }
+            }
+        }
+        // Basin rooms: their water takes the liquid's colour (one biome per liquid, cells of 4 blocks).
+        for (RunRoom room : rooms) {
+            var biome = DungeonBasins.biome(room.liquid);
+            if (biome == null) continue;
+            DungeonTuning.Box b = room.box;
+            int x0 = Math.max(start.blockX(), b.minX()), x1 = Math.min(end.blockX() - 1, b.maxX());
+            int y0 = Math.max(start.blockY(), b.minY()), y1 = Math.min(end.blockY() - 1, b.maxY());
+            int z0 = Math.max(start.blockZ(), b.minZ()), z1 = Math.min(end.blockZ() - 1, b.maxZ());
+            for (int y = y0; y <= y1; y++) {
+                for (int z = z0; z <= z1; z++) {
+                    for (int x = x0; x <= x1; x++) unit.modifier().setBiome(x, y, z, biome);
                 }
             }
         }
