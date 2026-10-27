@@ -1,6 +1,6 @@
 # L'Estomac — fiche de design
 
-> **Statut : VALIDÉ, codé** (2026-10-27, à tester en jeu), idée de HolyPite. Jalon 2 (le donjon).
+> **Statut : VALIDÉ, codé et testé en jeu** (2026-10-27 ; reste le multijoueur et l'équilibrage), idée de HolyPite. Jalon 2 (le donjon).
 > Lore : `Anatomie_Donjon.md` §4 (l'Estomac) et §5 (le Cœur), `Economie_Donjon.md` §3 (les « estomacs » d'un vieux donjon), `Collecteurs/Zone_d_Influence.md` (les Collecteurs régurgitent leur collecte dans les fosses digestives), `Symbiotes/Bulbe_Aigre.md`.
 > S'appuie sur `fioles-et-ichon.md` (fioles, bassins) et `donjon.md` §2–3 (générateur, panneaux).
 
