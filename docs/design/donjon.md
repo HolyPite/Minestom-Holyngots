@@ -160,7 +160,7 @@ On place des **panneaux** dans la salle pendant la construction. **La première 
 
 Côté jeu, c'est un vrai choix : **foncer** vers la poche sous la pression des Slimes, ou **éviter** la branche. La même mécanique sert aux **Chrysalides** du lore (des murs de cocons : en casser une libère un monstre incomplet mais agressif).
 
-Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]` en `repete` la cite avec `source cuve1`. La Poche est une entité immobile avec des points de vie (`donjons/sources.json5` : nom, entité, points de vie, taille, message). Crevée, elle éclate en mucus, un message prévient le groupe, et les apparitions liées s'arrêtent. *La récolte d'Ichon viendra avec l'objet Ichon.*
+Panneaux : `[source]` / `poche_ichon` / `nom cuve1` pose la source, et le `[mob]` en `repete` la cite avec `source cuve1`. La Poche est une entité immobile avec des points de vie (`donjons/sources.json5` : nom, entité, points de vie, taille, message). Crevée, elle éclate en mucus, un message prévient le groupe, et les apparitions liées s'arrêtent. *La récolte d'Ichon (fioles, bassin partagé que la Poche nourrit) : voir `design/fioles-et-ichon.md`.*
 
 *Idée notée (2026-10-26)* : la Poche deviendra un **bloc affiché qui pulse** dans la fosse, avec une hitbox invisible (entité `INTERACTION`) qu'on frappe, au lieu du magma cube. Elle réutilisera les pièces du moteur de boss (`design/gardien.md` §8, `Pulse` et `HitBox`).
 
