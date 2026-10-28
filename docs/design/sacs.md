@@ -1,6 +1,12 @@
 # Les sacs
 
-> **Statut : PROPOSITION** (2026-10-28), idée de HolyPite. Jalon 2 (le donjon).
+> **Statut : PROPOSITION, révision 2** (2026-10-28), idée de HolyPite. Jalon 2 (le donjon).
+>
+> **Révision 2 :**
+> - plus aucun bouton dans les fenêtres : la fouille rapide devient un geste, et le tri se fait tout seul à la fermeture ;
+> - les fioles de ceinture descendent en épique ;
+> - le mythique gagne la Digestion ;
+> - le sac s'ouvre avec accroupi + F, parce qu'accroupi + E n'est pas détectable (§2).
 
 ## Intention
 
@@ -40,6 +46,7 @@ Six sacs, un par rareté. La taille suit exactement les six coffres de Minecraft
   - un clic sur la case ouvre le sac ;
   - un clic avec Maj sur la case retire le sac.
 - **Ouvrir vite**, même en combat : **accroupi + F**. Le F seul reste l'esquive. Cette touche est une option, qu'on peut couper.
+  - *Pourquoi pas accroupi + E (inventaire) :* le client n'envoie rien au serveur quand on ouvre son propre inventaire. Le serveur ne peut donc pas le savoir, et on ne peut pas s'en servir comme touche.
 - **Seul le sac porté s'ouvre.** Un sac dans l'inventaire est un objet fermé, qu'on peut seulement mettre dans la case, jeter ou donner.
 - **Pas de duplication possible** : le sac porté n'est pas dans l'inventaire, donc on ne peut ni le jeter ni le déplacer pendant qu'il est ouvert.
 - **On peut l'ouvrir en combat.** Pendant ce temps, on ne se bat pas.
@@ -54,20 +61,31 @@ Ils se cumulent en montant : un sac épique a les pouvoirs des crans en dessous.
 |---|---|
 | Commun | — |
 | Peu commun | **Aimant** : les objets au sol à moins de **2 blocs** glissent vers toi |
-| Rare | Aimant à 3 blocs + **Rangement** : un objet ramassé dont une copie est déjà dans le sac va directement dans le sac |
-| Épique | Aimant à 4 blocs + **Fouille rapide** : un bouton « Tout prendre » dans les coffres et les cadavres fouillés, qui verse tout dans le sac (puis l'inventaire) |
-| Légendaire | Aimant à 5 blocs + **Fioles de ceinture** : accroupi + clic droit, sans fiole en main, boit une gorgée de la première potion de soin du sac |
-| Mythique | Aimant à 6 blocs + **Tri** : un bouton qui range le sac par catégorie puis par rareté |
+| Rare | Aimant à 3 blocs + **Rangement** : un objet ramassé dont une copie est déjà dans le sac va directement dans le sac, et **Tri** : le sac se range tout seul quand on le ferme (par catégorie, puis rareté, puis nom) |
+| Épique | Aimant à 4 blocs + **Fioles de ceinture** : accroupi + clic droit, sans fiole en main, boit une gorgée de la première potion de soin du sac |
+| Légendaire | Aimant à 5 blocs + **Fouille rapide** : accroupi + clic droit sur un coffre ou un cadavre fouillable prend tout sans ouvrir la fenêtre, d'abord dans le sac puis dans l'inventaire |
+| Mythique | Aimant à 6 blocs + **Digestion** : la camelote (objets USELESS) ramassée est digérée tout de suite et rapporte son prix de revente en pièces, sans prendre de place |
 
 **Comment ces pouvoirs marchent :**
 - **L'aimant** attire l'objet : il glisse vers toi en ~0,5 s au lieu d'être téléporté, et c'est le ramassage normal qui le prend. Les pièces sont attirées aussi, et elles vont toujours dans la bourse. Le délai de 2 s avant de ramasser un objet qu'on vient de jeter s'applique encore, donc un objet jeté à un pote ne revient pas vers soi.
 - **Le rangement** compare l'objet (même id, même contenu pour une fiole) avec les objets du sac, et complète d'abord les piles qui ne sont pas pleines. Si le sac est plein, l'objet va dans l'inventaire.
+- **Le tri** se fait à la fermeture du sac, pour qu'on n'ait jamais besoin d'un bouton. Le mythique (6×9) remplit les 54 cases de la fenêtre : il n'y aurait de toute façon pas eu de place pour un bouton.
 - **Les fioles de ceinture** reprennent la gorgée de la potion de soin : même délai de 6 s, même refus quand on a tous ses PV.
+- **La fouille rapide** se fait sans aucun bouton :
+  - c'est la même fouille qu'à la main (même tirage, une seule fois par joueur) ;
+  - ce qui ne rentre nulle part reste dans le coffre, qu'on peut rouvrir normalement ;
+  - un clic droit sans s'accroupir ouvre la fenêtre comme avant ;
+  - quand on regarde un coffre ou un cadavre, accroupi + clic droit fait la fouille rapide ; sinon, ce geste boit une fiole de ceinture.
+- **La digestion** demande un **prix de revente** pour chaque objet de camelote. C'est un nouveau champ, que les marchands ambulants utiliseront aussi. Les pièces vont dans la bourse, avec un « +12 PC » dans la barre d'action. C'est une vraie capacité de fin de jeu : on ne s'arrête plus jamais pour la camelote.
 
 *D'autres idées de pouvoirs, pour plus tard :*
-- les objets USELESS ramassés vont dans le sac sans prendre de case dans l'inventaire ;
 - le sac garde les flèches pour l'arc, qui tire dedans ;
 - une case réservée aux fioles.
+
+*Faisabilité des boutons :*
+- **Un coffre de donjon** est une fenêtre qu'on construit nous-mêmes. On pourrait lui ajouter une 4ᵉ rangée de boutons, mais elle grandirait pour tout le monde.
+- **Le sac mythique** n'a plus aucune case libre pour un bouton.
+- **Le geste et le tri à la fermeture** évitent les deux problèmes.
 
 ## 4. Les options
 
@@ -77,7 +95,10 @@ Elles s'ajoutent aux réglages du Journal (`SettingsGui`), à côté de l'esquiv
 |---|---|---|
 | Aimant | `ACTIF` / `COUPE` | actif |
 | Rangement auto | `ACTIF` / `COUPE` | actif |
+| Tri à la fermeture | `ACTIF` / `COUPE` | actif |
 | Fioles de ceinture | `ACTIF` / `COUPE` | actif |
+| Fouille rapide | `ACTIF` / `COUPE` | actif |
+| Digestion de la camelote | `ACTIF` / `COUPE` | actif |
 | Ouverture rapide (accroupi + F) | `ACTIF` / `COUPE` | actif |
 
 Une option dont le sac n'a pas encore le pouvoir s'affiche grisée, avec la mention « à partir d'un sac rare ».
@@ -111,5 +132,5 @@ Une option dont le sac n'a pas encore le pouvoir s'affiche grisée, avec la ment
 
 1. Les 6 sacs, la sauvegarde du contenu, la case Sac dans le Journal, l'ouverture, accroupi + F.
 2. L'aimant et le rangement, avec leurs options.
-3. La fouille rapide, les fioles de ceinture et le tri.
+3. Le tri, les fioles de ceinture, la fouille rapide et la digestion (avec le prix de revente de la camelote).
 4. Les sacs dans le butin, la Forge et le Sac-Vorbace.
