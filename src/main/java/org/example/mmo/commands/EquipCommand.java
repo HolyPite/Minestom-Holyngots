@@ -53,7 +53,9 @@ public final class EquipCommand extends Command {
             if (item == null) continue;
             ItemStack worn = player.getEquipment(piece.slot);
             player.setEquipment(piece.slot, item.toItemStack());
-            if (!worn.isAir() && !player.getInventory().addItemStack(worn)) player.sendMessage(Component.text("Inventaire plein : ton ancienne pièce d'armure est perdue.", NamedTextColor.YELLOW));
+            if (worn.isAir() || player.getInventory().addItemStack(worn)) continue;
+            String ref = org.example.mmo.alchemy.ItemRefs.of(worn);
+            if (ref != null) PendingItemService.give(player, ref);
         }
         for (WeaponFamily family : WeaponFamily.values()) {
             PendingItemService.give(player, family.steps.get(step).id());
