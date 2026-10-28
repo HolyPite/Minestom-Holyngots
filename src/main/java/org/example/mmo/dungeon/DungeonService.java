@@ -12,7 +12,7 @@ import net.minestom.server.entity.GameMode;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
-import net.minestom.server.event.item.ItemDropEvent;
+import net.minestom.server.event.player.PlayerBlockBreakEvent;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.instance.ChunkLoader;
 import net.minestom.server.instance.Instance;
@@ -69,11 +69,11 @@ public final class DungeonService {
 
     public static void init(EventNode<Event> gameNode, InstanceRegistry instances) {
         registry = instances;
-        // Anything left on the floor is gone when the run closes.
-        gameNode.addListener(ItemDropEvent.class, e -> {
-            if (!runs.containsKey(e.getPlayer().getInstance())) return;
+        // Items may be thrown (to drop junk, to hand gear to a mate); what is left on the floor is gone when the run closes.
+        // The rock is the dungeon's: only creative may break it.
+        gameNode.addListener(PlayerBlockBreakEvent.class, e -> {
+            if (!runs.containsKey(e.getInstance()) || e.getPlayer().getGameMode() == GameMode.CREATIVE) return;
             e.setCancelled(true);
-            e.getPlayer().sendActionBar(Component.text("Impossible de jeter un objet dans le donjon", NamedTextColor.GRAY));
         });
         PlayerDeathService.addDeathListener(DungeonService::onDeath);
         PlayerDeathService.addRespawnOverride(p -> {

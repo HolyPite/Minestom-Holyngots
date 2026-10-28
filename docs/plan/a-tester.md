@@ -89,6 +89,7 @@
 - [ ] **Équilibrage** : tables `cadavre_*` (`/butin simuler donjon cadavre_marchand 3`), chances de catégorie, 5 doses d'acide par fosse, dégâts (5/s), fréquence du gaz (40 s).
 
 ## Donjon (`design/donjon.md`)
+- [ ] **Blocs et objets dans un run** : impossible de casser un bloc en survie (le bloc revient tout de suite), possible en créatif ; jeter un objet (Q) marche, un pote peut le ramasser ; une fiole pleine jetée garde son contenu.
 - [x] **Les coffres fouillés** (`butin.md` §9 bis) : un vrai coffre s'ouvre, le butin mêlé au remplissage (os rongé, chitine, flèches…) ; son et particules selon la meilleure rareté ; les pièces prises sont encaissées tout de suite (aussi en glissant, en Maj+clic, en fermant avec une pile sous le curseur).
 - [x] **Les trois états** : « Fouiller » → « Déjà fouillé — reprendre » → « Vide » ; le couvercle reste ouvert pour toi seulement, aussi après t'être éloigné et revenu ; à deux, chacun a son propre coffre. *(vérifié seul le 2026-10-26 ; « chacun son coffre » reste à voir à deux)*
 - [x] **La victoire au calme** : à la mort du Gardien, tous les monstres restants s'effondrent et les pièges se taisent avant la roulette du Cœur.
