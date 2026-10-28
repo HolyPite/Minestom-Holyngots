@@ -6,7 +6,11 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minestom.server.color.Color;
 import net.minestom.server.component.DataComponents;
+import net.minestom.server.item.ItemAnimation;
 import net.minestom.server.item.ItemStack;
+import net.minestom.server.item.component.Consumable;
+import net.minestom.server.item.component.UseCooldown;
+import net.minestom.server.sound.SoundEvent;
 import net.minestom.server.item.Material;
 import net.minestom.server.item.component.PotionContents;
 import net.minestom.server.tag.Tag;
@@ -75,12 +79,22 @@ public final class Vials {
         if (l.lore != null && !l.lore.isBlank()) {
             head.add(Component.text(l.lore, NamedTextColor.GRAY, TextDecoration.ITALIC));
         }
+        if (l.drink != null) {
+            head.add(Component.text("Clic droit maintenu : boire une gorgée (+" + Math.round(l.drink.healPerDose) + " PV)", NamedTextColor.GREEN)
+                    .decoration(TextDecoration.ITALIC, false));
+        }
         head.add(Component.empty());
         lore.addAll(0, head);
         Component name = base.get(DataComponents.CUSTOM_NAME, item.displayName)
                 .append(Component.text(" " + (l.suffix == null ? l.name : l.suffix)));
-        return base.withMaterial(Material.POTION)
-                .without(DataComponents.CONSUMABLE)
+        ItemStack filled = base.withMaterial(Material.POTION).without(DataComponents.CONSUMABLE);
+        if (l.drink != null) {
+            // Drinkable: the client plays the drinking animation; Drinking does the rest when it ends.
+            filled = filled.with(DataComponents.CONSUMABLE, new Consumable((float) Math.max(0.1, l.drink.drinkSeconds),
+                            ItemAnimation.DRINK, SoundEvent.ENTITY_GENERIC_DRINK, false, List.of()))
+                    .with(DataComponents.USE_COOLDOWN, new UseCooldown((float) AlchemyTuning.get().drinking.cooldownSeconds, Drinking.COOLDOWN_GROUP));
+        }
+        return filled
                 .with(DataComponents.POTION_CONTENTS, new PotionContents(null, new Color(l.rgb()), List.of()))
                 .with(DataComponents.MAX_STACK_SIZE, 1)
                 .with(DataComponents.CUSTOM_NAME, name)

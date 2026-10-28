@@ -1,6 +1,6 @@
 # L'équipement du jalon 2 et les potions de soin
 
-> **Statut : PROPOSITION** (2026-10-27), demande de HolyPite. Jalon 2 (le donjon).
+> **Statut : VALIDÉ, codé** (2026-10-28, à tester en jeu), demande de HolyPite. Le ×1,25 par cran est **provisoire** : HolyPite le trouve faible, on le revoit quand on saura comment les combats montent (`equipement/budget.json5 → growthPerRarity`). Jalon 2 (le donjon).
 
 ## Intention
 
@@ -37,15 +37,17 @@ Une seule échelle, d'environ **×1,25 par cran**, pour les armes comme pour les
 | Rareté | Attaque (épée) | Armure (tenue complète, poids moyen) | Santé (tenue complète) |
 |---|---|---|---|
 | Commun | 7 | 12 | +8 |
-| Peu commun | 9 | 16 | +10 |
-| Rare | 11 | 21 | +13 |
-| Épique | 14 | 27 | +16 |
-| Légendaire | 18 | 34 | +20 |
-| Mythique | 22 | 42 | +25 |
+| Peu commun | 9 | 15 | +10 |
+| Rare | 11 | 19 | +13 |
+| Épique | 14 | 23 | +16 |
+| Légendaire | 17 | 29 | +20 |
+| Mythique | 21 | 37 | +24 |
+
+*(Les valeurs exactes sont base × 1,25^cran, arrondies objet par objet.)*
 
 Ce que ça donne :
 - **Le temps pour tuer**, avec une épée et des coups chargés : un Grégane meurt en 4 coups en commun et en 2 en épique. Un Sac-Vorbace demande 18 coups en commun et 10 en épique, moins si on vise la poche ou la Brèche.
-- **Ce qu'on encaisse** : en tenue commune (28 PV, 12 d'armure), une morsure de Sac-Vorbace fait 20 PV. En tenue épique (36 PV, 27 d'armure), elle en fait 18. Un coup de l'Ostiaire fait 20 PV en commun et 17 en épique.
+- **Ce qu'on encaisse** : en tenue commune (28 PV, 12 d'armure), une morsure de Sac-Vorbace fait 20 PV. En tenue épique (36 PV, 23 d'armure), elle en fait 18. Un coup de l'Ostiaire fait 20 PV en commun et 18 en épique.
 
 **L'armure protège, mais c'est l'esquive qui sauve.** C'est voulu par le pilier combat.
 
@@ -115,7 +117,7 @@ Le cuir est teint selon la tenue, et les pièces rares et au-dessus portent une 
 - **Les mobs legacy qui les portent ou les lâchent** (Gardien englouti, Trident des marées, butins de bandits) reçoivent l'équivalent du nouveau catalogue.
 - **Ce qu'on garde** : `admin_slayer` (passé en `DEV`, hors butin) et l'éclat mythique de test.
 - **Les baguettes et la magie** (`MAGIC_ATTACK`) sortent du catalogue. Elles reviendront avec les Cercles et le mana ; je les mets au Parking.
-- **La Forge** (`BlacksmithShop`) vend les communs et les peu communs.
+- **La Forge** (`BlacksmithShop`) vend les communs (armes 20 PA, pièces 10 PA) et les peu communs (60 PA, 30 PA), et les rachète au quart.
 
 ## 6. Les potions de soin
 
@@ -134,7 +136,7 @@ Le cuir est teint selon la tenue, et les pièces rares et au-dessus portent une 
 - **Les coffres de salle** (`caverne_salle`) : 30 % de chances d'une petite fiole de soin.
 - **Les cadavres d'aventurier** : 40 %. **Les cadavres de marchand** : une grande fiole de soin.
 - **Le coffre du Cœur** : jamais. On est sorti, on n'en a plus besoin.
-- **Le Prêtre** en vend, à remplir dans ses propres fioles (plus tard). Pour l'instant, il vend une petite fiole de soin pleine.
+- **Le Prêtre** en vend : petite fiole de soin 8 PA, grande 15 PA, et des fioles vides.
 
 **Les réglages** (`alchimie/liquides.json5`) :
 

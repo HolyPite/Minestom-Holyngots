@@ -43,5 +43,23 @@
     ],
     "crackChance": 50.0,
     "crackDamage": 6.0
+  },
+  "soin": {
+    "name": "Potion de soin",
+    "suffix": "de soin",
+    "color": "#E0303A",
+    "lore": "Une gorgée referme les plaies. À boire entre deux coups.",
+    "crackChance": 0.0,
+    "crackDamage": 0.0,
+    "drink": {
+      // PV rendus par gorgée.
+      "healPerDose": 8.0,
+      // Part (%) des PV rendue tout de suite ; le reste arrive en 4 fois pendant healSeconds.
+      "instantPercent": 50.0,
+      // Durée (s) sur laquelle arrive le reste du soin.
+      "healSeconds": 2.0,
+      // Temps (s) qu'il faut garder le clic droit pour boire une gorgée.
+      "drinkSeconds": 1.0
+    }
   }
 }

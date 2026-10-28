@@ -1,0 +1,32 @@
+// Les poids d'armure : léger (esquive), moyen, lourd (encaisse).
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "LEGER": {
+    // Armure et santé = celles du poids moyen × ces multiplicateurs.
+    "armorFactor": 0.6,
+    "healthFactor": 0.8,
+    // Stats en plus PAR PIÈCE au cran commun, qui grandissent avec la rareté.
+    "scaled": {
+      "AGILITY": 8.0,
+      "STAMINA": 5.0
+    },
+    // Stats en plus PAR PIÈCE, les mêmes à toutes les raretés (un malus reste un malus).
+    "flat": {}
+  },
+  "MOYEN": {
+    "armorFactor": 1.0,
+    "healthFactor": 1.0,
+    "scaled": {},
+    "flat": {}
+  },
+  "LOURD": {
+    "armorFactor": 1.45,
+    "healthFactor": 1.2,
+    "scaled": {},
+    "flat": {
+      "KNOCKBACK_RES": 5.0,
+      "AGILITY": -5.0
+    }
+  }
+}

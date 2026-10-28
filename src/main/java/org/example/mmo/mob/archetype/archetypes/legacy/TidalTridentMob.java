@@ -19,7 +19,7 @@ public final class TidalTridentMob {
             .stat(StatType.ATTACK, 20)
             .tag(MobTag.RANGED)
             .movementSpeed(0.18)
-            .equip(EquipmentSlot.MAIN_HAND, "sunken_guardian_halberd")
+            .equip(EquipmentSlot.MAIN_HAND, "lance_guilde")
             .ai(MobAi.ranged()
                     .projectile(EntityType.TRIDENT)
                     .attackDelay(40)

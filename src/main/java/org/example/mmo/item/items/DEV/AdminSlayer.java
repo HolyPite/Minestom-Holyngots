@@ -1,4 +1,4 @@
-package org.example.mmo.item.items.WEAPON;
+package org.example.mmo.item.items.DEV;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -17,7 +17,7 @@ public final class AdminSlayer {
         INSTANCE = new GameItem.Builder("admin_slayer",
                 Component.text("Admin Slayer", NamedTextColor.RED))
                 .rarity(Rarity.LEGENDARY)
-                .category(Category.WEAPON)
+                .category(Category.DEV)
                 .material(Material.NETHERITE_SWORD)
                 .stat(StatType.ATTACK, 9999)
                 .stat(StatType.KNOCKBACK, -100)

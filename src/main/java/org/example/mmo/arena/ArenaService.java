@@ -394,8 +394,7 @@ public final class ArenaService {
             PlayerData data = GameContext.get().playerDataService().get(player);
             if (data != null) data.currency += pot.copper;
             for (String id : pot.items) {
-                GameItem item = ItemRegistry.byId(id);
-                if (item != null && !PendingItemService.give(player, item)) setAside++;
+                if (!PendingItemService.give(player, id)) setAside++;
             }
         }
         cashedOutAt.put(player.getUuid(), wave);

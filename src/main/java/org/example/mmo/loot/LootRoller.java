@@ -1,6 +1,8 @@
 package org.example.mmo.loot;
 
 import org.example.mmo.gem.GemRegistry;
+import org.example.mmo.alchemy.ItemRefs;
+import org.example.mmo.alchemy.Vials;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.Category;
@@ -35,7 +37,13 @@ public final class LootRoller {
      * {@code pool} is what could have come out — the roulette shows it. {@code draw} = index in the table,
      * {@code amount} = how many copies of {@code item} (table {@code quantities}).
      */
-    public record Pull(int draw, DrawKind kind, boolean hit, long copper, @Nullable GameItem item, int amount, List<GameItem> pool) {}
+    public record Pull(int draw, DrawKind kind, boolean hit, long copper, @Nullable GameItem item, int amount, List<GameItem> pool,
+                       @Nullable String liquid) {
+        /** The item as a reference ({@code id}, or {@code id@liquid} for a filled vial), null for money or a miss. */
+        public @Nullable String ref() {
+            return item == null ? null : ItemRefs.of(item, liquid);
+        }
+    }
 
     public record Drop(LootTable table, int tier, List<Pull> pulls) {
         public long copper() {
@@ -48,7 +56,7 @@ public final class LootRoller {
             List<String> ids = new ArrayList<>();
             for (Pull p : pulls) {
                 if (p.item() == null) continue;
-                for (int i = 0; i < p.amount(); i++) ids.add(p.item().id);
+                for (int i = 0; i < p.amount(); i++) ids.add(p.ref());
             }
             return ids;
         }
@@ -87,10 +95,11 @@ public final class LootRoller {
                 boolean passes = rnd.nextDouble() * 100 < draw.chance;
                 if (draw.type == DrawKind.ARGENT) {
                     long copper = passes ? money(draw.money != null ? draw.money : new LootTuning.Money(), tier) : 0;
-                    pulls.add(new Pull(d, DrawKind.ARGENT, copper > 0, copper, null, 0, pool));
+                    pulls.add(new Pull(d, DrawKind.ARGENT, copper > 0, copper, null, 0, pool, null));
                 } else {
                     GameItem item = passes ? sample(table, pool, luck) : null;
-                    pulls.add(new Pull(d, draw.type, item != null, 0, item, item != null ? amount(table, item, tier) : 0, pool));
+                    String liquid = item != null && Vials.isVial(item) ? draw.liquid : null;
+                    pulls.add(new Pull(d, draw.type, item != null, 0, item, item != null ? amount(table, item, tier) : 0, pool, liquid));
                 }
             }
         }

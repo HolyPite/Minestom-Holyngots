@@ -5,33 +5,38 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.example.mmo.economy.shop.ShopDefinition;
 import org.example.mmo.economy.shop.ShopEntry;
 import org.example.mmo.economy.shop.ShopRegistry;
+import org.example.mmo.item.gear.ArmorPiece;
+import org.example.mmo.item.gear.ArmorWeight;
+import org.example.mmo.item.gear.WeaponFamily;
 
+import java.util.ArrayList;
 import java.util.List;
 
+/** The Forge: the common and uncommon steps of the gear catalogue (design {@code equipement.md} §5); buys back at 25 %. */
 public final class BlacksmithShop {
 
     public static final String ID;
+    /** Buy prices in copper, by rarity step (common, uncommon). */
+    private static final long[] WEAPON_PRICE = {2_000L, 6_000L};
+    private static final long[] ARMOR_PRICE = {1_000L, 3_000L};
 
     static {
         ID = "blacksmith_shop";
-        ShopRegistry.registerShop(new ShopDefinition(
-                ID,
-                Component.text("Forgeron — Boutique", NamedTextColor.YELLOW),
-                List.of(
-                        new ShopEntry("copper_coin", 1,     1L,     1L),
-                        new ShopEntry("silver_coin", 1,   100L,   100L),
-                        new ShopEntry("gold_coin",   1, 10_000L, 10_000L),
-                        new ShopEntry("copper_coin", 1,     1L,     1L),
-                        new ShopEntry("silver_coin", 1,   100L,   100L),
-                        new ShopEntry("gold_coin",   1, 10_000L, 10_000L),
-                        new ShopEntry("copper_coin", 1,     1L,     1L),
-                        new ShopEntry("silver_coin", 1,   100L,   100L),
-                        new ShopEntry("gold_coin",   1, 10_000L, 10_000L),
-                        new ShopEntry("copper_coin", 1,     1L,     1L),
-                        new ShopEntry("silver_coin", 1,   100L,   100L),
-                        new ShopEntry("gold_coin",   1, 10_000L, 10_000L)
-                )
-        ));
+        List<ShopEntry> entries = new ArrayList<>();
+        for (int step = 0; step < 2; step++) {
+            for (WeaponFamily family : WeaponFamily.values()) {
+                entries.add(new ShopEntry(family.steps.get(step).id(), WEAPON_PRICE[step], WEAPON_PRICE[step] / 4));
+            }
+        }
+        for (int step = 0; step < 2; step++) {
+            for (ArmorWeight weight : ArmorWeight.values()) {
+                for (ArmorPiece piece : ArmorPiece.values()) {
+                    entries.add(new ShopEntry(org.example.mmo.item.gear.GearCatalog.armorId(weight, step, piece),
+                            ARMOR_PRICE[step], ARMOR_PRICE[step] / 4));
+                }
+            }
+        }
+        ShopRegistry.registerShop(new ShopDefinition(ID, Component.text("Forge de la Guilde", NamedTextColor.YELLOW), entries));
     }
 
     private BlacksmithShop() {}

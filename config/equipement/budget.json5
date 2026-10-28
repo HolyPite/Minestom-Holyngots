@@ -1,0 +1,20 @@
+// Le budget : ce que vaut chaque cran de rareté.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Multiplicateur d'un cran de rareté au suivant (commun → peu commun → rare → épique → légendaire → mythique).
+  "growthPerRarity": 1.25,
+  // Attaque d'une épée commune ; les autres familles en sont un multiple (familles.json5).
+  "attack": 7.0,
+  // Armure d'une tenue complète commune de poids moyen (les 4 pièces).
+  "armor": 12.0,
+  // Santé (PV en plus) d'une tenue complète commune de poids moyen.
+  "health": 8.0,
+  // Part (%) de la tenue portée par chaque pièce.
+  "pieces": {
+    "CASQUE": 20.0,
+    "PLASTRON": 35.0,
+    "JAMBIERES": 28.0,
+    "BOTTES": 17.0
+  }
+}

@@ -1,0 +1,73 @@
+// Les familles d'armes : même dégât par seconde, rythme différent.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  "EPEE": {
+    // Temps entre deux coups pleinement chargés (ms). Pour l'arc : sans effet, c'est le tir chargé qui compte.
+    "cooldownMs": 1000,
+    // Attaque = celle de l'épée × ce multiplicateur.
+    "attackFactor": 1.0,
+    // Portée (blocs) et angle (degrés) du coup.
+    "range": 3.5,
+    "angle": 70.0,
+    // Impact au cran commun (casse la Garde), qui grandit avec la rareté comme l'attaque.
+    "impact": 10.0,
+    // Stats en plus au cran commun, qui grandissent avec la rareté (CRIT_VALUE, KNOCKBACK…).
+    "scaled": {},
+    // Stats en plus, les mêmes à toutes les raretés.
+    "flat": {}
+  },
+  "DAGUE": {
+    "cooldownMs": 600,
+    "attackFactor": 0.6,
+    "range": 3.0,
+    "angle": 50.0,
+    "impact": 4.0,
+    "scaled": {
+      "CRIT_VALUE": 50.0
+    },
+    "flat": {
+      "CRIT_CHANCE": 15.0
+    }
+  },
+  "HACHE": {
+    "cooldownMs": 1300,
+    "attackFactor": 1.3,
+    "range": 3.5,
+    "angle": 110.0,
+    "impact": 18.0,
+    "scaled": {},
+    "flat": {}
+  },
+  "MASSE": {
+    "cooldownMs": 1800,
+    "attackFactor": 1.9,
+    "range": 3.0,
+    "angle": 90.0,
+    "impact": 45.0,
+    "scaled": {},
+    "flat": {
+      "KNOCKBACK": 30.0
+    }
+  },
+  "LANCE": {
+    "cooldownMs": 1200,
+    "attackFactor": 1.2,
+    "range": 4.5,
+    "angle": 25.0,
+    "impact": 12.0,
+    "scaled": {},
+    "flat": {
+      "ARMOR_PEN": 15.0
+    }
+  },
+  "ARC": {
+    "cooldownMs": 1250,
+    "attackFactor": 1.1,
+    "range": 3.5,
+    "angle": 70.0,
+    "impact": 6.0,
+    "scaled": {},
+    "flat": {}
+  }
+}

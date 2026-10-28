@@ -9,6 +9,7 @@ import net.minestom.server.item.ItemStack;
 import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
 import org.example.mmo.economy.Currency;
+import org.example.mmo.alchemy.ItemRefs;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemDelivery;
 import org.example.mmo.item.ItemRegistry;
@@ -66,7 +67,7 @@ public final class ShopService {
                     .decoration(TextDecoration.ITALIC, false));
             return;
         }
-        GameItem item = ItemRegistry.byId(entry.itemId());
+        GameItem item = ItemRefs.item(entry.itemId());
         if (item == null) {
             LOGGER.warn("Shop buy: unknown item '{}'", entry.itemId());
             return;
@@ -88,12 +89,19 @@ public final class ShopService {
         }
 
         data.currency -= entry.buyPrice() * qty;
-        ItemDelivery.giveOrDrop(player, item.toItemStack().withAmount(qty),
-                player.getInstance(), player.getPosition());
+        if (ItemRefs.liquid(entry.itemId()) != null) {
+            // A filled vial stands alone in its slot: one stack each.
+            for (int i = 0; i < qty; i++) {
+                ItemDelivery.giveOrDrop(player, ItemRefs.stack(entry.itemId(), 1), player.getInstance(), player.getPosition());
+            }
+        } else {
+            ItemDelivery.giveOrDrop(player, item.toItemStack().withAmount(qty),
+                    player.getInstance(), player.getPosition());
+        }
 
         player.sendActionBar(Component.text("Acheté " + qty + "× ", NamedTextColor.GREEN)
                 .decoration(TextDecoration.ITALIC, false)
-                .append(item.displayName.decoration(TextDecoration.ITALIC, false))
+                .append(ItemRefs.name(entry.itemId()).decoration(TextDecoration.ITALIC, false))
                 .append(Component.text("  (", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
                 .append(Currency.formatComponent(entry.buyPrice() * qty))
                 .append(Component.text(")", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)));

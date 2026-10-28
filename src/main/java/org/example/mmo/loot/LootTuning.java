@@ -51,6 +51,8 @@ public final class LootTuning {
         public List<String> items;
         @Comment("CERCLE / OBJET, facultatif : ids retirés du pool (comme pour /giveitem).")
         public List<String> excluded;
+        @Comment("OBJET, facultatif : les fioles tirées arrivent pleines de ce liquide (« soin »).")
+        public String liquid;
 
         public Draw() {}
 
@@ -69,6 +71,15 @@ public final class LootTuning {
             return d;
         }
 
+        /** A fixed vial, filled with {@code liquid}. */
+        static Draw vial(double chance, String vialId, String liquid) {
+            Draw d = new Draw();
+            d.chance = chance;
+            d.items = new ArrayList<>(List.of(vialId));
+            d.liquid = liquid;
+            return d;
+        }
+
         static Draw item(double chance, List<Category> categories, List<String> excluded) {
             Draw d = new Draw();
             d.chance = chance;
@@ -80,7 +91,7 @@ public final class LootTuning {
 
     /** One possible filler stack of a searched chest. */
     public static final class FillerItem {
-        @Comment("Id de l'objet (comme pour /giveitem).")
+        @Comment("Id de l'objet (comme pour /giveitem) ; « fiole@liquide » pour une fiole pleine (« petite_fiole@soin »).")
         public String id;
         @Comment("Poids : plus il est haut, plus l'objet sort souvent (relatif aux autres).")
         public double weight = 1;
@@ -196,6 +207,7 @@ public final class LootTuning {
         chest.draws.add(Draw.item(15, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
         chest.draws.add(Draw.circle(10));
         chest.draws.add(Draw.item(25, List.of(Category.CONTAINER), List.of()));
+        chest.draws.add(Draw.vial(30, "petite_fiole", "soin"));
         // The Cœur, rolled by each player when the Guardian falls (tier = run size): richer, a Circle guaranteed.
         LootTable heart = new LootTable();
         heart.rarityChances = new java.util.EnumMap<>(Map.of(Rarity.MYTHIC, 0.05, Rarity.LEGENDARY, 0.5, Rarity.EPIC, 3.0,
@@ -230,6 +242,7 @@ public final class LootTuning {
         adventurer.draws.add(Draw.item(100, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
         adventurer.draws.add(Draw.item(60, List.of(Category.MATERIAL, Category.AMMO), List.of()));
         adventurer.draws.add(Draw.item(15, List.of(Category.CONTAINER), List.of()));
+        adventurer.draws.add(Draw.vial(40, "petite_fiole", "soin"));
         adventurer.draws.add(Draw.circle(10));
         adventurer.filler = corpseFiller("2-4");
 
@@ -242,6 +255,7 @@ public final class LootTuning {
         merchant.draws.add(Draw.item(100, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
         merchant.draws.add(Draw.item(100, List.of(Category.MATERIAL), List.of()));
         merchant.draws.add(Draw.item(50, List.of(Category.CONTAINER), List.of()));
+        merchant.draws.add(Draw.vial(100, "grande_fiole", "soin"));
         merchant.draws.add(Draw.circle(30));
         merchant.filler = corpseFiller("2-4");
 

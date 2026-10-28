@@ -32,5 +32,11 @@ git checkout -b exploration archive/pre-jalon-0
 |---|---|---|
 | `combat/ui/GuardBarService`, `combat.json5 → garde.bossBarRadius` | Une barre de boss « Garde » / « BRÈCHE » pour les mobs `MobTag.BOSS`, montrée aux joueurs à moins de 32 blocs | Confondue avec une barre de vie. La Garde est maintenant une ligne de l'étiquette de chaque mob (`MobHealthBarService`), boss compris. |
 
+## L'équipement de test — tag `archive/equipement-test` (2026-10-28)
+
+| Retiré | Ce que c'était | Pourquoi |
+|---|---|---|
+| `items/WEAPON/` : ArcaneWand, AssassinDagger, Excalibur, FireBrand, FrostcasterStaff, HunterShortbow, IceWand, SunkenGuardianHalberd, VoidBlade, WarHammer ; `items/ARMOR/` : Polstron, SunkenGuardianPlate | Les armes et armures de test (Excalibur à 100 d'attaque, une dague épique moins forte qu'un marteau rare…) | Remplacées par le catalogue de `design/equipement.md` (`mmo/item/gear/`). Les mobs legacy portent et lâchent maintenant `lance_guilde`, `cuirasse_garde`, `veste_recrue`, `arc_guilde`. `admin_slayer` reste, en `DEV`. **À reprendre** : les baguettes et bâtons (`MAGIC_ATTACK`) reviendront avec les Cercles et le mana. |
+
 ### Reporté (pas supprimé)
 - **XP et niveaux** (`PlayerData.level/experience`, `grantExperience`, `ExperienceReward`, `QuestStep.requiredLevel`) : ils seront **remplacés** par la réputation et les rangs au jalon 3 plutôt que supprimés maintenant, car le verrou de niveau des quêtes deviendra un verrou de rang.

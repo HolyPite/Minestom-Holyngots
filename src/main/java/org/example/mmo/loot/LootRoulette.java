@@ -235,7 +235,7 @@ public final class LootRoulette {
                 stacks[i] = stack(strip[i], LootRoller.amount(drop.table(), strip[i], drop.tier()));
             }
             strip[steps + CENTRE] = pull.item();
-            stacks[steps + CENTRE] = stack(pull.item(), pull.amount());
+            stacks[steps + CENTRE] = stack(pull, pull.amount());
             int slowest = Math.max(1, cfg.slowestStepTicks);
             for (int k = 0; k <= steps; k++) {
                 int offset = k;
@@ -276,7 +276,7 @@ public final class LootRoulette {
             if (drop.pulls().size() < 2) return;
             List<ItemStack> won = new ArrayList<>();
             if (drop.copper() > 0) won.add(moneyIcon(drop.copper()));
-            for (Pull p : drop.pulls()) if (p.item() != null) won.add(stack(p.item(), p.amount()));
+            for (Pull p : drop.pulls()) if (p.item() != null) won.add(stack(p, p.amount()));
             frames.add(new Frame(() -> {
                 inventory.setTitle(title.append(Component.text(" · Résultat")));
                 clearRows(UiTheme.FILLER);
@@ -309,6 +309,12 @@ public final class LootRoulette {
     }
 
     /** The count shows on the slot (capped at 99, the client's limit); the real amount is in the name. */
+    private static ItemStack stack(Pull pull, int amount) {
+        ItemStack base = org.example.mmo.alchemy.ItemRefs.stack(pull.ref(), 1);
+        if (base == null) return stack(pull.item(), amount);
+        return amount <= 1 ? base : base.withAmount(Math.min(99, amount));
+    }
+
     private static ItemStack stack(GameItem item, int amount) {
         ItemStack base = item.toItemStack();
         if (amount <= 1) return base;

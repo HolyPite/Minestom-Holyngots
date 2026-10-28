@@ -130,6 +130,7 @@ public final class GameLifecycle {
         ItemEventsCustom.init(gameNode);
         QuestManager.init(gameNode);
         NpcDialogService.init(playerNode);
+        org.example.mmo.alchemy.Drinking.init(playerNode);
         PlayerQuestListener.init(playerNode);
         RespawnStoneService.init(playerNode, instances, playerDataService);
         PlayerDeathService.init(gameNode, instances, playerDataService);

@@ -64,6 +64,15 @@
 - [x] **Le donjon d'essai** : la `cuve` a un bassin 3×3 (régénérer `worlds/donjon_test` avec `TestWorldGenerator`, serveur arrêté).
 - [ ] **Équilibrage** : contenance (20 doses), recharge, chance de Slime, jet final (`donjons/bassins.json5`), contenance des fioles (`alchimie/fioles.json5`).
 
+## Équipement et potions de soin (`design/equipement.md`)
+- [ ] **Les armes** : `/giveitem lame_recrue`, `surin_rouille`, `hachette_mineur`, `gourdin_cercle`, `pique_recrue`, `arc_courbe` (et leurs crans au-dessus) : le rythme de chaque famille (barre de charge), la portée et l'angle, la casse de Garde de la masse ; les lances n'ont plus la poussée ni la charge vanilla et frappent normalement ; noms en couleur de rareté.
+- [ ] **Les armures** : les 3 poids portés en entier ; cuir teint par tenue, garnitures bleues / violettes / dorées dès le rare ; l'agilité du léger rend l'esquive moins chère, le lourd la rend plus chère.
+- [ ] **Le temps pour tuer** : Grégane en ~4 coups en commun, Sac-Vorbace ~18 ; ce qu'on encaisse en tenue commune / épique.
+- [ ] **La potion de soin** : une fiole pleine (`/butin tirer donjon cadavre_marchand`, ou le Prêtre) se boit en maintenant le clic droit 1 s ; +4 PV tout de suite puis +4 en 2 s, cœurs, délai de 6 s affiché sur la fiole ; refus à PV pleins ; la fiole garde ses autres doses puis redevient vide.
+- [ ] **Le butin** : petites fioles de soin dans 30 % des coffres de salle, 40 % des cadavres d'aventurier, une grande sur chaque marchand ; les nouvelles armes et armures sortent des coffres et des cadavres.
+- [ ] **Les boutiques** : la Forge (communs + peu communs, rachat) et le Prêtre (fioles de soin pleines, une par case).
+- [ ] **Équilibrage** : ×1,25 par cran (provisoire), familles et poids (`equipement/`), soin (`alchimie/liquides.json5 → soin.drink`, `boire.json5`), prix.
+
 ## L'Estomac (`design/estomac.md`)
 - [x] **Les organes par taille** : en PETIT tantôt une Cuve, tantôt un Estomac ; en GRAND parfois deux Cuves (les deux modèles, `cuve` et `cuve_longue`, chacune sa Poche) ; en GEANT deux Cuves et parfois deux Estomacs.
 - [x] **L'Estomac en hauteur** (`estomac_fosse`, `estomac_gouffre`, régénérer `worlds/donjon_caverne`) : la porte donne sur une corniche, la rampe se descend et se remonte sans sauter, on tombe dans le vide côté intérieur ; la salle est assez éclairée ; les Bulbes le long de la rampe, le Claqueur sur la rampe.

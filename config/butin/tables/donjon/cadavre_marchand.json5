@@ -75,6 +75,15 @@
       "excluded": []
     },
     {
+      "type": "OBJET",
+      "chance": 100.0,
+      "count": 1,
+      "items": [
+        "grande_fiole"
+      ],
+      "liquid": "soin"
+    },
+    {
       "type": "CERCLE",
       "chance": 30.0,
       "count": 1
@@ -90,7 +99,7 @@
     // Les objets possibles, tirés au poids.
     "items": [
       {
-        // Id de l'objet (comme pour /giveitem).
+        // Id de l'objet (comme pour /giveitem) ; « fiole@liquide » pour une fiole pleine (« petite_fiole@soin »).
         "id": "os_ronge",
         // Poids : plus il est haut, plus l'objet sort souvent (relatif aux autres).
         "weight": 5.0,

@@ -7,6 +7,8 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.timer.TaskSchedule;
 import org.example.bootstrap.GameContext;
 import org.example.data.data_class.PlayerData;
+import net.minestom.server.item.ItemStack;
+import org.example.mmo.alchemy.ItemRefs;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.player.death.PlayerDeathService;
@@ -28,10 +30,20 @@ public final class PendingItemService {
 
     /** @return true if the item went straight into the inventory, false if it was set aside */
     public static boolean give(Player player, GameItem item) {
-        if (player.getInventory().addItemStack(item.toItemStack())) return true;
+        return give(player, item.id);
+    }
+
+    /**
+     * @param ref an {@link ItemRefs} reference: an item id, or {@code id@liquid} for a filled vial
+     * @return true if the item went straight into the inventory, false if it was set aside (or is unknown)
+     */
+    public static boolean give(Player player, String ref) {
+        ItemStack stack = ItemRefs.stack(ref, 1);
+        if (stack == null) return false;
+        if (player.getInventory().addItemStack(stack)) return true;
         PlayerData data = GameContext.get().playerDataService().get(player);
         if (data == null) return false;   // no data loaded: nowhere safe to keep it
-        data.pendingItems.add(item.id);
+        data.pendingItems.add(ref);
         return false;
     }
 
@@ -47,12 +59,12 @@ public final class PendingItemService {
             if (data == null || data.pendingItems.isEmpty()) continue;
             int given = 0;
             for (Iterator<String> it = data.pendingItems.iterator(); it.hasNext(); ) {
-                GameItem item = ItemRegistry.byId(it.next());
-                if (item == null) {
+                ItemStack stack = ItemRefs.stack(it.next(), 1);
+                if (stack == null) {
                     it.remove();
                     continue;
                 }
-                if (!player.getInventory().addItemStack(item.toItemStack())) break;
+                if (!player.getInventory().addItemStack(stack)) break;
                 it.remove();
                 given++;
             }

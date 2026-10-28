@@ -87,7 +87,7 @@ public final class ShopGui {
 
         for (int i = 0; i < entries.size(); i++) {
             ShopEntry entry = entries.get(i);
-            GameItem gameItem = ItemRegistry.byId(entry.itemId());
+            GameItem gameItem = org.example.mmo.alchemy.ItemRefs.item(entry.itemId());
             if (gameItem == null) continue;
             inventory.setItemStack(i, buildShopStack(gameItem, entry));
         }
@@ -96,7 +96,7 @@ public final class ShopGui {
     }
 
     private ItemStack buildShopStack(GameItem gameItem, ShopEntry entry) {
-        ItemStack base = gameItem.toItemStack();
+        ItemStack base = org.example.mmo.alchemy.ItemRefs.stack(entry.itemId(), 1);
 
         List<Component> lore = new ArrayList<>();
         List<Component> existing = base.get(DataComponents.LORE);

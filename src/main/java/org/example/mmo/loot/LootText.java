@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.example.mmo.economy.Currency;
+import org.example.mmo.alchemy.ItemRefs;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.Rarity;
@@ -25,9 +26,9 @@ public final class LootText {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String id : itemIds) counts.merge(id, 1, Integer::sum);
         counts.forEach((id, n) -> {
-            GameItem item = ItemRegistry.byId(id);
-            if (item == null) return;
-            parts.add(n > 1 ? item.displayName.append(Component.text(" ×" + n, NamedTextColor.GRAY)) : item.displayName);
+            if (ItemRefs.item(id) == null) return;
+            Component name = ItemRefs.name(id);
+            parts.add(n > 1 ? name.append(Component.text(" ×" + n, NamedTextColor.GRAY)) : name);
         });
         if (parts.isEmpty()) return Component.text("rien", NamedTextColor.GRAY);
         return Component.join(JoinConfiguration.separator(Component.text(", ", NamedTextColor.GRAY)), parts);

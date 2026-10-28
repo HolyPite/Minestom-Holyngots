@@ -13,7 +13,7 @@ public final class BanditSkirmisherLoot {
     public static final MobLootTable TABLE = new MobLootTable(List.of(
             new MobLootEntry("bandit_coin", 0.65, 1, 3, MobLootCondition.ALWAYS_TRUE),
             new MobLootEntry("bandit_orders", 0.12, 1, 1, MobLootCondition.ALWAYS_TRUE),
-            MobLootEntry.of("polstron", 0.05)
+            MobLootEntry.of("veste_recrue", 0.05)
     ));
 
     private BanditSkirmisherLoot() {

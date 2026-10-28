@@ -20,8 +20,7 @@ public final class LootDelivery {
         if (data != null) data.currency += drop.copper();
         int setAside = 0;
         for (String id : drop.items()) {
-            GameItem item = ItemRegistry.byId(id);
-            if (item != null && !PendingItemService.give(player, item)) setAside++;
+            if (!PendingItemService.give(player, id)) setAside++;
         }
         Component msg = Component.text("Tu reçois : ", NamedTextColor.GREEN).append(LootText.describe(drop.copper(), drop.items()));
         if (setAside > 0) {

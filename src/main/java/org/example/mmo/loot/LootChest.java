@@ -3,7 +3,7 @@ package org.example.mmo.loot;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.minestom.server.item.ItemStack;
-import org.example.mmo.alchemy.Vials;
+import org.example.mmo.alchemy.ItemRefs;
 import org.example.mmo.item.GameItem;
 import org.example.mmo.item.ItemRegistry;
 import org.example.mmo.item.datas.Rarity;
@@ -94,7 +94,7 @@ public final class LootChest {
     public static Rarity bestRarity(LootRoller.Drop drop) {
         Rarity best = drop.copper() > 0 ? Rarity.COMMON : null;
         for (String id : drop.items()) {
-            GameItem item = ItemRegistry.byId(id);
+            GameItem item = ItemRefs.item(id);
             if (item == null || item.rarity == null) continue;
             if (best == null || item.rarity.ordinal() > best.ordinal()) best = item.rarity;
         }
@@ -123,16 +123,16 @@ public final class LootChest {
         return out;
     }
 
-    /** {@code n} copies of {@code id}, split into stacks no bigger than the item allows. */
+    /** {@code n} copies of {@code id} (an {@link ItemRefs} reference), split into stacks no bigger than the item allows. */
     private static List<ItemStack> stacks(String id, int n) {
-        GameItem item = ItemRegistry.byId(id);
+        GameItem item = ItemRefs.item(id);
         if (item == null) {
             LOG.warn("Loot chest: unknown item '{}'", id);
             return List.of();
         }
         List<ItemStack> out = new ArrayList<>();
         int max = Math.max(1, item.maxStack);
-        for (int left = n; left > 0; left -= max) out.add(Vials.render(item, null, 0, Math.min(max, left)));
+        for (int left = n; left > 0; left -= max) out.add(ItemRefs.stack(id, Math.min(max, left)));
         return out;
     }
 
@@ -149,11 +149,11 @@ public final class LootChest {
             for (FillerItem f : filler.items) {
                 roll -= Math.max(0, f.weight);
                 if (roll >= 0) continue;
-                GameItem item = f.id == null ? null : ItemRegistry.byId(f.id.trim());
+                GameItem item = f.id == null ? null : ItemRefs.item(f.id.trim());
                 if (item == null) {
                     LOG.warn("Loot chest filler: unknown item '{}'", f.id);
                 } else {
-                    out.add(Vials.render(item, null, 0, Math.max(1, Math.min(item.maxStack, pick(f.amount, 1)))));
+                    out.add(ItemRefs.stack(f.id.trim(), Math.max(1, Math.min(item.maxStack, pick(f.amount, 1)))));
                 }
                 break;
             }

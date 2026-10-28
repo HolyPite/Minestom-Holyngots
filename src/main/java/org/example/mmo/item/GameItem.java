@@ -59,6 +59,8 @@ public final class GameItem {
     public final DamageElement damageElement;
     public final AttackSounds attackSounds;
     private final List<SkillInstance> skills;
+    /** Extra components on top of the base stack (dye, trim, stripped vanilla behaviour). */
+    private final java.util.function.UnaryOperator<ItemStack> look;
 
     private GameItem(Builder builder) {
         this.id = builder.id;
@@ -81,6 +83,7 @@ public final class GameItem {
         this.damageElement = builder.damageElement;
         this.attackSounds = builder.attackSounds;
         this.skills = buildSkills(builder.skills);
+        this.look = builder.look;
     }
 
     public String getId() {
@@ -96,13 +99,13 @@ public final class GameItem {
     }
 
     public ItemStack toItemStack() {
-        return ItemStack.of(material)
+        return look.apply(ItemStack.of(material)
                 .with(DataComponents.CUSTOM_NAME, displayName)
                 .with(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(customModel), List.of()))
                 .with(DataComponents.LORE, buildLore())
                 .with(DataComponents.MAX_STACK_SIZE, maxStack)
                 .with(DataComponents.ATTRIBUTE_MODIFIERS, new AttributeList(List.of()))
-                .withoutExtraTooltip();
+                .withoutExtraTooltip());
     }
 
     private List<Component> buildLore() {
@@ -394,6 +397,7 @@ public final class GameItem {
         private AmmoOptions ammoOptions;
         private AttackShape attackShape = new AttackShape(3.5, 70.0); // Default values
         private long baseAttackCooldown = 1000L; // Default 1 second
+        private java.util.function.UnaryOperator<ItemStack> look = s -> s;
                 private DamageType damageType = DamageType.PHYSICAL;
                 private DamageElement damageElement = DamageElement.NEUTRAL;
                 private AttackSounds attackSounds = new AttackSounds(
@@ -429,6 +433,12 @@ public final class GameItem {
         
         public Builder baseAttackSpeed(Duration duration) {
             this.baseAttackCooldown = duration.toMillis();
+            return this;
+        }
+
+        /** Extra components applied to the stack (a dye, an armour trim, a vanilla behaviour removed). */
+        public Builder look(java.util.function.UnaryOperator<ItemStack> look) {
+            this.look = look;
             return this;
         }
 

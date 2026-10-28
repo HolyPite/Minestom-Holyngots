@@ -138,8 +138,8 @@ final class DungeonChests {
         for (int i = 0; i < slots.length; i++) inv.setItemStack(i, slots[i]);
         CHESTS.add(inv);
         for (ItemStack stack : overflow) {
-            GameItem item = ItemUtils.resolve(stack);
-            for (int i = 0; item != null && i < stack.amount(); i++) PendingItemService.give(player, item);
+            String ref = org.example.mmo.alchemy.ItemRefs.of(stack);
+            for (int i = 0; ref != null && i < stack.amount(); i++) PendingItemService.give(player, ref);
         }
         cue(player, at, LootChest.bestRarity(drop));
         return inv;

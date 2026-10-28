@@ -32,6 +32,8 @@ public final class AlchemyTuning {
         public double crackChance = 0;
         @Comment("Dégâts de l'éclaboussure quand une fiole se fissure.")
         public double crackDamage = 0;
+        @Comment("Facultatif : ce que fait une gorgée (une dose) quand on boit ce liquide. Absent = il ne se boit pas.")
+        public Drink drink = null;
 
         public Liquid() {}
 
@@ -57,9 +59,31 @@ public final class AlchemyTuning {
         }
     }
 
+    /** What one gulp (one dose) of a drinkable liquid does (design {@code equipement.md} §6). */
+    public static final class Drink {
+        @Comment("PV rendus par gorgée.")
+        public double healPerDose = 8;
+        @Comment("Part (%) des PV rendue tout de suite ; le reste arrive en 4 fois pendant healSeconds.")
+        public double instantPercent = 50;
+        @Comment("Durée (s) sur laquelle arrive le reste du soin.")
+        public double healSeconds = 2;
+        @Comment("Temps (s) qu'il faut garder le clic droit pour boire une gorgée.")
+        public double drinkSeconds = 1;
+    }
+
+    /** Rules shared by every drinkable liquid. */
+    public static final class Drinking {
+        @Comment("Délai (s) entre deux gorgées, toutes fioles et tous liquides confondus.")
+        public double cooldownSeconds = 6;
+    }
+
     @Comment("Les liquides, par identifiant (celui d'un panneau « [bassin] <liquide> »).")
     @ConfigFile("liquides")
     public Map<String, Liquid> liquids = defaultLiquids();
+
+    @Comment("Boire : les règles communes à tous les liquides qui se boivent.")
+    @ConfigFile("boire")
+    public Drinking drinking = new Drinking();
 
     @Comment("Contenance de chaque fiole, en doses, par identifiant d'objet.")
     @ConfigFile("fioles")
@@ -75,6 +99,9 @@ public final class AlchemyTuning {
         acid.crackChance = 50;
         acid.crackDamage = 6;
         map.put("acide", acid);
+        Liquid heal = new Liquid("Potion de soin", "de soin", "#E0303A", "Une gorgée referme les plaies. À boire entre deux coups.");
+        heal.drink = new Drink();
+        map.put("soin", heal);
         return map;
     }
 

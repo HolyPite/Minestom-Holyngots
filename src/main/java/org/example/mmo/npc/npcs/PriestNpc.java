@@ -3,6 +3,8 @@ package org.example.mmo.npc.npcs;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.coordinate.Pos;
+import org.example.mmo.economy.shop.ShopRegistry;
+import org.example.mmo.economy.shop.shops.PriestShop;
 import org.example.mmo.npc.NPC;
 import org.example.mmo.npc.NpcRegistry;
 
@@ -22,6 +24,7 @@ public final class PriestNpc {
                 )
         );
         NpcRegistry.register(INSTANCE);
+        ShopRegistry.linkNpc(INSTANCE.id(), PriestShop.ID);
     }
 
     private PriestNpc() {}
