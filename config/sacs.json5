@@ -1,0 +1,69 @@
+// Les sacs : taille, aimant, pouvoirs par rareté, digestion. Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Rangées (de 9 cases) de chaque sac, par rareté : 1 à 6.
+  "rows": {
+    "COMMON": 1,
+    "UNCOMMON": 2,
+    "RARE": 3,
+    "EPIC": 4,
+    "LEGENDARY": 5,
+    "MYTHIC": 6
+  },
+  // Rayon de l'aimant (blocs), par rareté. 0 = pas d'aimant.
+  "magnetRadius": {
+    "COMMON": 0.0,
+    "UNCOMMON": 2.0,
+    "RARE": 3.0,
+    "EPIC": 4.0,
+    "LEGENDARY": 5.0,
+    "MYTHIC": 6.0
+  },
+  // Vitesse (blocs/s) à laquelle un objet glisse vers le joueur.
+  "magnetSpeed": 8.0,
+
+  // Rareté du sac à partir de laquelle vient chaque pouvoir.
+  "powers": {
+    // Rangement : un objet ramassé dont une copie est dans le sac y va directement.
+    "store": "RARE",
+    // Tri : le sac se range tout seul à la fermeture.
+    "sort": "RARE",
+    // Fioles de ceinture : accroupi + clic droit boit une potion de soin du sac.
+    "belt": "EPIC",
+    // Fouille rapide : accroupi + clic droit sur un coffre ou un cadavre prend tout sans ouvrir.
+    "quickSearch": "LEGENDARY",
+    // Digestion : les objets ramassés jusqu'au rang choisi par le joueur deviennent des pièces.
+    "digest": "MYTHIC"
+  },
+
+  // Digestion : ce que rapporte un objet digéré.
+  "digestion": {
+    // Prix de revente (en PC, pièces de cuivre) d'un objet, par rareté.
+    "valueByRarity": {
+      "USELESS": 5,
+      "COMMON": 25,
+      "UNCOMMON": 100,
+      "RARE": 400
+    },
+    // Prix de revente d'objets précis, qui remplace celui de leur rareté (id → PC).
+    "values": {},
+    // Catégories jamais digérées.
+    "excludedCategories": [
+      "CURRENCY",
+      "QUEST",
+      "GEM",
+      "CONTAINER",
+      "SAC",
+      "AMMO",
+      "DEV"
+    ]
+  },
+  // Sac-Vorbace tué après avoir eu la poche percée : chance (%) qu'il lâche sa poche, un sac épique ou mieux.
+  "vorbacePocketChance": 3.0,
+  // Rareté de la poche lâchée, au poids.
+  "vorbacePocketRarities": {
+    "EPIC": 80.0,
+    "LEGENDARY": 18.0,
+    "MYTHIC": 2.0
+  }
+}

@@ -219,6 +219,7 @@ public final class LootTuning {
         heart.draws.add(Draw.item(60, List.of(Category.WEAPON, Category.ARMOR), List.of("admin_slayer")));
         heart.draws.add(Draw.item(80, List.of(Category.MATERIAL, Category.AMMO), List.of()));
         heart.draws.add(Draw.circle(25));
+        heart.draws.add(Draw.item(10, List.of(Category.SAC), List.of()));
         chest.filler = caverneFiller();
         Map<String, LootTable> dungeon = new LinkedHashMap<>();
         dungeon.put("caverne_salle", chest);
@@ -243,6 +244,7 @@ public final class LootTuning {
         adventurer.draws.add(Draw.item(60, List.of(Category.MATERIAL, Category.AMMO), List.of()));
         adventurer.draws.add(Draw.item(15, List.of(Category.CONTAINER), List.of()));
         adventurer.draws.add(Draw.vial(40, "petite_fiole", "soin"));
+        adventurer.draws.add(Draw.item(5, List.of(Category.SAC), List.of()));
         adventurer.draws.add(Draw.circle(10));
         adventurer.filler = corpseFiller("2-4");
 
@@ -256,6 +258,7 @@ public final class LootTuning {
         merchant.draws.add(Draw.item(100, List.of(Category.MATERIAL), List.of()));
         merchant.draws.add(Draw.item(50, List.of(Category.CONTAINER), List.of()));
         merchant.draws.add(Draw.vial(100, "grande_fiole", "soin"));
+        merchant.draws.add(Draw.item(25, List.of(Category.SAC), List.of()));
         merchant.draws.add(Draw.circle(30));
         merchant.filler = corpseFiller("2-4");
 

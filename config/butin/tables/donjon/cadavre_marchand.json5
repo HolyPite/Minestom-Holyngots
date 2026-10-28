@@ -84,6 +84,15 @@
       "liquid": "soin"
     },
     {
+      "type": "OBJET",
+      "chance": 25.0,
+      "count": 1,
+      "itemCategories": [
+        "SAC"
+      ],
+      "excluded": []
+    },
+    {
       "type": "CERCLE",
       "chance": 30.0,
       "count": 1

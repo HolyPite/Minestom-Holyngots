@@ -131,6 +131,7 @@ public final class GameLifecycle {
         QuestManager.init(gameNode);
         NpcDialogService.init(playerNode);
         org.example.mmo.alchemy.Drinking.init(playerNode);
+        org.example.mmo.bag.BagService.init(gameNode);
         PlayerQuestListener.init(playerNode);
         RespawnStoneService.init(playerNode, instances, playerDataService);
         PlayerDeathService.init(gameNode, instances, playerDataService);

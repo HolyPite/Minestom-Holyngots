@@ -74,6 +74,14 @@
       "type": "CERCLE",
       "chance": 25.0,
       "count": 1
+    },
+    {
+      "type": "OBJET",
+      "chance": 10.0,
+      "count": 1,
+      "itemCategories": [
+        "SAC"
+      ]
     }
   ]
 }

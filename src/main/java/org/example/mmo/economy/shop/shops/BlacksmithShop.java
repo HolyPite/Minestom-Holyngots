@@ -36,6 +36,9 @@ public final class BlacksmithShop {
                 }
             }
         }
+        // Bags are not bought back: selling one would throw away what it holds.
+        entries.add(new ShopEntry("besace_recrue", 3_000L, 0L));
+        entries.add(new ShopEntry("sacoche_guilde", 9_000L, 0L));
         ShopRegistry.registerShop(new ShopDefinition(ID, Component.text("Forge de la Guilde", NamedTextColor.YELLOW), entries));
     }
 

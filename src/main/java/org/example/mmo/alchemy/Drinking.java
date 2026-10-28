@@ -71,14 +71,14 @@ public final class Drinking {
     }
 
     /** What a gulp of this stack does, null when it is not a drinkable filled vial. */
-    private static AlchemyTuning.Drink drink(ItemStack stack) {
+    public static AlchemyTuning.Drink drink(ItemStack stack) {
         if (stack == null || stack.isAir() || !Vials.isVial(stack)) return null;
         AlchemyTuning.Liquid l = AlchemyTuning.get().liquid(Vials.liquid(stack));
         return l == null ? null : l.drink;
     }
 
     /** Why the player may not drink now, null when they may. */
-    private static String refusal(Player player) {
+    public static String refusal(Player player) {
         if (PlayerDeathService.isDying(player) || player.getGameMode() == GameMode.SPECTATOR) return "Tu ne peux pas boire maintenant";
         long wait = READY_AT.getOrDefault(player.getUuid(), 0L) - System.currentTimeMillis();
         if (wait > 0) return "Pas si vite : encore " + (wait + 999) / 1000 + " s avant la prochaine gorgée";
@@ -86,7 +86,7 @@ public final class Drinking {
         return null;
     }
 
-    private static void gulp(Player player, AlchemyTuning.Drink drink) {
+    public static void gulp(Player player, AlchemyTuning.Drink drink) {
         double cooldown = Math.max(0, AlchemyTuning.get().drinking.cooldownSeconds);
         READY_AT.put(player.getUuid(), System.currentTimeMillis() + (long) (cooldown * 1000));
         player.sendPacket(new SetCooldownPacket(COOLDOWN_GROUP, (int) Math.round(cooldown * 20)));

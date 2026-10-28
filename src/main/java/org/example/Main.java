@@ -59,6 +59,7 @@ public class Main {
         AlchemyTuning.init();
         GardienTuning.init();
         org.example.mmo.item.gear.GearTuning.init();
+        org.example.mmo.bag.BagTuning.init();
 
         // Bootstrap the world instances and game systems
         InstanceRegistry instanceRegistry = new InstanceBootstrap().createRegistry();

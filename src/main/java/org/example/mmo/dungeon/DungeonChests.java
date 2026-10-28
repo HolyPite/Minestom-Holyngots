@@ -120,6 +120,8 @@ final class DungeonChests {
             player.sendActionBar(Component.text(emptied, NamedTextColor.GRAY));
             return;
         }
+        // Sneaking with a legendary bag: take everything without opening the window (sacs.md §3).
+        if (org.example.mmo.bag.BagService.quickSearch(player, inv)) return;
         lid(player, run, at);
         player.openInventory(inv);
     }

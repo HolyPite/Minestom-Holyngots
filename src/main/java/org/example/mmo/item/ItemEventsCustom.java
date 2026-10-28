@@ -144,6 +144,9 @@ public final class ItemEventsCustom {
             ItemStack stack = e.getItemEntity().getItemStack();
             triggerSkills(player, stack, SkillTrigger.PICKUP, new SkillTriggerData.PickupData(e));
             if (!e.isCancelled()) {
+                // The worn bag may digest it or store it (sacs.md §3); what is left goes to the inventory.
+                if (org.example.mmo.bag.BagService.onPickup(player, e.getItemEntity())) return;
+                stack = e.getItemEntity().getItemStack();
                 boolean added = player.getInventory().addItemStack(stack);
                 if (added) {
                     e.getItemEntity().remove();

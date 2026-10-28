@@ -120,6 +120,33 @@ public final class SacVorbaceService {
     /** Cargo is dropped on death only if the pocket is still intact (otherwise it already burst). */
     public static void onDeath(LivingEntity vorbace) {
         if (!vorbace.getTag(POCKET_BURST)) dropCargo(vorbace);
+        else dropPocket(vorbace);
+    }
+
+    /** Pierced then killed: now and then its pocket can be kept — a bag, epic or better (design sacs.md §5). */
+    private static void dropPocket(LivingEntity vorbace) {
+        org.example.mmo.bag.BagTuning t = org.example.mmo.bag.BagTuning.get();
+        Instance instance = vorbace.getInstance();
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        if (instance == null || t.vorbacePocketRarities == null || rnd.nextDouble() * 100 >= t.vorbacePocketChance) return;
+        double total = 0;
+        for (double w : t.vorbacePocketRarities.values()) total += Math.max(0, w);
+        double roll = rnd.nextDouble() * total;
+        org.example.mmo.item.datas.Rarity rarity = null;
+        for (var entry : t.vorbacePocketRarities.entrySet()) {
+            roll -= Math.max(0, entry.getValue());
+            if (roll < 0) {
+                rarity = entry.getKey();
+                break;
+            }
+        }
+        if (rarity == null) return;
+        for (GameItem item : ItemRegistry.all().values()) {
+            if (org.example.mmo.bag.Bags.isBag(item) && item.rarity == rarity) {
+                drop(instance, vorbace.getPosition().add(0, 0.8, 0), item.id, 1);
+                return;
+            }
+        }
     }
 
     private static void onPocketHit(LivingEntity victim, LivingEntity attacker, float amount) {

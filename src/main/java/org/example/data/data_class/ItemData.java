@@ -12,6 +12,8 @@ public class ItemData {
     public String liquid;
     /** Doses of {@link #liquid}. */
     public int doses;
+    /** What a bag holds (slot = its place in the bag), null when not a bag — {@code mmo/bag/Bags}. */
+    public java.util.List<ItemData> contents;
 
     public ItemData() {}
 

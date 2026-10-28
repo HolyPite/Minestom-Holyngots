@@ -1,6 +1,8 @@
 # Les sacs
 
-> **Statut : PROPOSITION, révision 2** (2026-10-28), idée de HolyPite. Jalon 2 (le donjon).
+> **Statut : VALIDÉ, codé** (2026-10-28, révision 3, à tester en jeu), idée de HolyPite. Jalon 2 (le donjon).
+>
+> **Révision 3 :** la Digestion a un rang maximum que le joueur choisit dans les options.
 >
 > **Révision 2 :**
 > - plus aucun bouton dans les fenêtres : la fouille rapide devient un geste, et le tri se fait tout seul à la fermeture ;
@@ -64,7 +66,7 @@ Ils se cumulent en montant : un sac épique a les pouvoirs des crans en dessous.
 | Rare | Aimant à 3 blocs + **Rangement** : un objet ramassé dont une copie est déjà dans le sac va directement dans le sac, et **Tri** : le sac se range tout seul quand on le ferme (par catégorie, puis rareté, puis nom) |
 | Épique | Aimant à 4 blocs + **Fioles de ceinture** : accroupi + clic droit, sans fiole en main, boit une gorgée de la première potion de soin du sac |
 | Légendaire | Aimant à 5 blocs + **Fouille rapide** : accroupi + clic droit sur un coffre ou un cadavre fouillable prend tout sans ouvrir la fenêtre, d'abord dans le sac puis dans l'inventaire |
-| Mythique | Aimant à 6 blocs + **Digestion** : la camelote (objets USELESS) ramassée est digérée tout de suite et rapporte son prix de revente en pièces, sans prendre de place |
+| Mythique | Aimant à 6 blocs + **Digestion** : les objets ramassés jusqu'au rang choisi (de « camelote » à « rare ») sont digérés tout de suite et rapportent leur prix de revente en pièces, sans prendre de place |
 
 **Comment ces pouvoirs marchent :**
 - **L'aimant** attire l'objet : il glisse vers toi en ~0,5 s au lieu d'être téléporté, et c'est le ramassage normal qui le prend. Les pièces sont attirées aussi, et elles vont toujours dans la bourse. Le délai de 2 s avant de ramasser un objet qu'on vient de jeter s'applique encore, donc un objet jeté à un pote ne revient pas vers soi.
@@ -76,7 +78,12 @@ Ils se cumulent en montant : un sac épique a les pouvoirs des crans en dessous.
   - ce qui ne rentre nulle part reste dans le coffre, qu'on peut rouvrir normalement ;
   - un clic droit sans s'accroupir ouvre la fenêtre comme avant ;
   - quand on regarde un coffre ou un cadavre, accroupi + clic droit fait la fouille rapide ; sinon, ce geste boit une fiole de ceinture.
-- **La digestion** demande un **prix de revente** pour chaque objet de camelote. C'est un nouveau champ, que les marchands ambulants utiliseront aussi. Les pièces vont dans la bourse, avec un « +12 PC » dans la barre d'action. C'est une vraie capacité de fin de jeu : on ne s'arrête plus jamais pour la camelote.
+- **La digestion** a un **rang maximum** choisi dans les options : `AUCUNE`, `CAMELOTE` (USELESS), `COMMUN`, `PEU_COMMUN` ou `RARE`. Avec « peu commun », tout objet USELESS, commun ou peu commun qui arrive dans l'inventaire est digéré.
+  - **Ce qui compte comme « arriver dans l'inventaire »** : le ramassage au sol et la fouille rapide. Ce que tu prends à la main dans une fenêtre de coffre n'est jamais digéré.
+  - **Jamais digérés** : les pièces, les objets de quête, les Cercles, les fioles, les sacs et les munitions (`sacs.json5 → digestion.excludedCategories`).
+  - **Le prix** : un prix de revente par rareté (`digestion.valueByRarity`), qu'on peut remplacer objet par objet (`digestion.values`). Les marchands ambulants s'en serviront aussi.
+  - Les pièces vont dans la bourse, avec « Digéré : Os rongé ×3 · +15 PC » dans la barre d'action.
+  - C'est une vraie capacité de fin de jeu : on ne s'arrête plus jamais pour la camelote.
 
 *D'autres idées de pouvoirs, pour plus tard :*
 - le sac garde les flèches pour l'arc, qui tire dedans ;
@@ -98,7 +105,7 @@ Elles s'ajoutent aux réglages du Journal (`SettingsGui`), à côté de l'esquiv
 | Tri à la fermeture | `ACTIF` / `COUPE` | actif |
 | Fioles de ceinture | `ACTIF` / `COUPE` | actif |
 | Fouille rapide | `ACTIF` / `COUPE` | actif |
-| Digestion de la camelote | `ACTIF` / `COUPE` | actif |
+| Digestion : rang maximum | `AUCUNE` / `CAMELOTE` / `COMMUN` / `PEU_COMMUN` / `RARE` | camelote |
 | Ouverture rapide (accroupi + F) | `ACTIF` / `COUPE` | actif |
 
 Une option dont le sac n'a pas encore le pouvoir s'affiche grisée, avec la mention « à partir d'un sac rare ».

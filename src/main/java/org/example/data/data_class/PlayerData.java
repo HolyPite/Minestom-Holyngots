@@ -50,6 +50,18 @@ public class PlayerData {
     public DoubleTapDodge doubleTapDodge = DoubleTapDodge.OFF;
     /** Best number of arena waves cleared (Fosse de la Guilde). */
     public int arenaBestWave = 0;
+    /** Bags worn in the Journal's bag slots (index = slot), with their contents — {@code mmo/bag/BagService}. */
+    public List<ItemData> bags = new ArrayList<>();
+    /** Number of bag slots (1 for now; more with the ranks later). */
+    public int bagSlots = 1;
+    /** Bag powers the player may switch off (design sacs.md §4). */
+    public org.example.mmo.bag.BagToggle bagMagnet = org.example.mmo.bag.BagToggle.ACTIF;
+    public org.example.mmo.bag.BagToggle bagStore = org.example.mmo.bag.BagToggle.ACTIF;
+    public org.example.mmo.bag.BagToggle bagSort = org.example.mmo.bag.BagToggle.ACTIF;
+    public org.example.mmo.bag.BagToggle bagBelt = org.example.mmo.bag.BagToggle.ACTIF;
+    public org.example.mmo.bag.BagToggle bagQuickSearch = org.example.mmo.bag.BagToggle.ACTIF;
+    public org.example.mmo.bag.BagToggle bagQuickOpen = org.example.mmo.bag.BagToggle.ACTIF;
+    public org.example.mmo.bag.DigestRank bagDigest = org.example.mmo.bag.DigestRank.CAMELOTE;
     /** GameItem ids owed to the player that did not fit in the inventory — handed over by {@code PendingItemService}. */
     public List<String> pendingItems = new ArrayList<>();
 

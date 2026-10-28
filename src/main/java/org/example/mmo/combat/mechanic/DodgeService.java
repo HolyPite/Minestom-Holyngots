@@ -77,6 +77,7 @@ public final class DodgeService {
     public static void init(EventNode<Event> node) {
         node.addListener(PlayerSwapItemEvent.class, event -> {
             event.setCancelled(true);
+            if (org.example.mmo.bag.BagService.tryQuickOpen(event.getPlayer())) return;   // sneak + F opens the bag
             tryDodge(event.getPlayer(), null);
         });
         // Packet events only reach the global handler.

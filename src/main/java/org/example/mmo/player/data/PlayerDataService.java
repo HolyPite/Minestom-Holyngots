@@ -54,6 +54,9 @@ public class PlayerDataService {
         this.instances = instances;
     }
 
+    /** Run before a player's data is saved (disconnect, change of world group): systems write back what they hold live. */
+    public static final java.util.List<java.util.function.Consumer<Player>> BEFORE_SAVE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public void init(EventNode<Event> root) {
         EventNode<PlayerEvent> playerNode =
                 root.findChildren("playerNode", PlayerEvent.class).getFirst();
@@ -74,6 +77,7 @@ public class PlayerDataService {
             }
 
             if (oldGroup != null) {
+                BEFORE_SAVE.forEach(hook -> hook.accept(player));
                 PlayerData oldData = cache.remove(player.getUuid());
                 if (oldData != null) {
                     repository.save(oldData, oldGroup);
@@ -102,6 +106,7 @@ public class PlayerDataService {
 
         playerNode.addListener(PlayerDisconnectEvent.class, event -> {
             Player player = event.getPlayer();
+            BEFORE_SAVE.forEach(hook -> hook.accept(player));
             Set<Instance> group = currentGroup.remove(player.getUuid());
             PlayerData data = cache.remove(player.getUuid());
             if (data != null && group != null) {
@@ -212,20 +217,12 @@ public class PlayerDataService {
     }
 
     private ItemData stackToItemData(ItemStack stack, int slot) {
-        String gameItemId = ItemUtils.getId(stack);
-        String identifier = gameItemId != null ? gameItemId : stack.material().name();
-        ItemData data = new ItemData(identifier, stack.amount(), slot);
-        data.liquid = Vials.liquid(stack);
-        data.doses = data.liquid == null ? 0 : Vials.doses(stack);
-        return data;
+        return org.example.mmo.bag.Bags.toData(stack, slot);
     }
 
     private ItemStack dataToItem(ItemData data) {
-        GameItem gameItem = ItemRegistry.byId(data.itemId);
-        if (gameItem != null) {
-            return Vials.isVial(gameItem) ? Vials.render(gameItem, data.liquid, data.doses, data.amount)
-                    : gameItem.toItemStack().withAmount(data.amount);
-        }
+        ItemStack known = org.example.mmo.bag.Bags.toStack(data);
+        if (known != null) return known;
         Material material = resolveMaterial(data.itemId);
         return material != null ? ItemStack.of(material, data.amount) : ItemStack.AIR;
     }

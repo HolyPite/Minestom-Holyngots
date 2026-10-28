@@ -1,4 +1,4 @@
-// Les poids d'armure : léger (esquive), moyen, lourd (encaisse).
+// Les poids d'armure : léger (esquive), moyen, lourd (encaisse). REDÉMARRE le serveur après une modification.
 // Modifie, sauvegarde, puis /reloadconfig.
 // Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
 {

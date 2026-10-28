@@ -48,6 +48,7 @@ public final class ItemRefs {
     public static @Nullable ItemStack stack(String ref, int amount) {
         GameItem item = item(ref);
         if (item == null) return null;
+        if (org.example.mmo.bag.Bags.isBag(item)) return org.example.mmo.bag.Bags.render(item, null);
         String liquid = liquid(ref);
         return Vials.render(item, liquid, liquid == null ? 0 : Vials.capacity(item), amount);
     }

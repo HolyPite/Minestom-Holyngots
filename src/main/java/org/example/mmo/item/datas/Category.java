@@ -12,5 +12,7 @@ public enum Category {
     CURRENCY,
     GEM,
     /** Fioles et récipients : leur contenu (liquide, doses) est porté par l'objet (mmo/alchemy/Vials). */
-    CONTAINER
+    CONTAINER,
+    /** Sacs : leur contenu est porté par l'objet ; on en ouvre un depuis la case Sac du Journal (mmo/bag). */
+    SAC
 }

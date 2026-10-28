@@ -64,6 +64,19 @@
 - [x] **Le donjon d'essai** : la `cuve` a un bassin 3×3 (régénérer `worlds/donjon_test` avec `TestWorldGenerator`, serveur arrêté).
 - [ ] **Équilibrage** : contenance (20 doses), recharge, chance de Slime, jet final (`donjons/bassins.json5`), contenance des fioles (`alchimie/fioles.json5`).
 
+## Les sacs (`design/sacs.md`)
+- [ ] **Les sacs** : `/giveitem besace_recrue` … `ventre_sans_fond` : bundle de la couleur de la rareté, le client ne range rien dedans tout seul, lore « 3×9 cases · vide ».
+- [ ] **La case Sac** (Journal → Sac) : cliquer un sac en bas le porte, l'ancien revient dans l'inventaire avec son contenu ; clic sur la case = ouvrir ; Maj + clic = retirer (refusé si l'inventaire est plein) ; les pouvoirs du sac porté dans le livre.
+- [ ] **Accroupi + F** ouvre le sac porté (F seul esquive toujours, accroupi + F sans sac esquive aussi) ; on peut l'ouvrir en combat.
+- [ ] **Le contenu tient** : déconnexion / reconnexion, aller-retour arène / donjon / monde de construction ; un sac jeté puis ramassé (ou donné à un pote) garde son contenu ; un sac glissé dans le sac en ressort.
+- [ ] **L'aimant** (peu commun et +) : les objets glissent vers soi, pas ceux qu'on vient de jeter (2 s) ; coupé dans les options.
+- [ ] **Rangement et tri** (rare et +) : un objet dont une copie est dans le sac y va directement ; le sac se range à la fermeture.
+- [ ] **Fioles de ceinture** (épique et +) : accroupi + clic droit, épée en main, boit une potion de soin du sac (pas avec un arc ni une fiole en main ; à mains vides le client n'envoie rien).
+- [ ] **Fouille rapide** (légendaire et +) : accroupi + clic droit sur un coffre de donjon ou un cadavre : tout part dans le sac puis l'inventaire, pièces dans la bourse, le reste dans le coffre.
+- [ ] **Digestion** (mythique) : le rang réglé dans les options ; ce qui est ramassé jusqu'à ce rang devient des pièces (« Digéré : … · +X ») ; jamais les fioles, sacs, Cercles, munitions, pièces.
+- [ ] **Les sources** : la Forge (besace 30 PA, sacoche 90 PA, pas rachetées), les cadavres et le Cœur, la poche d'un Sac-Vorbace percé puis tué (3 %).
+- [ ] **Équilibrage** : tailles, rayons, prix de digestion, chances de drop.
+
 ## Équipement et potions de soin (`design/equipement.md`)
 - [ ] **Les armes** : `/giveitem lame_recrue`, `surin_rouille`, `hachette_mineur`, `gourdin_cercle`, `pique_recrue`, `arc_courbe` (et leurs crans au-dessus) : le rythme de chaque famille (barre de charge), la portée et l'angle, la casse de Garde de la masse ; les lances n'ont plus la poussée ni la charge vanilla et frappent normalement ; noms en couleur de rareté.
 - [ ] **Les armures** : les 3 poids portés en entier ; cuir teint par tenue, garnitures bleues / violettes / dorées dès le rare ; l'agilité du léger rend l'esquive moins chère, le lourd la rend plus chère.
