@@ -20,6 +20,7 @@ public final class CommandRegister {
         commands.register(new AdminCommand());
 
         commands.register(adminOnly(new GiveItemCommand()));
+        commands.register(adminOnly(new EquipCommand()));
         commands.register(adminOnly(new GamemodeCommand()));
         commands.register(adminOnly(new StopCommand()));
         commands.register(adminOnly(new TeleportCommand()));

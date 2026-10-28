@@ -71,6 +71,7 @@
 - [ ] **La potion de soin** : une fiole pleine (`/butin tirer donjon cadavre_marchand`, ou le Prêtre) se boit en maintenant le clic droit 1 s ; +4 PV tout de suite puis +4 en 2 s, cœurs, délai de 6 s affiché sur la fiole ; refus à PV pleins ; la fiole garde ses autres doses puis redevient vide.
 - [ ] **Le butin** : petites fioles de soin dans 30 % des coffres de salle, 40 % des cadavres d'aventurier, une grande sur chaque marchand ; les nouvelles armes et armures sortent des coffres et des cadavres.
 - [ ] **Les boutiques** : la Forge (communs + peu communs, rachat) et le Prêtre (fioles de soin pleines, une par case).
+- [ ] **`/equip [rareté] [poids]`** : armure portée (l'ancienne rangée dans l'inventaire), les 6 armes, des flèches et 2 grandes fioles de cristal de soin ; l'autocomplétion propose les raretés et les poids.
 - [ ] **Équilibrage** : ×1,25 par cran (provisoire), familles et poids (`equipement/`), soin (`alchimie/liquides.json5 → soin.drink`, `boire.json5`), prix.
 
 ## L'Estomac (`design/estomac.md`)
