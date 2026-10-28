@@ -26,6 +26,15 @@ public final class CombatTuning {
     @ConfigFile("garde")
     public Garde garde = new Garde();
 
+    @Comment("Coups reçus : l'invulnérabilité qui suit un coup, pour qu'une meute ne te fasse pas tourner en boucle.")
+    @ConfigFile("coups")
+    public Hits hits = new Hits();
+
+    public static final class Hits {
+        @Comment("Après un coup de créature, temps (ms) pendant lequel aucun autre coup de créature ne passe, recul compris. Joueurs seulement ; les dégâts sur la durée (acide, feu, nuages) l'ignorent. 0 = aucun.")
+        public long immunityMs = 500;
+    }
+
     public static final class Souffle {
         @Comment("Souffle maximum de base (la stat Souffle de l'équipement s'y ajoute).")
         public double baseMax = 100.0;

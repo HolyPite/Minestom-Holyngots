@@ -112,6 +112,9 @@ public final class DungeonTuning {
         public Traps() {}
     }
 
+    /** Whom a Claqueur bites again once rearmed. */
+    public enum ClaqueurBites { UNE_FOIS_PAR_JOUEUR, TOUJOURS }
+
     public static final class Claqueur {
         @Comment("Dégâts de la morsure.")
         public double damage = 12;
@@ -119,6 +122,8 @@ public final class DungeonTuning {
         public double rootSeconds = 1.5;
         @Comment("Secondes avant qu'il se réarme.")
         public double rearmSeconds = 10;
+        @Comment("UNE_FOIS_PAR_JOUEUR : il ne mord chaque joueur qu'une fois par run (il se réarme pour les autres). TOUJOURS : il remord quiconque marche dessus une fois réarmé.")
+        public ClaqueurBites bites = ClaqueurBites.UNE_FOIS_PAR_JOUEUR;
         @Comment("Un peu de poussière s'échappe de la dalle toutes les N secondes en moyenne : l'indice pour le repérer.")
         public double dustEverySeconds = 3;
 

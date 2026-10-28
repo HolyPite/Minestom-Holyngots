@@ -10,6 +10,8 @@
     "rootSeconds": 1.5,
     // Secondes avant qu'il se réarme.
     "rearmSeconds": 10.0,
+    // UNE_FOIS_PAR_JOUEUR : il ne mord chaque joueur qu'une fois par run (il se réarme pour les autres). TOUJOURS : il remord quiconque marche dessus une fois réarmé.
+    "bites": "UNE_FOIS_PAR_JOUEUR",
     // Un peu de poussière s'échappe de la dalle toutes les N secondes en moyenne : l'indice pour le repérer.
     "dustEverySeconds": 3.0
   },

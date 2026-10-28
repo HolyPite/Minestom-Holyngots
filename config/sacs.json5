@@ -24,7 +24,7 @@
 
   // Rareté du sac à partir de laquelle vient chaque pouvoir.
   "powers": {
-    // Rangement : un objet ramassé dont une copie est dans le sac y va directement.
+    // Rangement : tout objet ramassé va dans le sac tant qu'il y a de la place (pile à compléter ou case libre).
     "store": "RARE",
     // Tri : le sac se range tout seul à la fermeture.
     "sort": "RARE",

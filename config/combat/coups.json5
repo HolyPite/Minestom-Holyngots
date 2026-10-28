@@ -1,0 +1,7 @@
+// Coups reçus : l'invulnérabilité qui suit un coup, pour qu'une meute ne te fasse pas tourner en boucle.
+// Modifie, sauvegarde, puis /reloadconfig.
+// Ce fichier est régénéré au chargement : garde les valeurs, mais tes propres commentaires seront écrasés.
+{
+  // Après un coup de créature, temps (ms) pendant lequel aucun autre coup de créature ne passe, recul compris. Joueurs seulement ; les dégâts sur la durée (acide, feu, nuages) l'ignorent. 0 = aucun.
+  "immunityMs": 500
+}

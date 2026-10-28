@@ -254,7 +254,7 @@ public final class BossFight {
 
     /** Same multiplier of the boss's own attack as a melee hit, through the combat engine (dodge i-frames apply). */
     public boolean strike(Player victim, double multiplier, Vec push, double up) {
-        if (!fightable(victim) || victim.isInvulnerable()) return false;
+        if (!fightable(victim) || victim.isInvulnerable() || org.example.mmo.combat.mechanic.HitImmunity.immune(victim)) return false;
         CombatResult result = CombatEngine.calculateDamage(boss, victim, DamageType.PHYSICAL, DamageElement.NEUTRAL, false);
         if (!result.isHit()) {
             CombatFeedback.showDodge(victim);
@@ -263,19 +263,21 @@ public final class BossFight {
         float amount = (float) (result.damage() * multiplier);
         FloatingCombatText.showDamage(victim, amount, DamageType.PHYSICAL, DamageElement.NEUTRAL, HitQuality.NORMAL, result.isCrit());
         victim.damage(Damage.fromEntity(boss, amount));
+        org.example.mmo.combat.mechanic.HitImmunity.hit(victim);
         if (push != null) victim.setVelocity(push.withY(up));
         return true;
     }
 
     /** Damage that ignores the combat engine (a share of max HP, true damage), unless the victim dodges. */
     public boolean strikeTrue(Player victim, float amount) {
-        if (!fightable(victim) || victim.isInvulnerable()) return false;
+        if (!fightable(victim) || victim.isInvulnerable() || org.example.mmo.combat.mechanic.HitImmunity.immune(victim)) return false;
         if (org.example.mmo.combat.mechanic.DodgeService.absorbs(victim)) {
             CombatFeedback.showDodge(victim);
             return false;
         }
         FloatingCombatText.showDamage(victim, amount, DamageType.TRUE_DAMAGE, DamageElement.NEUTRAL, HitQuality.NORMAL, false);
         victim.damage(Damage.fromEntity(boss, amount));
+        org.example.mmo.combat.mechanic.HitImmunity.hit(victim);
         return true;
     }
 

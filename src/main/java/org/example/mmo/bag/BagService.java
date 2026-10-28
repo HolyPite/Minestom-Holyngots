@@ -198,8 +198,9 @@ public final class BagService {
     // ------------------------------------------------------------------ powers
 
     /**
-     * Called when a player picks an item up, before it goes to the inventory: digestion, then store. True when the
-     * item was dealt with (its entity is removed); the entity's stack may have shrunk otherwise.
+     * Called when a player picks an item up, before it goes to the inventory: digestion, then store (whatever fits in
+     * the bag — a stack to complete or a free slot — goes in). True when the item was dealt with (its entity is
+     * removed); the entity's stack may have shrunk otherwise.
      */
     public static boolean onPickup(Player player, ItemEntity entity) {
         Live l = live(player);
@@ -209,7 +210,7 @@ public final class BagService {
             entity.remove();
             return true;
         }
-        if (!has(l, BagTuning.get().powers.store) || !l.data.bagStore.on() || Bags.isBag(stack) || !holdsCopy(l.inv, stack)) return false;
+        if (!has(l, BagTuning.get().powers.store) || !l.data.bagStore.on() || Bags.isBag(stack)) return false;
         ItemStack rest = l.inv.addItemStack(stack, TransactionOption.ALL);
         if (rest.amount() == stack.amount() && !rest.isAir()) return false;
         player.playSound(Sound.sound(Key.key("item.bundle.insert"), Sound.Source.PLAYER, 0.5f, 1.1f));
@@ -218,11 +219,6 @@ public final class BagService {
             return true;
         }
         entity.setItemStack(rest);
-        return false;
-    }
-
-    private static boolean holdsCopy(Inventory inv, ItemStack stack) {
-        for (ItemStack s : inv.getItemStacks()) if (!s.isAir() && s.isSimilar(stack)) return true;
         return false;
     }
 

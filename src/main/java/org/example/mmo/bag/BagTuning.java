@@ -37,7 +37,7 @@ public final class BagTuning {
     public Map<Rarity, Double> vorbacePocketRarities = pocket();
 
     public static final class Powers {
-        @Comment("Rangement : un objet ramassé dont une copie est dans le sac y va directement.")
+        @Comment("Rangement : tout objet ramassé va dans le sac tant qu'il y a de la place (pile à compléter ou case libre).")
         public Rarity store = Rarity.RARE;
         @Comment("Tri : le sac se range tout seul à la fermeture.")
         public Rarity sort = Rarity.RARE;

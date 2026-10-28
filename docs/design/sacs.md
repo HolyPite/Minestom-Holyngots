@@ -63,14 +63,14 @@ Ils se cumulent en montant : un sac épique a les pouvoirs des crans en dessous.
 |---|---|
 | Commun | — |
 | Peu commun | **Aimant** : les objets au sol à moins de **2 blocs** glissent vers toi |
-| Rare | Aimant à 3 blocs + **Rangement** : un objet ramassé dont une copie est déjà dans le sac va directement dans le sac, et **Tri** : le sac se range tout seul quand on le ferme (par catégorie, puis rareté, puis nom) |
+| Rare | Aimant à 3 blocs + **Rangement** : tout objet ramassé va dans le sac tant qu'il y a de la place (une pile à compléter ou une case libre), sinon dans l'inventaire ; et **Tri** : le sac se range tout seul quand on le ferme (par catégorie, puis rareté, puis nom) |
 | Épique | Aimant à 4 blocs + **Fioles de ceinture** : accroupi + clic droit, sans fiole en main, boit une gorgée de la première potion de soin du sac |
 | Légendaire | Aimant à 5 blocs + **Fouille rapide** : accroupi + clic droit sur un coffre ou un cadavre fouillable prend tout sans ouvrir la fenêtre, d'abord dans le sac puis dans l'inventaire |
 | Mythique | Aimant à 6 blocs + **Digestion** : les objets ramassés jusqu'au rang choisi (de « camelote » à « rare ») sont digérés tout de suite et rapportent leur prix de revente en pièces, sans prendre de place |
 
 **Comment ces pouvoirs marchent :**
 - **L'aimant** attire l'objet : il glisse vers toi en ~0,5 s au lieu d'être téléporté, et c'est le ramassage normal qui le prend. Les pièces sont attirées aussi, et elles vont toujours dans la bourse. Le délai de 2 s avant de ramasser un objet qu'on vient de jeter s'applique encore, donc un objet jeté à un pote ne revient pas vers soi.
-- **Le rangement** compare l'objet (même id, même contenu pour une fiole) avec les objets du sac, et complète d'abord les piles qui ne sont pas pleines. Si le sac est plein, l'objet va dans l'inventaire.
+- **Le rangement** (révisé le 2026-10-28 après le premier test : il ne prenait que les objets déjà présents) met dans le sac tout ce qui est ramassé : il complète d'abord les piles qui ne sont pas pleines, puis prend une case libre. Si le sac est plein, l'objet va dans l'inventaire.
 - **Le tri** se fait à la fermeture du sac, pour qu'on n'ait jamais besoin d'un bouton. Le mythique (6×9) remplit les 54 cases de la fenêtre : il n'y aurait de toute façon pas eu de place pour un bouton.
 - **Les fioles de ceinture** reprennent la gorgée de la potion de soin : même délai de 6 s, même refus quand on a tous ses PV.
 - **La fouille rapide** se fait sans aucun bouton :

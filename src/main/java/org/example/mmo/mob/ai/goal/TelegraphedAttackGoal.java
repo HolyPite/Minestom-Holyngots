@@ -190,9 +190,11 @@ public class TelegraphedAttackGoal extends GoalSelector {
                 CombatFeedback.showCrit(creature, victim);
             }
 
+            if (org.example.mmo.combat.mechanic.HitImmunity.immune(victim)) continue;
             float finalDamageAmount = (float) (result.damage() * damageMultiplier);
             Damage damage = Damage.fromEntity(creature, finalDamageAmount);
             victim.damage(damage);
+            org.example.mmo.combat.mechanic.HitImmunity.hit(victim);
 
             if (result.knockbackStrength() > 0) {
                 KnockbackUtils.apply(creature, victim, result.knockbackStrength());

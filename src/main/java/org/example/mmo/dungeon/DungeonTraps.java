@@ -65,6 +65,8 @@ final class DungeonTraps {
         State state = State.ARMED;
         long untilMs;
         long lastHurtMs;
+        /** Players a Claqueur already bit (ignored when it bites again, unless {@code bites = TOUJOURS}). */
+        final java.util.Set<UUID> bitten = ConcurrentHashMap.newKeySet();
 
         Trap(TrapKind kind, Vec pos) {
             this.kind = kind;
@@ -143,6 +145,7 @@ final class DungeonTraps {
             Pos pos = p.getPosition();
             if (!targetable(p) || pos.blockX() != t.pos.blockX() || pos.blockZ() != t.pos.blockZ()
                     || (int) Math.floor(pos.y() + 0.01) != t.pos.blockY()) continue;
+            if (cfg.bites != DungeonTuning.ClaqueurBites.TOUJOURS && t.bitten.contains(p.getUuid())) continue;
             snap(run, t, p, cfg, now);
             return;
         }
@@ -150,6 +153,7 @@ final class DungeonTraps {
 
     private static void snap(DungeonRun run, Trap t, Player victim, DungeonTuning.Claqueur cfg, long now) {
         t.state = State.SPENT;
+        t.bitten.add(victim.getUuid());
         t.untilMs = now + (long) (Math.max(0, cfg.rearmSeconds) * 1000);
         Pos at = new Pos(t.pos.x() + 0.5, t.pos.y(), t.pos.z() + 0.5);
         Entity jaws = new Entity(EntityType.EVOKER_FANGS);

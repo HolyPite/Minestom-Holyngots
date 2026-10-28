@@ -37,11 +37,8 @@ public final class AdminToggleService {
     public static void init(EventNode<Event> gameNode, MobSpawningZoneService zones) {
         zoneService = zones;
 
-        gameNode.addListener(EntityDamageEvent.class, event -> {
-            if (event.getEntity() instanceof Player player && GOD.contains(player.getUuid())) {
-                event.setCancelled(true);
-            }
-        });
+        // God mode goes through HitImmunity, whose damage listener runs before the death sequence's.
+        org.example.mmo.combat.mechanic.HitImmunity.addImmunity(p -> GOD.contains(p.getUuid()));
 
         gameNode.addListener(PlayerDisconnectEvent.class, event -> {
             UUID uuid = event.getPlayer().getUuid();

@@ -38,7 +38,7 @@ final class DisplayedSource {
     private int ticks;
     private int period = 30;
 
-    private DisplayedSource(DungeonRun run, MarkerSpec.Source spec, SourceKind kind, Tag<String> kindTag, Vec at) {
+    private DisplayedSource(DungeonRun run, MarkerSpec.Source spec, String key, SourceKind kind, Tag<String> kindTag, Vec at) {
         this.run = run;
         this.size = Math.max(0.4, kind.displaySize);
         Pos floor = new Pos(at.x() + 0.5, at.y(), at.z() + 0.5);
@@ -51,7 +51,7 @@ final class DisplayedSource {
         body.getAttribute(Attribute.MAX_HEALTH).setBaseValue(health);
         body.getAttribute(Attribute.KNOCKBACK_RESISTANCE).setBaseValue(1);
         body.setHealth((float) health);
-        body.setTag(DungeonMarkers.SOURCE, spec.name());
+        body.setTag(DungeonMarkers.SOURCE, key);
         body.setTag(kindTag, spec.kind());
         body.setTag(MobMetadataKeys.DISPLAY_NAME, Component.text(kind.name));
         body.setInstance(run.instance, floor).thenRun(() -> MobHealthBarService.attach(body));
@@ -60,8 +60,9 @@ final class DisplayedSource {
         box = new HitBox(run.instance, body, 0, 0, size * 1.1, size * 1.1, 1, 1);
     }
 
-    static void spawn(DungeonRun run, MarkerSpec.Source spec, SourceKind kind, Tag<String> kindTag, Vec at) {
-        DisplayedSource source = new DisplayedSource(run, spec, kind, kindTag, at);
+    /** @param key the source's identity in the run ({@link DungeonRun#sourceKey}) */
+    static void spawn(DungeonRun run, MarkerSpec.Source spec, String key, SourceKind kind, Tag<String> kindTag, Vec at) {
+        DisplayedSource source = new DisplayedSource(run, spec, key, kind, kindTag, at);
         run.spawned.add(source.body);
         run.displayedSources.add(source);
     }

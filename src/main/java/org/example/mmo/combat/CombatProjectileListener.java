@@ -86,6 +86,10 @@ public class CombatProjectileListener {
                 }
             }
             
+            if (!(attacker instanceof net.minestom.server.entity.Player) && org.example.mmo.combat.mechanic.HitImmunity.immune(victim)) {
+                projectile.remove();
+                return;
+            }
             if (!result.isHit()) {
                 CombatFeedback.showDodge(victim);
                 // Even if dodged, projectile should be removed? 
@@ -111,6 +115,7 @@ public class CombatProjectileListener {
             CombatFx.playImpact(victim.getInstance(), victim.getPosition(), type, element, result.isCrit());
 
             victim.damage(damage);
+            if (!(attacker instanceof net.minestom.server.entity.Player)) org.example.mmo.combat.mechanic.HitImmunity.hit(victim);
             
             // Remove projectile on hit (usually handled by the event, but good to ensure)
             projectile.remove();

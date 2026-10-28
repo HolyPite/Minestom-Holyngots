@@ -71,7 +71,7 @@ public final class SettingsGui {
         inv.setItemStack(SLOT_BAG_FIRST + 1, toggle(Material.IRON_NUGGET, "Sac : aimant", data.bagMagnet,
                 "Les objets proches glissent vers toi.", Rarity.UNCOMMON));
         inv.setItemStack(SLOT_BAG_FIRST + 2, toggle(Material.HOPPER, "Sac : rangement auto", data.bagStore,
-                "Un objet ramassé dont une copie est dans le sac y va directement.", t.powers.store));
+                "Ce que tu ramasses va dans le sac tant qu'il y a de la place.", t.powers.store));
         inv.setItemStack(SLOT_BAG_FIRST + 3, toggle(Material.COMPARATOR, "Sac : tri à la fermeture", data.bagSort,
                 "Le sac se range tout seul quand tu le fermes.", t.powers.sort));
         inv.setItemStack(SLOT_BAG_FIRST + 4, toggle(Material.POTION, "Sac : fioles de ceinture", data.bagBelt,

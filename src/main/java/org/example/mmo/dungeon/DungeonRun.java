@@ -87,7 +87,13 @@ final class DungeonRun {
     /** Searched chests: chest → player → their chest inventory (absent = never opened). */
     final Map<Vec, Map<UUID, net.minestom.server.inventory.Inventory>> chestLoot = new ConcurrentHashMap<>();
     final List<Spawner> spawners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Destroyed sources, by {@link #sourceKey} (a source name is only unique within its room: a template may be laid twice). */
     final Set<String> destroyedSources = ConcurrentHashMap.newKeySet();
+
+    /** A source's identity in this run: its room, then the name its signs give it. Null for no name. */
+    String sourceKey(RunRoom room, String name) {
+        return name == null ? null : rooms.indexOf(room) + "/" + name;
+    }
     final List<net.minestom.server.entity.LivingEntity> spawned = new java.util.concurrent.CopyOnWriteArrayList<>();
     volatile long emptySinceMs = -1;
     volatile boolean failed;

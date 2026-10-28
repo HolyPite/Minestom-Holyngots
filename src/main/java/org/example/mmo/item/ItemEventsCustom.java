@@ -150,6 +150,9 @@ public final class ItemEventsCustom {
                 boolean added = player.getInventory().addItemStack(stack);
                 if (added) {
                     e.getItemEntity().remove();
+                } else {
+                    // Full inventory: leave it on the ground (an uncancelled event lets Minestom remove the entity).
+                    e.setCancelled(true);
                 }
             }
         });

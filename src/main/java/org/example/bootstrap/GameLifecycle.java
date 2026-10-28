@@ -107,6 +107,7 @@ public final class GameLifecycle {
         DamageTracker.init();
         MobAiService.init(entityNode);
         mobSpawningZoneService.init(entityNode);
+        org.example.mmo.combat.mechanic.HitImmunity.init(gameNode);   // first damage listener: god mode and post-hit windows cancel before anyone else
         CombatListener.init(gameNode);
         CombatProjectileListener.init(gameNode);
         MobHealthBarService.init(gameNode);

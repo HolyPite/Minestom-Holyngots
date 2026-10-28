@@ -94,7 +94,7 @@ final class DungeonMarkers {
         }
         for (DungeonRun.Spawner s : run.spawners) {
             if (s.stopped) continue;
-            if (s.spec.source() != null && run.destroyedSources.contains(s.spec.source())) {
+            if (s.spec.source() != null && run.destroyedSources.contains(run.sourceKey(s.room, s.spec.source()))) {
                 s.stopped = true;
                 continue;
             }
@@ -119,7 +119,7 @@ final class DungeonMarkers {
         GroupTuning.Difficulty d = GroupTuning.get().difficulty;
         // Sources first: the spawners they feed check them.
         for (DungeonRun.PlacedMarker m : room.markers) {
-            if (m.spec() instanceof MarkerSpec.Source s) spawnSource(run, s, m.pos());
+            if (m.spec() instanceof MarkerSpec.Source s) spawnSource(run, room, s, m.pos());
         }
         DungeonBasins.activate(run, room, players);
         // Corpses are laid one room ahead, so they are already there when one looks into their room.
@@ -212,11 +212,12 @@ final class DungeonMarkers {
         return spawnMob(run, id, at, 0, 1);
     }
 
-    private static void spawnSource(DungeonRun run, MarkerSpec.Source spec, Vec at) {
+    private static void spawnSource(DungeonRun run, DungeonRun.RunRoom room, MarkerSpec.Source spec, Vec at) {
         SourceKind kind = DungeonTuning.get().source(spec.kind());
         if (kind == null) return;
+        String key = run.sourceKey(room, spec.name());
         if (kind.look != DungeonTuning.SourceLook.ENTITE) {
-            DisplayedSource.spawn(run, spec, kind, SOURCE_KIND, at);
+            DisplayedSource.spawn(run, spec, key, kind, SOURCE_KIND, at);
             return;
         }
         EntityType type = EntityType.fromKey(kind.entity == null ? "minecraft:slime" : kind.entity.trim());
@@ -229,7 +230,7 @@ final class DungeonMarkers {
         source.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0);
         source.setCustomName(Component.text(kind.name, NamedTextColor.LIGHT_PURPLE));
         source.setCustomNameVisible(true);
-        source.setTag(SOURCE, spec.name());
+        source.setTag(SOURCE, key);
         source.setTag(SOURCE_KIND, spec.kind());
         source.setInstance(run.instance, new Pos(at.x() + 0.5, at.y(), at.z() + 0.5));
         run.spawned.add(source);

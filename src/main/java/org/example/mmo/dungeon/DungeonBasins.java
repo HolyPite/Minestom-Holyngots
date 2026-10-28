@@ -160,13 +160,13 @@ final class DungeonBasins {
             BasinKind kind = DungeonTuning.get().basin(b.liquid());
             if (kind == null) continue;
             List<Vec> cells = connected(run.instance, room.box, m.pos(), kind.radius);
-            add(run, room, b.liquid(), b.source() != null ? b.source() : roomSource, cells, kind, factor, m.pos());
+            add(run, room, b.liquid(), run.sourceKey(room, b.source() != null ? b.source() : roomSource), cells, kind, factor, m.pos());
         }
         if (signed) return;
         String liquid = roomLiquid(room.type, room.markers);
         BasinKind kind = DungeonTuning.get().basin(liquid);
         if (liquid == null || kind == null) return;
-        add(run, room, liquid, roomSource, allLiquid(run.instance, room.box), kind, factor, null);
+        add(run, room, liquid, run.sourceKey(room, roomSource), allLiquid(run.instance, room.box), kind, factor, null);
     }
 
     private static void add(DungeonRun run, DungeonRun.RunRoom room, String liquid, String source, List<Vec> cells,

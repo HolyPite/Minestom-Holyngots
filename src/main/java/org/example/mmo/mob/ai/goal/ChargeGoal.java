@@ -140,6 +140,7 @@ public class ChargeGoal extends GoalSelector {
     }
 
     private void strike(Player victim, Settings s) {
+        if (org.example.mmo.combat.mechanic.HitImmunity.immune(victim)) return;
         CombatResult result = CombatEngine.calculateDamage(creature, victim, DamageType.PHYSICAL, DamageElement.NEUTRAL, false);
         if (!result.isHit()) {
             CombatFeedback.showDodge(victim);
@@ -149,6 +150,7 @@ public class ChargeGoal extends GoalSelector {
         float amount = (float) (result.damage() * s.damageMultiplier());
         FloatingCombatText.showDamage(victim, amount, DamageType.PHYSICAL, DamageElement.NEUTRAL, HitQuality.NORMAL, result.isCrit());
         victim.damage(Damage.fromEntity(creature, amount));
+        org.example.mmo.combat.mechanic.HitImmunity.hit(victim);
         victim.setVelocity(direction.mul(s.knockback()).withY(6));
         Pos p = victim.getPosition();
         if (victim.getInstance() != null) victim.getInstance().playSound(IMPACT, p.x(), p.y(), p.z());

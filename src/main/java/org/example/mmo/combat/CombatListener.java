@@ -37,6 +37,7 @@ import org.example.mmo.mob.MobRegistry;
 import org.example.mmo.mob.MobMetadataKeys;
 import org.example.mmo.mob.MobArchetype;
 import org.example.mmo.combat.util.KnockbackUtils;
+import org.example.mmo.combat.mechanic.HitImmunity;
 import org.example.mmo.combat.mechanic.StabilityManager;
 import org.example.mmo.commands.DebugCombatCommand;
 import org.example.mmo.item.GameItem;
@@ -93,7 +94,7 @@ public class CombatListener {
             // Visible swing — Minestom's MeleeAttackGoal doesn't send the animation by default.
             attacker.swingMainHand();
 
-            if (victim.isInvulnerable()) return;
+            if (victim.isInvulnerable() || HitImmunity.immune(victim)) return;
 
             MobArchetype archetype = MobRegistry.get(attacker.getTag(MobMetadataKeys.ARCHETYPE_ID));
             DamageType meleeType = archetype != null ? archetype.meleeDamageType() : DamageType.PHYSICAL;
@@ -122,6 +123,7 @@ public class CombatListener {
                     meleeType, meleeElement, result.isCrit());
 
             victim.damage(damage);
+            HitImmunity.hit(victim);
             if (archetype != null) archetype.onMeleeHit().ifPresent(hook -> hook.accept(attacker, victim));
         });
 
