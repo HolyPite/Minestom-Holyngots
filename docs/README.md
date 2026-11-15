@@ -26,6 +26,8 @@ Une fiche par système : l'intention, les règles, les choix faits et les questi
 | [`design/fioles-et-ichon.md`](design/fioles-et-ichon.md) | Les fioles à contenu générique (couleur du liquide) et la récolte d'Ichon dans la Cuve | 2 | Codé (2026-10-27), à tester en jeu |
 | [`design/equipement.md`](design/equipement.md) | L'équipement du jalon 2 (budget par rareté, 6 familles d'armes, 3 poids d'armure) et les potions de soin | 2 | Codé (2026-10-28), à tester en jeu |
 | [`design/sacs.md`](design/sacs.md) | Les sacs : un par rareté (1×9 à 6×9), la case Sac du Journal, aimant, rangement auto et autres pouvoirs par rareté | 2 | Codé (2026-10-28), à tester en jeu |
+| [`design/ether.md`](design/ether.md) | Les cristaux d'Éther : 3 tailles × 4 puretés (commun → mythique), plus purs en profondeur | 2 | Proposition (2026-11-13) |
+| [`design/pack-ressources.md`](design/pack-ressources.md) | Le pack de ressources servi par le serveur, les objets et armures à modèle, les mobs modélisés (WSEE), les placeholders | — | Proposition (2026-11-15) |
 | [`design/estomac.md`](design/estomac.md) | L'Estomac : fosses d'acide, odeur, cadavres fouillables (monstre, aventurier, marchand), nombre de Cuves et d'Estomacs par taille | 2 | Codé et testé en solo (2026-10-27) |
 
 ## `guides/` — les références d'usage
