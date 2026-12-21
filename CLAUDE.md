@@ -70,6 +70,17 @@ A dedicated MCP server (`mcp__minestom__*`) exposes the **upstream Minestom sour
 - **Use it to verify, not just discover** — when you're about to add a workaround for "Minestom doesn't support X", confirm with the MCP first; the API often exists under a different name.
 - The MCP is **read-only reference** for upstream Minestom — *not* for this project's code. Use Grep/Read on the local repo for our own classes.
 
+**Keep the MCP data in sync with the libraries.** The MCP servers are local Python scripts in `C:\Personnel\Fat projet\servers-mcp\` that read a **source copy** next to them — it does not follow our dependencies by itself. Only `minestom` is wired into this project (`.mcp.json`, untracked, with IntelliJ's `idea`); the others exist and can be added there when needed:
+
+| Server | Source copy | Must match |
+|---|---|---|
+| `minestom` | `minestom-mcp/MinestomCore` (git clone, checked out on a **tag**) | `net.minestom:minestom` in `build.gradle.kts` (tag = the version string, e.g. `2026.10.07-26.2`) |
+| `wsee` | `wsee-mcp/WSEECore` (git clone of WorldSeedEntityEngine) | the WSEE version we depend on, once we do |
+| `minecraft` | `minecraft-mcp/minecraft` (decompiled vanilla, no git) | the Minecraft version of our Minestom (`SharedConstants.RELEASE_NETWORK_PROTOCOL_VERSION`) |
+| `paper` | `paper-mcp/PaperCore` (git clone) | not used by this project |
+
+At the start of a session that leans on one of them, and after any dependency bump, compare its version with ours (`git -C <clone> describe --tags`, `gradle/libs.versions.toml`). If it lags, tell the user and offer to update it (`git fetch --tags` + `git checkout <tag>`; the servers read the files on every call, so no restart is needed). Never trust an API seen through an outdated MCP: compiling against the real dependency is the final word.
+
 ---
 
 ## Architecture overview

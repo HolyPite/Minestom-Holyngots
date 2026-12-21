@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "minestom": {
+      "command": "C:\\Personnel\\Fat projet\\servers-mcp\\minestom-mcp\\venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Personnel\\Fat projet\\servers-mcp\\minestom-mcp\\server.py"
+      ]
+    },
+    "idea": {
+      "url": "http://127.0.0.1:64342/stream",
+      "type": "http"
+    }
+  }
+}
